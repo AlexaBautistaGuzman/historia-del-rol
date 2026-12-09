@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Historia del Rol</title>
+<meta name="claude:search" content="Wiki de worldbuilding para un mundo de rol. Tiene pestañas con universos, fichas de personajes, historias, calendario con fechas importantes y árbol genealógico por familias. Se parece a un sitio tipo Carrd o a una wiki de fandom.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{--bg:#efe3c8;--card:#f8eed8;--ink:#3a2a1c;--mute:#7a6650;--acc:#7b2d3b;--gold:#a77a1f;--onacc:#fff;--sea:#d9c59a;--land:#f1e6c8;--line:#cdb68a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120f1f;--card:#1d1730;--ink:#efe6d2;--mute:#a99cb8;--acc:#e3b866;--gold:#d4a94a;--onacc:#1a1424;--sea:#1a2744;--land:#3b4a3a;--line:#3d3358;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#120f1f;--card:#1d1730;--ink:#efe6d2;--mute:#a99cb8;--acc:#e3b866;--gold:#d4a94a;--onacc:#1a1424;--sea:#1a2744;--land:#3b4a3a;--line:#3d3358;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:1.1rem;line-height:1.55;background-image:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--gold) 22%,transparent),transparent 55%),radial-gradient(circle at 8% 95%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 40%);background-attachment:fixed}
+header{text-align:center;padding:32px 16px 8px}
+h1{margin:0;font-size:2rem;letter-spacing:.04em}
+header p{color:var(--mute);margin:.3rem 0 0;font-style:italic}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:14px 8px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button,.chip{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+nav button.on,.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:8px 16px 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 4px}
+.tag{display:inline-block;font-size:.75rem;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 8px;margin:0 4px 4px 0}
+.mute{color:var(--mute);font-size:.9rem}
+.card.click{cursor:pointer}.card.click:hover{border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}dt{color:var(--mute)}dd{margin:0}
+.back{background:none;border:none;color:var(--acc);cursor:pointer;font:inherit;padding:0 0 10px}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:16px}
+.tl div{margin-bottom:14px}.tl b{color:var(--acc)}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.day{min-height:54px;border:1px solid var(--line);border-radius:6px;padding:3px;font-size:.75rem;background:var(--card)}
+.day.ev{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--card))}
+.day span{display:block;color:var(--acc);font-size:.7rem}
+.scroll{overflow-x:auto}
+.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px dashed var(--line)}
+.tree>ul{border:none;padding:0}
+.tree li{margin:6px 0;position:relative}
+.tree li:before{content:"";position:absolute;left:-22px;top:.8em;width:16px;border-top:1px dashed var(--line)}
+.tree>ul>li:before{display:none}
+.node{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 10px;cursor:pointer}
+.node:hover{border-color:var(--acc)}
+.node small{color:var(--mute)}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;color:var(--acc)}
+h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(1.6rem,6vw,2.8rem);text-shadow:0 2px 0 color-mix(in srgb,var(--gold) 35%,transparent)}
+.orn{color:var(--gold);letter-spacing:.7em;font-size:1rem}
+.div{display:flex;align-items:center;gap:10px;max-width:460px;margin:10px auto 0;color:var(--gold)}
+.div:before,.div:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.div:after{transform:scaleX(-1)}
+nav button{font-family:Cinzel,Georgia,serif;letter-spacing:.05em}
+nav button.on,.chip.on{color:var(--onacc);background:var(--acc);border-color:var(--gold)}
+.card{border:1px solid var(--gold);position:relative;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px color-mix(in srgb,var(--gold) 45%,transparent),0 4px 14px rgba(0,0,0,.14)}
+.card:before,.card:after{content:"✦";position:absolute;color:var(--gold);font-size:.7rem;line-height:1}
+.card:before{top:7px;left:9px}.card:after{bottom:7px;right:9px}
+.tag{color:var(--gold);border-color:var(--gold)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(1.5px 1.5px at 12% 18%,var(--gold),transparent),radial-gradient(1.5px 1.5px at 78% 12%,var(--gold),transparent),radial-gradient(1.5px 1.5px at 30% 70%,var(--gold),transparent),radial-gradient(1.5px 1.5px at 90% 60%,var(--gold),transparent),radial-gradient(1.5px 1.5px at 55% 88%,var(--gold),transparent);animation:tw 5s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.5}}
+@media (prefers-reduced-motion:reduce){body:before{animation:none}}
+.mapbox{position:relative;border:2px solid var(--gold);border-radius:8px;overflow:hidden;touch-action:none;cursor:grab;background:var(--sea)}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.mapctl button{width:34px;height:34px;font:inherit;font-size:1.1rem;border:1px solid var(--gold);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+.land{fill:var(--land);stroke:var(--ink);stroke-width:2;stroke-opacity:.55}
+.pin{cursor:pointer}.pc{fill:var(--acc);stroke:var(--gold);stroke-width:3}
+.pin.sel .pc{fill:var(--gold);stroke:var(--acc)}
+.pt{font-family:Cinzel,Georgia,serif;font-size:15px;fill:var(--ink);stroke:var(--land);stroke-width:4px;paint-order:stroke;text-anchor:middle}
+.search{width:100%;font:inherit;padding:10px 16px;margin:0 0 12px;border:1px solid var(--gold);border-radius:999px;background:var(--card);color:var(--ink)}
+.search:focus{outline:2px solid var(--acc)}
+.mar{color:var(--gold);font-size:1.15em}
+.mar.divorcio,.mar.hijos{color:var(--acc)}
+.mar.ex{color:var(--mute)}
+.ref{color:var(--mute);font-size:.8rem}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.filtros .search{flex:1 1 100%;margin:0}
+.sel{flex:1 1 150px;font:inherit;padding:8px 12px;border:1px solid var(--gold);border-radius:999px;background:var(--card);color:var(--ink)}
+.letra{font-family:Cinzel,Georgia,serif;color:var(--acc);border-bottom:1px solid var(--gold);margin:20px 0 10px;padding-bottom:2px;font-size:1.1rem}
+.letra small{color:var(--mute);font-family:inherit}
+a{color:var(--acc);text-decoration:none;border-bottom:1px dotted var(--gold);transition:color .2s,border-color .2s}
+a:hover{color:var(--gold);border-bottom-style:solid}
+.lnk{display:inline-block;font-family:Cinzel,Georgia,serif;font-size:.85rem;letter-spacing:.04em;padding:1px 14px;margin:2px 4px 2px 0;border:1px solid var(--gold);border-radius:999px;background:var(--card)}
+.lnk:hover{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.rol{font-style:italic;color:var(--acc);margin:-2px 0 8px}
+.perfil{border:2px solid var(--ink);border-radius:26px;background:var(--card);overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+.ptabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px;border-bottom:2px dashed var(--gold);background-color:color-mix(in srgb,var(--acc) 22%,var(--card));background-image:radial-gradient(circle,rgba(255,255,255,.35) 1.5px,transparent 2px);background-size:14px 14px}
+.ptab{flex:1 1 110px;max-width:220px;font-family:Cinzel,Georgia,serif;font-size:1.05rem;letter-spacing:.06em;padding:8px 18px;border:2px dashed var(--acc);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.ptab:hover{border-color:var(--gold)}
+.ptab.on{background:var(--acc);color:var(--onacc);border-style:solid}
+.pbody{padding:18px 16px 22px}
+.cinta{text-align:center;margin:0 auto 18px;max-width:520px;padding:6px 18px;background:var(--bg);border:2px dashed var(--gold);border-radius:999px}
+.cinta b{display:block;font-family:Cinzel,Georgia,serif;font-size:1.3rem;color:var(--acc);letter-spacing:.1em}
+.cinta small{color:var(--mute);font-style:italic}
+.pgrid{display:grid;grid-template-columns:minmax(180px,250px) 1fr;gap:22px;align-items:start}
+@media (max-width:620px){.pgrid{grid-template-columns:1fr}.pizq{max-width:280px;margin:0 auto;width:100%}}
+.pizq{padding:10px;border-radius:16px;background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+.foto{position:relative;aspect-ratio:1/1;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--sea)}
+.foto svg,.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.frase{margin-top:12px;padding:10px 12px;border:2px dashed var(--ink);border-radius:16px;text-align:center;background:var(--bg);font-size:.95rem}
+.pnom{margin:0;font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.25}
+.pnom span{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--gold) 40%,transparent) 55%);padding:0 6px;margin-left:-6px}
+.ondas{height:10px;margin:12px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Cpath d='M0 5 Q5 0 10 5 T20 5' fill='none' stroke='%23b8892b' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x center}
+.fila{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:9px 0}
+.lab{min-width:140px;font-family:Cinzel,Georgia,serif;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 10px;border-radius:6px;background:color-mix(in srgb,var(--gold) 25%,var(--card));color:var(--acc)}
+.lab:before{content:"● ";color:var(--gold);font-size:.7em}
+.val{font-size:1.1rem}
+.est{display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:1px solid currentColor;border-radius:999px;font-size:.95rem}
+.est:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.est.vivo{color:#5f9a31}.est.muerto{color:#9a90a6}.est.otro{color:var(--gold)}
+.texto p{margin:0 0 12px;text-align:justify;text-indent:1.2em}
+.calhead{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:6px}
+.calt{margin:0;min-width:210px;text-align:center;font-size:1.4rem}
+.calctl{display:flex;gap:12px;justify-content:center;align-items:center;margin-bottom:12px}
+.cal7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dsem{text-align:center;font-family:Cinzel,Georgia,serif;font-size:.8rem;color:var(--mute);padding:2px 0}
+.dia{font:inherit;color:var(--ink);text-align:left;min-height:78px;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.dia.vacio{border:none;background:none;cursor:default}
+.dia:hover{border-color:var(--gold)}
+.dia.sel{outline:2px solid var(--gold)}
+.dn{font-family:Cinzel,Georgia,serif;font-size:.85rem;align-self:flex-start}
+.dia.hoy .dn{background:var(--acc);color:var(--onacc);border-radius:999px;padding:0 7px}
+.t-evento{--tc:var(--acc)}.t-cumple{--tc:#d1608f}.t-fecha{--tc:var(--gold)}
+.mk{display:block;font-size:.72rem;line-height:1.25;border-left:3px solid var(--tc,var(--acc));padding-left:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mas{font-size:.72rem;color:var(--mute)}
+@media (max-width:620px){.dia{min-height:56px;padding:3px}.mkt{display:none}.mk{display:inline-block;border:none;padding:0;color:var(--tc)}}
+.leyenda{text-align:center;margin:10px 0 0;font-size:.9rem}
+.evi{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.evi:last-child{border-bottom:none}
+.evs{color:var(--tc,var(--acc));font-size:1.2rem;line-height:1.3}
+.evmes{display:flex;gap:10px;align-items:flex-start}
+.evd{font-family:Cinzel,Georgia,serif;color:var(--acc);min-width:28px;text-align:right;padding-top:8px}
+.evmes .evi{flex:1}
+.del{font:inherit;font-size:.8rem;border:1px solid var(--line);background:none;color:var(--mute);border-radius:999px;padding:0 10px;margin-left:6px;cursor:pointer}
+.del:hover{border-color:var(--acc);color:var(--acc)}
+.chk{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+details.card summary{cursor:pointer;font-family:Cinzel,Georgia,serif;color:var(--acc)}
+.tree li.medios:before{display:none}
+.medios{font-size:.85rem;color:var(--mute);font-style:italic}
+</style>
+</head>
+<body>
+<header><div class="orn">✦ ❖ ✦</div><h1 id="title"></h1><p id="sub"></p><div class="div">⚜</div></header>
+<nav id="nav"></nav>
+<main id="view"></main>
+
+<script>
+/* ====== EDITA AQUÍ TU MUNDO ====== */
+const MUNDO = {
+  titulo: "Historia del Rol",
+  subtitulo: "Todo lo que necesitas saber de nuestro mundo de rol",
+  /* Para agregar eventos desde la página FUERA de Claude: dirección de tu Firebase Realtime Database y una clave inventada (funciona como contraseña). */
+  nube: "",      // ej. "https://mi-proyecto-default-rtdb.firebaseio.com"
+  nubeRuta: "",  // ej. "rol-8f3k29xq7m"
+  /* Especies disponibles. En un personaje: especie:"Vampiro"  o varias: especie:["Vampiro","Elfo"] */
+  especies: ["Licántropo","Elfo","Vampiro","Dios griego","Dios egipcio", "Dios nórdico", "Fantasma","Sirena","Pirata", "Alien", "Humano", "Hada", "Bruja"],
+  universos: [
+    {id:"principal", nombre:"Universo principal", resumen:"Aquí irá la descripción de este universo.", info:"Aquí va toda la información del universo."},
+    {id:"nicholas", nombre:"Universo de Nicholas", resumen:"Aquí irá la descripción de este universo.", info:"Aquí va toda la información del universo."},
+    {id:"País de las maravillas", nombre:"País de las maravillas", resumen:"Aquí irá la descripción de este universo.", info:"Aquí va toda la información del universo."},
+    {id:"universo de los actores", nombre:"Universo de los actores", resumen:"Aquí irá la descripción de este universo.", info:"Aquí va toda la información del universo."}
+  ],
+  personajes: [
+    /*ATEEZ*/
+    {id:"seonghwa", grupo:"ATEEZ", nombre:"Seonghwa", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Vampiro", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Osiris", grupo:"ATEEZ", nombre:"Osiris", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios egipcio", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Seth", grupo:"ATEEZ", nombre:"Seth", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios egipcio", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Hongjoong", grupo:"ATEEZ", nombre:"Hongjoong", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:["Sirena", "Pirata"], resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"San", grupo:"ATEEZ", nombre:"San", universo:"principal", rol:"Loki", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios nórdico", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Wooyoung loquito", grupo:"ATEEZ", nombre:"Wooyoung loquito", universo:["principal","País de las maravillas"], rol:"Neftis", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios egipcio", resumen:"Ficha pendiente de completar.",apariencia:"",personalidad:"",historia:""},
+    {id:"Wooyoung grosero", grupo:"ATEEZ", nombre:"Wooyoung grosero", universo:"principal", rol:"Isis", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios egipcio", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Yunho", grupo:"ATEEZ", nombre:"Yunho", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Sirena", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Mingi", grupo:"ATEEZ", nombre:"Mingi", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Licántropo", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Yeosang", grupo:"ATEEZ", nombre:"Yeosang", universo:"principal", rol:"Freyja", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios nórdico", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jongho", grupo:"ATEEZ", nombre:"Jongho", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Fantasma", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Loquito (Astrophel)", grupo:"ATEEZ", nombre:"Loquito (Astrophel)", universo:["principal","País de las maravillas"], rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Vampiro", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Egipcio (Osiris)", grupo:"ATEEZ", nombre:"Egipcio (Osiris)", universo:"nicholas", rol:"Osiris", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios egipcio", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Hongjoong egipcio", grupo:"ATEEZ", nombre:"Hongjoong", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Sirena", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"San actor", grupo:"ATEEZ", nombre:"San actor", universo:"universo de los actores", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Humano", resumen:"Ficha pendiente de completar.",apariencia:"",personalidad:"",historia:""},
+    /*P1Harmony*/
+    {id:"Keeho", grupo:"P1Harmony", nombre:"Keeho", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Licántropo", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Soul", grupo:"P1Harmony", nombre:"Soul", universo:"principal", rol:"", trabajo:"", edad:"20", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:["Alien", "Vampiro"], resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jongseob", grupo:"P1Harmony", nombre:"Jongseob", universo:"principal", rol:"", trabajo:"", edad:"20", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:["Alien", "Vampiro"], resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Intak", grupo:"P1Harmony", nombre:"Intak", universo:"principal", rol:"", trabajo:"", edad:"19", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Licántropo", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jiung", grupo:"P1Harmony", nombre:"Jiung", universo:"principal", rol:"", trabajo:"", edad:"27", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Theo", grupo:"P1Harmony", nombre:"Theo", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*82Major*/
+    {id:"Yechan", grupo:"82Major", nombre:"Yechan", universo:"principal", rol:"", trabajo:"", edad:"19", estado:"Muerto", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:["Licántropo", "Fantasma"], resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*NCT*/
+    {id:"Jeno", grupo:"NCT", nombre:"Jeno", universo:"principal", rol:"Ares", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Renjun", grupo:"NCT", nombre:"Renjun", universo:"principal", rol:"Artemisa", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jaemin", grupo:"NCT", nombre:"Jaemin", universo:"principal", rol:"Circe", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jisung", grupo:"NCT", nombre:"Jisung", universo:"principal", rol:"Eros", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Chenle", grupo:"NCT", nombre:"Chenle", universo:"principal", rol:"Pluto", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Mark", grupo:"NCT", nombre:"Mark", universo:"principal", rol:"Himeneo", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jungwoo", grupo:"NCT", nombre:"Jungwoo", universo:"principal", rol:"Hebe", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Haechan", grupo:"NCT", nombre:"Haechan", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jaehyun", grupo:"NCT", nombre:"Jaehyun", universo:"principal", rol:"Hades", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Taeyong", grupo:"NCT", nombre:"Taeyong", universo:"principal", rol:"Atenea", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Doyoung", grupo:"NCT", nombre:"Doyoung", universo:"principal", rol:"Tique", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Johnny", grupo:"NCT", nombre:"Johnny", universo:"principal", rol:" Poseidón", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Winwin", grupo:"NCT", nombre:"Winwin", universo:"principal", rol:"Jacinto", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Lucas", grupo:"NCT", nombre:"Lucas", universo:"principal", rol:"Thor", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios nórdico", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Xiaojun", grupo:"NCT", nombre:"Xiaojun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Yangyang", grupo:"NCT", nombre:"Yangyang", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Kun", grupo:"NCT", nombre:"Kun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Ten", grupo:"NCT", nombre:"Ten", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Hendery", grupo:"NCT", nombre:"Hendery", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Sion", grupo:"NCT", nombre:"Sion", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Aimers*/
+    {id:"Yoel", grupo:"Aimers", nombre:"Yoel", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*RIIZE*/
+    {id:"Sungchan", grupo:"RIIZE", nombre:"Sungchan", universo:"principal", rol:"Hermes", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Maverick", grupo:"RIIZE", nombre:"Maverick", universo:"principal", rol:"", trabajo:"", edad:"32", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Vampiro", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Anton", grupo:"RIIZE", nombre:"Anton", universo:"principal", rol:"", trabajo:"", edad:"22", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Fantasma", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Sohee", grupo:"RIIZE", nombre:"Sohee", universo:"principal", rol:"", trabajo:"", edad:"23", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Eunseok", grupo:"RIIZE", nombre:"Eunseok", universo:"principal", rol:"25", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*&team*/
+    {id:"nicholas", grupo:"&team", nombre:"Nicholas", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Harua", grupo:"&team", nombre:"Harua", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Maki", grupo:"&team", nombre:"Maki", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Licántropo", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Taki", grupo:"&team", nombre:"Taki", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"K", grupo:"&team", nombre:"K", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Yuma", grupo:"&team", nombre:"Yuma", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Fuma", grupo:"&team", nombre:"Fuma", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"EJ", grupo:"&team", nombre:"EJ", universo:"nicholas", rol:"Rey de los elfos", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Elfo", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Victon*/
+    {id:"Sejun", grupo:"Victon", nombre:"Sejun", universo:"principal", rol:"Thor", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Dios nórdico", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Subin", grupo:"Victon", nombre:"Subin", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Hanse", grupo:"Victon", nombre:"Hanse", universo:"principal", rol:"Salem", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Sejun actor", grupo:"Victon", nombre:"Sejun actor", universo:"universo de los actores", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Subin actor", grupo:"Victon", nombre:"Subin actor", universo:"universo de los actores", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Golden Child*/
+    {id:"Bomin", grupo:"Golden Child", nombre:"Bomin", universo:"principal", rol:"Fobos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*The Boyz*/
+    {id:"Younghoon", grupo:"The Boyz", nombre:"Younghoon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Juyeon", grupo:"The Boyz", nombre:"Juyeon", universo:"principal", rol:"Heimdal", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios nórdico", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Hyunjae", grupo:"The Boyz", nombre:"Hyunjae", universo:"principal", rol:"Deimos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Sunwoo", grupo:"The Boyz", nombre:"Sunwoo", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*ZB1*/
+    {id:"Antares", grupo:"ZB1", nombre:"Antares", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Ricky", grupo:"ZB1", nombre:"Ricky", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Vampiro", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Matthew", grupo:"ZB1", nombre:"Matthew", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jiwoong", grupo:"ZB1", nombre:"Jiwoong", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Vampiro", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Zhanghao", grupo:"ZB1", nombre:"Zhanghao", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Bonedo*/
+    {id:"Sungho", grupo:"Bonedo", nombre:"Sungho", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Elfo", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Taesan", grupo:"Bonedo", nombre:"Taesan", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Myung Jaehyun", grupo:"Bonedo", nombre:"Myung Jaehyun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Leehan", grupo:"Bonedo", nombre:"Leehan", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Riwoo", grupo:"Bonedo", nombre:"Riwoo", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Woonhak", grupo:"Bonedo", nombre:"Woonhak", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*E'LAST*/
+    {id:"Wonhyuk", grupo:"E'LAST", nombre:"Wonhyuk", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Xdinary Heroes*/
+    {id:"Jooyeon", grupo:"Xdinary Heroes", nombre:"Jooyeon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jiseok", grupo:"Xdinary Heroes", nombre:"Jiseok", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*TXT*/
+    {id:"Yeonjun", grupo:"TXT", nombre:"Yeonjun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*GOT7*/
+    {id:"Jaebeom", grupo:"GOT7", nombre:"Jaebeom", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Youngjae", grupo:"GOT7", nombre:"Youngjae", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"BamBam", grupo:"GOT7", nombre:"BamBam", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Yugyeom", grupo:"GOT7", nombre:"Yugyeom", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Mark GOT7", grupo:"GOT7", nombre:"Mark Tuan", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jinyoung", grupo:"GOT7", nombre:"Jinyoung", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jackson", grupo:"GOT7", nombre:"Jackson", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Monsta x*/
+    {id:"Changkyun", grupo:"Monsta x", nombre:"Changkyun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jooheon", grupo:"Monsta x", nombre:"Jooheon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*EPEX*/
+    {id:"Baekseung", grupo:"EPEX", nombre:"Baekseung", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*EXO*/
+    {id:"Chanyeol", grupo:"EXO", nombre:"Chanyeol", universo:"principal", rol:"Hypnos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Sehun", grupo:"EXO", nombre:"Sehun", universo:"principal", rol:"Thanatos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Lay", grupo:"EXO", nombre:"Lay", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Suho", grupo:"EXO", nombre:"Suho", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Luhan", grupo:"EXO", nombre:"Luhan", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Baekhyun", grupo:"EXO", nombre:"Baekhyun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*CORTIS*/
+    {id:"James", grupo:"CORTIS", nombre:"James", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Keonho", grupo:"CORTIS", nombre:"Keonho", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Martin", grupo:"CORTIS", nombre:"Martin", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*SEVENTEEN*/
+    {id:"Seungcheol", grupo:"SEVENTEEN", nombre:"Seungcheol", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jeonghan", grupo:"SEVENTEEN", nombre:"Jeonghan", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Seokmin", grupo:"SEVENTEEN", nombre:"Seokmin", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Joshua", grupo:"SEVENTEEN", nombre:"Joshua", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Hoshi", grupo:"SEVENTEEN", nombre:"Hoshi", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Woozi", grupo:"SEVENTEEN", nombre:"Woozi", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Wonwoo", grupo:"SEVENTEEN", nombre:"Wonwoo", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Mingyu", grupo:"SEVENTEEN", nombre:"Mingyu", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Dino", grupo:"SEVENTEEN", nombre:"Dino", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Minghao", grupo:"SEVENTEEN", nombre:"Minghao", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jun", grupo:"SEVENTEEN", nombre:"Jun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Seungkwan", grupo:"SEVENTEEN", nombre:"Seungkwan", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Vernon", grupo:"SEVENTEEN", nombre:"Vernon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Actores*/
+    {id:"Dongwook", grupo:"ACTOR", nombre:"Dongwook", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Siwan", grupo:"ACTOR", nombre:"Siwan", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Ahn Jaehyun", grupo:"ACTOR", nombre:"Ahn Jaehyun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Soohyuk", grupo:"ACTOR", nombre:"Soohyuk", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Lee Minho", grupo:"ACTOR", nombre:"Lee Minho", universo:"principal", rol:"Zeus", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Hyunjoong", grupo:"ACTOR", nombre:"Hyunjoong", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*BIG BANG*/
+    {id:"Jiyong", grupo:"BIG BANG", nombre:"Jiyong", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Seunghyun", grupo:"BIG BANG", nombre:"Seunghyun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*BLOCK B*/
+    {id:"Zico", grupo:"BLOCK B", nombre:"Zico", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*ENHYPEN*/
+    {id:"Heeseung", grupo:"ENHYPEN", nombre:"Heeseung", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jake", grupo:"ENHYPEN", nombre:"Jake", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Sunghoon", grupo:"ENHYPEN", nombre:"Sunghoon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*TWS*/
+    {id:"Dohoon", grupo:"TWS", nombre:"Dohoon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Youngjae tws", grupo:"TWS", nombre:"Youngjae", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*CYE*/
+    {id:"Yeojun", grupo:"CYE", nombre:"Yeojun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Kenshin", grupo:"CYE", nombre:"Kenshin", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Seungho", grupo:"CYE", nombre:"Seungho", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Kyoungbae", grupo:"CYE", nombre:"Kyoungbae", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Otro*/
+    {id:"Jungmin", grupo:"Otro", nombre:"Jungmin", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*AHOF*/
+    {id:"Steven", grupo:"AHOF", nombre:"Steven", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Licántropo", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Kingdom*/
+    {id:"Mujin", grupo:"Kingdom", nombre:"Mujin", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Vampiro", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ],
+  historias: [],
+  /* Eventos del calendario (también se pueden agregar desde la página). Formato:
+     {anio:2026, mes:12, dia:25, titulo:"Algo importante", tipo:"evento", universo:"principal", anual:false, desc:""}
+     tipo: "evento" (acontecimiento), "cumple" (cumpleaños) o "fecha" (fecha importante). mes: 1 a 12.
+     anual:true = se repite cada año. Sin universo = aparece en todos.
+     Los cumpleaños de los personajes salen solos con el campo cumple:"MM-DD" (o "AAAA-MM-DD" si sabes el año). */
+  eventos: [], 
+  /* Cada familia es una lista de "uniones". Una unión = pareja (a, b) + sus hijos.
+     b:null = hijo/a con un solo progenitor registrado. Un mismo personaje puede salir en varias uniones.
+     tipo (opcional): "matrimonio" (por defecto), "divorcio", "ex" (ex pareja) o "hijos" (tuvieron hijos sin ser pareja). */
+  familias: [
+    {id:"hongjoong", nombre:"Familia de Hongjoong y Seonghwa", universo:"principal", uniones:[
+      {a:"Hongjoong", b:"seonghwa", hijos:["Maverick", "Taesan", "Sungho", "Jungmin", "Mujin"]},
+      {a:"Hongjoong", b:null, hijos:["Mingi"]},
+      {a:"Mingi", b:"Yunho", hijos:["Keeho", "Yechan", "Steven"]},
+      {a:"Hongjoong", b:"Soohyuk", tipo:"hijos", hijos:["EJ"]},
+      {a:"Hongjoong", b:"Loquito (Astrophel)", hijos:[]}
+    ]},
+    {id:"Loquito", nombre:"Familia del loquito y Yoel", universo:"principal", uniones:[
+      {a:"Loquito (Astrophel)", b:"Yoel", hijos:["Soul", "Jongseob", "Theo"]},
+      {a:"Yechan", b:"Jongseob", hijos:[]}
+    ]},
+    {id:"Mingi", nombre:"Familia de Mingi y Yunho", universo:"principal", uniones:[
+      {a:"Mingi", b:"Yunho", hijos:["Keeho", "Yechan", "Steven"]},
+      {a:"Yechan", b:"Jongseob", hijos:[]},
+      {a:"Maverick", b:"Keeho", hijos:[]}
+    ]},
+    {id:"Maverick", nombre:"Familia de Maverick y Keeho (y los colados)", universo:"principal", uniones:[
+      {a:"Maverick", b:"Keeho", hijos:[]},
+      {a:"Maverick", b:"Nicholas", tipo:"hijos", hijos:[]},
+      {a:"Maverick", b:"Soul", tipo:"hijos", hijos:[]},
+      {a:"Maverick", b:"Jongseob", tipo:"hijos", hijos:[]},
+      {a:"Maverick", b:"Anton", tipo:"ex", hijos:[]}
+    ]}
+    
+  ]
+};
+/* Mapa de prueba: x e y van de 0 a 1000 / 0 a 600. Luego se reemplaza por tu diseño. */
+const MAPA = {lugares:[
+  {nombre:"Lugar de ejemplo", tipo:"Ciudad", universo:"principal", x:300, y:250, desc:"Marcador de prueba. Aquí irá la descripción del lugar.", personajes:["seonghwa"]}
+]};
+/* ====== FIN DE LA EDICIÓN ====== */
+
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const U1 = id => (MUNDO.universos.find(u => u.id === id) || {nombre:""}).nombre;
+const U = id => [].concat(id).map(U1).join(" ");
+const UT = id => [].concat(id).map(i => `<span class="tag">${esc(U1(i))}</span>`).join("");
+const P = id => MUNDO.personajes.find(p => p.id === id) || MUNDO.personajes.find(p => String(p.id).trim().toLowerCase() === String(id||"").trim().toLowerCase());
+const TABS = [["inicio","Inicio"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"]];
+let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null};
+
+function go(tab, sel){ st.tab = tab; st.sel = sel || null; st.ptab = "perfil"; render(); window.scrollTo(0,0); }
+function chips(opts, cur, fn){ return '<div class="row">' + opts.map(o => `<button class="chip ${o[0]===cur?"on":""}" onclick="${fn}('${esc(String(o[0]).replace(/\\/g,"\\\\").replace(/'/g,"\\'"))}')">${esc(o[1])}</button>`).join("") + '</div>'; }
+function setF(v){ st.filtro = v; render(); }
+function setFam(v){ st.fam = v; render(); }
+
+function render(){
+  $("#title").textContent = MUNDO.titulo; $("#sub").textContent = MUNDO.subtitulo;
+  $("#nav").innerHTML = TABS.map(t => `<button class="${t[0]===st.tab?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
+  const v = {inicio, universos, mapa, personajes, historias, calendario, familias}[st.tab];
+  $("#view").innerHTML = v();
+}
+const uOpts = () => [["todos","Todos"]].concat(MUNDO.universos.map(u => [u.id,u.nombre]));
+const byU = arr => st.filtro === "todos" ? arr : arr.filter(x => [].concat(x.universo).includes(st.filtro));
+
+const pl = (n,s,p) => n + " " + (n===1 ? s : p);
+function inicio(){
+  return `<div class="card"><h3>Bienvenido</h3><p>Este es el archivo de nuestro mundo de rol: ${pl(MUNDO.universos.length,'universo','universos')}, ${pl(MUNDO.personajes.length,'personaje','personajes')} y ${pl(MUNDO.historias.length,'historia','historias')}.</p></div><br>
+  <div class="grid">${MUNDO.universos.map(u => `<div class="card click" onclick="go('universos','${u.id}')"><h3>${esc(u.nombre)}</h3><p class="mute">${esc(u.resumen)}</p></div>`).join("")}</div>`;
+}
+function universos(){
+  if(st.sel){ const u = MUNDO.universos.find(x => x.id === st.sel);
+    return `<button class="back" onclick="go('universos')">← Volver</button><div class="card"><h2>${esc(u.nombre)}</h2><p>${esc(u.info)}</p>
+    <h3>Personajes</h3><div class="row">${MUNDO.personajes.filter(p => [].concat(p.universo).includes(u.id)).map(p => `<button class="chip" onclick="go('personajes','${p.id}')">${esc(p.nombre)}</button>`).join("")}</div>
+    <h3>Historias</h3><div class="row">${MUNDO.historias.filter(h => [].concat(h.universo).includes(u.id)).map(h => `<button class="chip" onclick="go('historias','${h.id}')">${esc(h.titulo)}</button>`).join("")}</div></div>`; }
+  return `<div class="grid">${MUNDO.universos.map(u => `<div class="card click" onclick="go('universos','${u.id}')"><h3>${esc(u.nombre)}</h3><p class="mute">${esc(u.resumen)}</p></div>`).join("")}</div>`;
+}
+const norm = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const espDe = p => [].concat(p.especie||[]).filter(Boolean);
+const todasEsp = () => { const def = MUNDO.especies||[], ex = []; MUNDO.personajes.forEach(p => espDe(p).forEach(e => { if(!def.some(d => norm(d)===norm(e)) && !ex.includes(e)) ex.push(e); })); return def.concat(ex); };
+const todosGrupos = () => [...new Set(MUNDO.personajes.map(p => p.grupo).filter(Boolean))].sort((x,y) => x.localeCompare(y,"es"));
+function listaP(){
+  const q = norm(st.q).trim();
+  let L = byU(MUNDO.personajes).filter(p => (st.grupo==="todos" || p.grupo===st.grupo) && (st.esp==="todas" || espDe(p).some(e => norm(e)===norm(st.esp))) && (!q || norm([p.nombre,p.rol,p.trabajo,p.grupo,espDe(p).join(" "),p.resumen,U(p.universo)].join(" ")).includes(q)));
+  if(!L.length) return '<p class="mute">No se encontró ningún personaje.</p>';
+  L = L.slice().sort((x,y) => String(x.nombre).localeCompare(String(y.nombre),"es",{sensitivity:"base"}));
+  const porGrupo = st.orden==="grupo", m = new Map();
+  L.forEach(p => { const k = porGrupo ? (p.grupo || "Sin grupo") : ((norm(p.nombre).charAt(0) || "#").toUpperCase()); if(!m.has(k)) m.set(k,[]); m.get(k).push(p); });
+  const keys = [...m.keys()].sort((x,y) => x==="Sin grupo" ? 1 : y==="Sin grupo" ? -1 : x.localeCompare(y,"es"));
+  const card = p => `<div class="card click" onclick="go('personajes','${p.id}')"><h3>${esc(p.nombre)}</h3>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}${espDe(p).map(e => `<span class="tag">${esc(e)}</span>`).join("")}${UT(p.universo)}<p class="mute">${esc(p.resumen)}</p></div>`;
+  return `<p class="mute">${pl(L.length,"personaje","personajes")}</p>` + keys.map(k => `<h4 class="letra">${esc(k)} <small>(${m.get(k).length})</small></h4><div class="grid">${m.get(k).map(card).join("")}</div>`).join("");
+}
+function buscarP(v){ st.q = v; $("#plist").innerHTML = listaP(); }
+function setG(v){ st.grupo = v; $("#plist").innerHTML = listaP(); }
+function setE(v){ st.esp = v; $("#plist").innerHTML = listaP(); }
+function setO(v){ st.orden = v; $("#plist").innerHTML = listaP(); }
+function limpiarP(){ st.q = ""; st.grupo = "todos"; st.esp = "todas"; st.filtro = "todos"; render(); }
+function grafo(){
+  const padres = new Map(), hijos = new Map(), unions = new Map();
+  const add = (mp,k,v) => { if(!mp.has(k)) mp.set(k,new Set()); mp.get(k).add(v); };
+  MUNDO.familias.forEach(f => f.uniones.forEach(u => {
+    const a = idc(u.a), b = u.b==null ? null : idc(u.b), k = [a,b||""].sort().join("|");
+    (u.hijos||[]).map(idc).forEach(c => { add(unions,c,k); add(padres,c,a); add(hijos,a,c); if(b){ add(padres,c,b); add(hijos,b,c); } });
+  }));
+  return {padres, hijos, unions};
+}
+function parentesco(id){
+  const G = grafo(), S = (mp,x) => [...(mp.get(x)||[])];
+  const rel = (x,y) => {
+    if(x===y) return null;
+    const ux = G.unions.get(x), uy = G.unions.get(y);
+    if(ux && uy && [...ux].some(k => uy.has(k))) return "h";
+    const px = G.padres.get(x), py = G.padres.get(y);
+    return (px && py && [...px].some(k => py.has(k))) ? "m" : null;
+  };
+  const hermanosDe = x => {
+    const c = new Set(), full = [], half = [];
+    S(G.padres,x).forEach(pa => S(G.hijos,pa).forEach(h => c.add(h)));
+    c.forEach(h => { const r = rel(x,h); if(r==="h") full.push(h); else if(r==="m") half.push(h); });
+    return {full, half};
+  };
+  const par = S(G.padres,id), me = hermanosDe(id), abuelos = new Set(), tios = new Set(), primos = new Set(), sobrinos = new Set(), nietos = new Set();
+  par.forEach(pa => { S(G.padres,pa).forEach(g => abuelos.add(g)); const hs = hermanosDe(pa); [...hs.full, ...hs.half].forEach(t => { if(!par.includes(t)) tios.add(t); }); });
+  tios.forEach(t => S(G.hijos,t).forEach(c => primos.add(c)));
+  [...me.full, ...me.half].forEach(h => S(G.hijos,h).forEach(c => sobrinos.add(c)));
+  S(G.hijos,id).forEach(c => S(G.hijos,c).forEach(n => nietos.add(n)));
+  return {"Padres":par, "Hermanos":me.full, "Medios hermanos":me.half, "Hijos":S(G.hijos,id), "Abuelos":[...abuelos], "Tíos":[...tios], "Sobrinos":[...sobrinos], "Primos":[...primos], "Nietos":[...nietos]};
+}
+function parentescoHTML(p){
+  const rows = Object.entries(parentesco(p.id)).map(([k,v]) => [k, [...new Set(v)].filter(x => x && x!==p.id)]).filter(([,v]) => v.length);
+  if(!rows.length) return "";
+  return rows.map(([k,v]) => `<div class="fila"><span class="lab">${k}</span><span class="val">${v.map(x => P(x) ? `<button class="chip" onclick="go('personajes','${P(x).id}')">${esc(P(x).nombre)}</button>` : `<span class="tag">${esc(x)}</span>`).join(" ")}</span></div>`).join("");
+}
+function setPT(v){ st.ptab = v; render(); }
+function civil(p){
+  if(p.civil) return p.civil;
+  const T = {matrimonio:"Matrimonio con ", divorcio:"Divorcio de ", ex:"Ex pareja de "}, out = new Set();
+  MUNDO.familias.forEach(f => f.uniones.forEach(u => {
+    const a = idc(u.a), b = u.b == null ? null : idc(u.b), t = u.tipo || "matrimonio";
+    if(!T[t] || !b) return;
+    if(a === p.id) out.add(T[t] + ((P(b)||{nombre:b}).nombre));
+    else if(b === p.id) out.add(T[t] + ((P(a)||{nombre:a}).nombre));
+  }));
+  return [...out].join(" · ");
+}
+const FOTO_VACIA = `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#f4fbff"/></linearGradient></defs><rect width="200" height="200" fill="url(#sk)"/><g fill="#fff"><circle cx="62" cy="48" r="14"/><circle cx="82" cy="45" r="18"/><circle cx="102" cy="52" r="12"/><rect x="50" y="52" width="64" height="12" rx="6"/></g><path d="M0 150C40 136 80 140 120 152C150 160 180 150 200 148V200H0Z" fill="#c5df86"/><path d="M0 170C50 150 110 150 200 166V200H0Z" fill="#8aa400"/></svg>`;
+function igLink(v){
+  v = String(v||"").trim(); if(!v) return "—";
+  const m = v.match(/instagram\.com\/([A-Za-z0-9._]+)/i), user = (m ? m[1] : v).replace(/^@/,"");
+  if(!/^[A-Za-z0-9._]{1,30}$/.test(user)) return esc(v);
+  return `<a class="lnk" href="https://www.instagram.com/${user}/" target="_blank" rel="noopener noreferrer">@${esc(user)}</a>`;
+}
+function ficha(p){
+  const fams = famsDe(p.id);
+  const fila = (lab, val, raw) => `<div class="fila"><span class="lab">${lab}</span><span class="val">${raw ? val : esc(val || "—")}</span></div>`;
+  const ne = norm(p.estado), cls = ne.startsWith("viv") ? "vivo" : /^(muert|fallec)/.test(ne) ? "muerto" : "otro";
+  const est = p.estado ? `<span class="est ${cls}">${esc(p.estado)}</span>` : "—";
+  const esp = espDe(p).map(e => `<span class="tag">${esc(e)}</span>`).join("") || "—";
+  const frase = p.frase || (p.resumen && p.resumen !== "Ficha pendiente de completar." ? p.resumen : "");
+  const tabs = [["perfil","✦ Perfil"],["historia","❦ Historia"],["extra","❖ Extra"]];
+  let cuerpo;
+  if(st.ptab === "historia"){
+    const h = String(p.historia || "").trim(), ap = String(p.apariencia || "").trim(), pe = String(p.personalidad || "").trim(), par = parentescoHTML(p);
+    const hist = MUNDO.historias.filter(x => x.personajes.includes(p.id));
+    cuerpo = `<div class="texto">${h ? h.split("\n\n").map(t => `<p>${esc(t)}</p>`).join("") : '<p class="mute">Aún no hay historia escrita.</p>'}</div>`
+      + (ap ? `<h3>Apariencia</h3><p>${esc(ap)}</p>` : "")
+      + (pe ? `<h3>Personalidad</h3><p>${esc(pe)}</p>` : "")
+      + (par ? `<h3>Parentesco</h3>${par}` : "")
+      + (fams.length ? `<h3>Familia</h3><div class="row">${fams.map(f => `<a class="lnk" href="#" onclick="st.fam='${f.id}';go('familias');return false">❦ ${esc(f.nombre)}</a>`).join(" ")}</div>` : "")
+      + (hist.length ? `<h3>Aparece en</h3><div class="row">${hist.map(x => `<button class="chip" onclick="go('historias','${x.id}')">${esc(x.titulo)}</button>`).join("")}</div>` : "");
+  } else if(st.ptab === "extra"){
+    cuerpo = p.extra ? `<p>${esc(p.extra)}</p>` : "";
+  } else {
+    cuerpo = `<div class="pgrid"><div class="pizq"><div class="foto">${FOTO_VACIA}${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" onerror="this.style.display='none'">` : ""}</div>${frase ? `<div class="frase">${esc(frase)}</div>` : ""}</div>
+    <div class="pder"><h2 class="pnom"><span>${esc(p.nombre)}</span></h2>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}<div class="ondas"></div>
+    ${fila("Especie", esp, true)}${fila("Estado", est, true)}${fila("Edad", p.edad)}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${fila("Instagram", igLink(p.instagram), true)}</div></div>`;
+  }
+  return `<button class="back" onclick="go('personajes')">← Volver a la lista</button><div class="perfil">
+  <div class="ptabs">${tabs.map(t => `<button class="ptab ${t[0]===st.ptab ? "on" : ""}" onclick="setPT('${t[0]}')">${t[1]}</button>`).join("")}</div>
+  <div class="pbody">${cuerpo}</div></div>`;
+}
+function personajes(){
+  if(st.sel) return ficha(P(st.sel));
+  const opt = (v,t,cur) => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(t)}</option>`;
+  return chips(uOpts(), st.filtro, "setF") + `<div class="filtros"><input id="q" class="search" type="search" placeholder="Buscar personaje…" value="${esc(st.q)}" oninput="buscarP(this.value)" aria-label="Buscar personaje">
+  <select class="sel" onchange="setG(this.value)" aria-label="Grupo">${opt("todos","Todos los grupos",st.grupo)}${todosGrupos().map(g => opt(g,g,st.grupo)).join("")}</select>
+  <select class="sel" onchange="setE(this.value)" aria-label="Especie">${opt("todas","Todas las especies",st.esp)}${todasEsp().map(e => opt(e,e,st.esp)).join("")}</select>
+  <select class="sel" onchange="setO(this.value)" aria-label="Ordenar">${opt("az","Orden A–Z",st.orden)}${opt("grupo","Agrupar por grupo",st.orden)}</select>
+  <button class="chip" onclick="limpiarP()">Limpiar filtros</button></div><div id="plist">${listaP()}</div>`;
+}
+function historias(){
+  if(st.sel){ const h = MUNDO.historias.find(x => x.id === st.sel);
+    return `<button class="back" onclick="go('historias')">← Volver</button><div class="card"><h2>${esc(h.titulo)}</h2>${UT(h.universo)}<div class="row">${h.personajes.map(id => `<button class="chip" onclick="go('personajes','${id}')">${esc(P(id).nombre)}</button>`).join("")}</div>${h.texto.split("\n\n").map(t => `<p>${esc(t)}</p>`).join("")}</div>`; }
+  return chips(uOpts(), st.filtro, "setF") + `<div class="grid">${byU(MUNDO.historias).map(h => `<div class="card click" onclick="go('historias','${h.id}')"><h3>${esc(h.titulo)}</h3>${UT(h.universo)}<p class="mute">${esc(h.resumen)}</p></div>`).join("")}</div>`;
+}
+const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DIAS_SEM = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+const TIPOS_EV = {evento:["✦","Acontecimiento"], cumple:["❀","Cumpleaños"], fecha:["⚑","Fecha importante"]};
+const SIGNOS = [[1,20,"Acuario"],[2,19,"Piscis"],[3,21,"Aries"],[4,20,"Tauro"],[5,21,"Géminis"],[6,21,"Cáncer"],[7,23,"Leo"],[8,23,"Virgo"],[9,23,"Libra"],[10,23,"Escorpio"],[11,22,"Sagitario"],[12,22,"Capricornio"]];
+const bisiesto = y => (y%4===0 && y%100!==0) || y%400===0;
+const nDias = (y,m) => [31, bisiesto(y)?29:28, 31,30,31,30,31,31,30,31,30,31][m];
+const diaSem = (y,m,d) => { const t = new Date(2000,0,1); t.setFullYear(y,m,d); return t.getDay(); };
+const pad = (n,l=2) => String(n).padStart(l,"0");
+const fechaISO = (y,m,d) => pad(y,4)+"-"+pad(m+1)+"-"+pad(d);
+function parseCumple(c){ const m = String(c||"").trim().match(/^(?:(\d{4})-)?(\d{1,2})-(\d{1,2})$/); return m ? {y:m[1]?+m[1]:null, m:+m[2], d:+m[3]} : null; }
+function signoDe(c){ const x = parseCumple(c); if(!x) return ""; let r = "Capricornio"; SIGNOS.forEach(([m,d,n]) => { if(x.m>m || (x.m===m && x.d>=d)) r = n; }); return r; }
+function cumpleTxt(p){ const x = parseCumple(p.cumple); return x ? `${x.d} de ${MESES[x.m-1].toLowerCase()}${x.y ? " de "+x.y : ""}` : ""; }
+
+let EVDB = [], evCol = null, DBESTADO = "cargando";
+function todosEv(){
+  const out = [];
+  (MUNDO.eventos||[]).forEach((e,i) => out.push({...e, id:"f"+i, src:"archivo"}));
+  EVDB.forEach(e => out.push(e));
+  MUNDO.personajes.forEach(p => { const c = parseCumple(p.cumple); if(c) out.push({anio:c.y, mes:c.m, dia:c.d, titulo:"Cumpleaños de "+p.nombre, tipo:"cumple", anual:true, universo:p.universo, pj:p.id, id:"p_"+p.id, src:"personaje"}); });
+  return out;
+}
+const evVisible = e => st.filtro==="todos" || !e.universo || [].concat(e.universo).includes(st.filtro);
+const evEn = (all,y,m,d) => all.filter(e => +e.mes===m && +e.dia===d && evVisible(e) && (e.anual ? (e.anio==null || y>=+e.anio) : +e.anio===y));
+const simb = e => (TIPOS_EV[e.tipo] || TIPOS_EV.evento)[0];
+
+function marcas(es){ return es.map(e => `<span class="mk t-${TIPOS_EV[e.tipo]?e.tipo:"evento"}" title="${esc(e.titulo)}">${simb(e)}<span class="mkt"> ${esc(e.titulo)}</span></span>`).join(""); }
+function gridHTML(){
+  const y = st.cy, m = st.cm, all = todosEv(), hoy = new Date(), off = (diaSem(y,m,1)+6)%7, n = nDias(y,m);
+  let h = DIAS_SEM.map(d => `<div class="dsem">${d}</div>`).join("") + '<div class="dia vacio"></div>'.repeat(off);
+  for(let d=1; d<=n; d++){
+    const es = evEn(all,y,m+1,d), esHoy = hoy.getFullYear()===y && hoy.getMonth()===m && hoy.getDate()===d;
+    h += `<button class="dia ${es.length?"ev":""} ${esHoy?"hoy":""} ${st.cd===d?"sel":""}" onclick="selDia(${d})"><span class="dn">${d}</span>${marcas(es.slice(0,2))}${es.length>2 ? `<span class="mas">+${es.length-2}</span>` : ""}</button>`;
+  }
+  return h;
+}
+function itemEv(e,y){
+  const t = TIPOS_EV[e.tipo] ? e.tipo : "evento", ed = (e.anual && e.anio!=null && y>+e.anio) ? ` <small class="mute">· ${y-e.anio} años</small>` : "";
+  return `<div class="evi t-${t}"><span class="evs">${simb(e)}</span><div><b>${esc(e.titulo)}</b>${ed} <small class="mute">${TIPOS_EV[t][1]}</small>${e.universo ? " "+UT(e.universo) : ""}${e.desc ? `<div>${esc(e.desc)}</div>` : ""}
+  ${e.pj ? `<button class="chip" onclick="go('personajes','${e.pj}')">Ver ficha</button>` : ""}${e.src==="db" ? `<button class="del" onclick="borrarEv('${e.id}')">${st.delAsk===e.id ? "¿Seguro? Eliminar" : "Eliminar"}</button>` : ""}</div></div>`;
+}
+function panelDia(){
+  if(!st.cd) return '<p class="mute">Toca un día del calendario para ver sus eventos o agregar uno.</p>';
+  const es = evEn(todosEv(), st.cy, st.cm+1, st.cd);
+  return `<h3>${st.cd} de ${MESES[st.cm].toLowerCase()} de ${st.cy}</h3>${es.length ? es.map(e => itemEv(e,st.cy)).join("") : '<p class="mute">Sin eventos este día.</p>'}`;
+}
+function listaMes(){
+  const all = todosEv(), out = [];
+  for(let d=1; d<=nDias(st.cy,st.cm); d++) evEn(all,st.cy,st.cm+1,d).forEach(e => out.push(`<div class="evmes"><span class="evd">${d}</span>${itemEv(e,st.cy)}</div>`));
+  return out.join("") || '<p class="mute">No hay eventos este mes.</p>';
+}
+function todosLista(){
+  const L = todosEv().filter(evVisible).sort((a,b) => (a.anio??0)-(b.anio??0) || a.mes-b.mes || a.dia-b.dia);
+  return L.map(e => `<div class="evi t-${TIPOS_EV[e.tipo]?e.tipo:"evento"}"><span class="evs">${simb(e)}</span><div><a href="#" onclick="irA(${e.anio ?? st.cy},${e.mes},${e.dia});return false">${e.dia} ${MESES[e.mes-1]}${e.anio!=null ? " "+e.anio : ""}</a>${e.anual ? ' <small class="mute">· cada año</small>' : ""} — ${esc(e.titulo)}</div></div>`).join("") || '<p class="mute">Todavía no hay eventos.</p>';
+}
+function refrescarCal(){
+  if(st.tab !== "calendario" || !$("#calgrid")) return;
+  $("#calgrid").innerHTML = gridHTML(); $("#evdia").innerHTML = panelDia(); $("#evmes").innerHTML = listaMes(); $("#evtodos").innerHTML = todosLista();
+}
+function selDia(d){ st.cd = st.cd===d ? null : d; st.delAsk = null; refrescarCal(); const f = $("#evfecha"); if(f && st.cd) f.value = fechaISO(st.cy,st.cm,st.cd); }
+function calNav(k){ st.cm += k; if(st.cm<0){ st.cm = 11; st.cy--; } if(st.cm>11){ st.cm = 0; st.cy++; } if(st.cy<1){ st.cy = 1; } st.cd = null; render(); }
+function calAnio(v){ const y = Math.round(+v); if(y>=1 && y<=9999){ st.cy = y; st.cd = null; render(); } }
+function calHoy(){ const h = new Date(); st.cy = h.getFullYear(); st.cm = h.getMonth(); st.cd = h.getDate(); render(); }
+function irA(y,m,d){ st.cy = y; st.cm = m-1; st.cd = d; render(); window.scrollTo(0,0); }
+
+function formEv(){
+  if(!evCol) return `<div class="card"><h3>Agregar evento</h3><p class="mute">${DBESTADO==="cargando" ? "Conectando…" : "Para agregar eventos desde la página hace falta configurar <code>nube</code> y <code>nubeRuta</code> en el archivo (o abrirla en claude.ai con tu cuenta). Mientras tanto, puedes escribirlos en tu archivo, dentro de <code>eventos</code>."}</p></div>`;
+  const opt = (v,t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  return `<div class="card" id="evform"><h3>Agregar evento</h3>
+  <div class="filtros"><input id="evt" class="search" placeholder="Título (ej. Cumpleaños de Mingi)" maxlength="120">
+  <input id="evfecha" class="sel" type="date" value="${fechaISO(st.cy,st.cm,st.cd||1)}" aria-label="Fecha">
+  <select id="evtipo" class="sel" aria-label="Tipo">${Object.entries(TIPOS_EV).map(([k,v]) => opt(k, v[0]+" "+v[1])).join("")}</select>
+  <select id="evuni" class="sel" aria-label="Universo">${opt("","Todos los universos")}${MUNDO.universos.map(u => opt(u.id,u.nombre)).join("")}</select>
+  <input id="evdesc" class="search" placeholder="Descripción (opcional)" maxlength="300"></div>
+  <label class="chk"><input id="evanual" type="checkbox"> Se repite cada año</label>
+  <div class="row"><button class="chip on" onclick="agregarEv()">Agregar al calendario</button><span id="evmsg" class="mute"></span></div></div>`;
+}
+async function agregarEv(){
+  const msg = t => { const el = $("#evmsg"); if(el) el.textContent = t; };
+  const titulo = $("#evt").value.trim(), m = $("#evfecha").value.match(/^(\d{1,6})-(\d{2})-(\d{2})$/);
+  if(!titulo) return msg("Escribe un título.");
+  if(!m) return msg("Elige una fecha.");
+  const data = {anio:+m[1], mes:+m[2], dia:+m[3], titulo, tipo:$("#evtipo").value, anual:$("#evanual").checked};
+  const u = $("#evuni").value, d = $("#evdesc").value.trim();
+  if(u) data.universo = u;
+  if(d) data.desc = d;
+  try{
+    await evCol.add(data);
+    if(evCol.alCambiar) await evCol.alCambiar();
+    st.cy = data.anio; st.cm = data.mes-1; st.cd = data.dia; render(); msg("Agregado ✦");
+  }catch(e){ msg(e && e.code==="invalid_argument" ? "Tu cuenta no tiene permiso para agregar eventos aquí." : "No se pudo guardar. Revisa tu conexión (y la configuración de la nube, si la usas)."); }
+}
+async function borrarEv(id){
+  if(st.delAsk !== id){ st.delAsk = id; refrescarCal(); return; }
+  st.delAsk = null;
+  try{ await evCol.doc(id).delete(); if(evCol.alCambiar) await evCol.alCambiar(); }catch(e){}
+  refrescarCal();
+}
+function nubeAdapter(){
+  const base = String(MUNDO.nube||"").trim().replace(/\/+$/,""), ruta = encodeURIComponent(String(MUNDO.nubeRuta||"").trim());
+  const url = id => `${base}/${ruta}/eventos${id ? "/"+encodeURIComponent(id) : ""}.json`;
+  const J = r => { if(!r.ok) throw {code:"http", message:"HTTP "+r.status}; return r.json(); };
+  return {
+    add: data => fetch(url(), {method:"POST", body:JSON.stringify(data)}).then(J),
+    doc: id => ({delete: () => fetch(url(id), {method:"DELETE"}).then(J)}),
+    leer: () => fetch(url()).then(J).then(o => Object.entries(o||{}).map(([id,v]) => ({...v, id, src:"db"})))
+  };
+}
+async function initDB(){
+  const t = setTimeout(() => { if(DBESTADO==="cargando"){ DBESTADO = "no"; if(st.tab==="calendario") render(); } }, 10000);
+  try{
+    const c = (window.claude && window.claude.use) ? await window.claude.use("db") : null;
+    if(c){
+      evCol = c.collection("eventos"); DBESTADO = "ok";
+      evCol.onSnapshot(snap => { EVDB = snap.docs.map(d => ({...d.data(), id:d.id, src:"db"})); refrescarCal(); }, err => console.warn(err));
+    } else if(MUNDO.nube && MUNDO.nubeRuta){
+      const n = nubeAdapter();
+      n.alCambiar = async () => { try{ EVDB = await n.leer(); refrescarCal(); }catch(e){ console.warn(e); } };
+      evCol = n; DBESTADO = "ok";
+      await n.alCambiar();
+      setInterval(n.alCambiar, 20000);
+    } else DBESTADO = "no";
+  }catch(e){ DBESTADO = "no"; }
+  clearTimeout(t);
+  if(st.tab==="calendario") render();
+}
+function calendario(){
+  const y = st.cy, m = st.cm;
+  return chips(uOpts(), st.filtro, "setF") + `<div class="card calcard">
+  <div class="calhead"><button class="chip" onclick="calNav(-1)" aria-label="Mes anterior">‹</button><h3 class="calt">${MESES[m]} ${y}</h3><button class="chip" onclick="calNav(1)" aria-label="Mes siguiente">›</button></div>
+  <div class="calctl"><label>Año <input class="sel" type="number" value="${y}" min="1" max="9999" onchange="calAnio(this.value)" style="max-width:110px"></label><button class="chip" onclick="calHoy()">Hoy</button></div>
+  <div class="cal7" id="calgrid">${gridHTML()}</div>
+  <p class="mute leyenda">${Object.values(TIPOS_EV).map(v => v[0]+" "+v[1]).join(" · ")}</p></div><br>
+  <div class="card" id="evdia">${panelDia()}</div><br>
+  ${formEv()}<br>
+  <div class="card"><h3>Eventos de ${MESES[m].toLowerCase()} de ${y}</h3><div id="evmes">${listaMes()}</div></div><br>
+  <details class="card"><summary>Cronología completa</summary><div id="evtodos">${todosLista()}</div></details>`;
+}
+const idc = x => { const p = P(x); return p ? p.id : x; };
+const famsDe = id => MUNDO.familias.filter(g => g.uniones.some(u => [u.a, u.b, ...(u.hijos||[])].some(x => x && idc(x) === idc(id))));
+function arbol(f){
+  const Ux = f.uniones.map(u => ({...u, a:idc(u.a), b:u.b==null ? null : idc(u.b), hijos:(u.hijos||[]).map(idc)})), nm = id => (P(id)||{nombre:id}).nombre;
+  const TT = {matrimonio:{s:"⚭",c:"matrimonio",t:"Casados",l:""}, hijos:{s:"⚯",c:"hijos",t:"Tuvieron hijos sin ser pareja",l:"tuvieron hijos"}, ex:{s:"⚬",c:"ex",t:"Ex pareja",l:"ex pareja"}, divorcio:{s:"⚮",c:"divorcio",t:"Divorciados",l:"divorciados"}};
+  const T = u => TT[u.tipo] || TT.matrimonio;
+  const nodo = id => `<span class="node" ${P(id)?`onclick="go('personajes','${id}')"`:""}>${esc(nm(id))}</span>`;
+  const esHijo = new Set(Ux.flatMap(u => u.hijos||[])), done = new Set();
+  const cuenta = id => Ux.filter(u => u.a===id || u.b===id).length;
+  function persona(id){
+    const mis = Ux.map((u,i) => [u,i]).filter(([u]) => u.a===id || u.b===id);
+    const nuevas = mis.filter(([,i]) => !done.has(i)), vistas = mis.filter(([,i]) => done.has(i));
+    nuevas.forEach(([,i]) => done.add(i));
+    const refs = vistas.map(([u]) => { const o = u.a===id ? u.b : u.a; return o ? ` <small class="ref">${T(u).s} ${esc(nm(o))}</small>` : ""; }).join("");
+    const sub = nuevas.map(([u]) => {
+      const o = u.a===id ? u.b : u.a;
+      const kids = (u.hijos||[]).map(c => `<li>${persona(c)}</li>`).join("");
+      return o ? `<li><span class="mar ${T(u).c}" title="${T(u).t}">${T(u).s}</span> ${nodo(o)}${T(u).l ? ` <small class="ref">${T(u).l}</small>` : ""}${kids ? `<ul>${kids}</ul>` : ""}</li>` : kids;
+    }).join("");
+    return nodo(id) + refs + (sub ? `<ul>${sub}</ul>` : "");
+  }
+  let out = "";
+  const raiz = u => (u.a && (!u.b || cuenta(u.a) >= cuenta(u.b))) ? u.a : u.b;
+  const tirar = (u,i) => { if(!done.has(i)) out += `<li>${persona(raiz(u))}</li>`; };
+  Ux.forEach((u,i) => { if(!esHijo.has(u.a) && !esHijo.has(u.b)) tirar(u,i); });
+  Ux.forEach((u,i) => tirar(u,i));
+  return `<ul>${out}</ul>`;
+}
+function familias(){
+  const f = MUNDO.familias.find(x => x.id === st.fam);
+  if(!f) return '<div class="card"><p class="mute">Aún no hay familias registradas.</p></div>';
+  return chips(MUNDO.familias.map(x => [x.id,x.nombre]), st.fam, "setFam")
+  + `<div class="card"><h3>${esc(f.nombre)} ${UT(f.universo)}</h3><p class="mute">Toca un nombre con ficha para abrirla.</p><p class="mute"><span class="mar">⚭</span> casados · <span class="mar divorcio">⚮</span> divorciados · <span class="mar ex">⚬</span> ex pareja · <span class="mar hijos">⚯</span> tuvieron hijos sin ser pareja</p><div class="scroll tree">${arbol(f)}</div></div>`;
+}
+let mv = {x:0,y:0,k:1}, pinSel = -1;
+function applyMv(){
+  const g = $("#mapg"); if(!g) return;
+  g.setAttribute("transform", `translate(${mv.x} ${mv.y}) scale(${mv.k})`);
+  document.querySelectorAll(".pin").forEach(p => p.setAttribute("transform", `translate(${p.dataset.x} ${p.dataset.y}) scale(${1/mv.k})`));
+}
+function zoom(f, cx=500, cy=300){
+  const nk = Math.min(6, Math.max(1, mv.k*f)), r = nk/mv.k;
+  mv.x = cx-(cx-mv.x)*r; mv.y = cy-(cy-mv.y)*r; mv.k = nk;
+  if(nk===1){mv.x=0;mv.y=0}
+  applyMv();
+}
+function resetMv(){ mv = {x:0,y:0,k:1}; applyMv(); }
+function showPin(i){
+  const l = MAPA.lugares[i]; pinSel = i;
+  document.querySelectorAll(".pin").forEach(p => p.classList.toggle("sel", +p.dataset.i === i));
+  $("#pininfo").innerHTML = `<h3>${esc(l.nombre)}</h3><span class="tag">${esc(l.tipo)}</span>${UT(l.universo)}<p>${esc(l.desc)}</p><div class="row">${l.personajes.map(id => `<button class="chip" onclick="go('personajes','${id}')">${esc(P(id).nombre)}</button>`).join("")}</div>`;
+}
+function initMapa(){
+  const svg = $("#mapsvg"); if(!svg) return;
+  let d = null;
+  svg.onpointerdown = e => { d = {x:e.clientX, y:e.clientY, ox:mv.x, oy:mv.y, m:false}; svg.setPointerCapture(e.pointerId); };
+  svg.onpointermove = e => { if(!d) return; const s = 1000/svg.clientWidth, dx = e.clientX-d.x, dy = e.clientY-d.y; if(Math.abs(dx)+Math.abs(dy) > 4) d.m = true; if(d.m){ mv.x = d.ox+dx*s; mv.y = d.oy+dy*s; applyMv(); } };
+  svg.onpointerup = e => { if(d && !d.m){ const el = document.elementFromPoint(e.clientX, e.clientY), g = el && el.closest(".pin"); if(g) showPin(+g.dataset.i); } d = null; };
+  svg.addEventListener("wheel", e => { e.preventDefault(); const r = svg.getBoundingClientRect(), s = 1000/r.width; zoom(e.deltaY < 0 ? 1.15 : 1/1.15, (e.clientX-r.left)*s, (e.clientY-r.top)*s); }, {passive:false});
+  applyMv();
+  const vis = MAPA.lugares[pinSel]; if(vis && (st.filtro==="todos" || [].concat(vis.universo).includes(st.filtro))) showPin(pinSel); else $("#pininfo").innerHTML = '<p class="mute">Toca un marcador para ver su información. Arrastra para mover el mapa y usa la rueda o los botones para acercar.</p>';
+}
+function mapa(){
+  setTimeout(initMapa, 0);
+  const pins = MAPA.lugares.map((l,i) => (st.filtro==="todos" || [].concat(l.universo).includes(st.filtro)) ? `<g class="pin" data-i="${i}" data-x="${l.x}" data-y="${l.y}"><circle class="pc" r="9"/><text class="pt" y="-15">${esc(l.nombre)}</text></g>` : "").join("");
+  const mont = [[250,190],[275,172],[300,195],[470,150],[495,135],[520,155],[420,300],[860,170],[780,300]].map(m => `<text x="${m[0]}" y="${m[1]}" font-size="22" fill="var(--ink)" fill-opacity=".45">▲</text>`).join("");
+  return chips(uOpts(), st.filtro, "setF") + `<div class="card"><div class="mapbox"><svg id="mapsvg" viewBox="0 0 1000 600" role="img" aria-label="Mapa de prueba del universo">
+<defs><pattern id="wv" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 6 Q6 0 12 6 T24 6" fill="none" stroke="var(--ink)" stroke-opacity=".13"/></pattern></defs>
+<rect width="1000" height="600" fill="var(--sea)"/><rect width="1000" height="600" fill="url(#wv)"/>
+<g id="mapg">
+<path class="land" d="M120 200C150 120 280 90 380 130C470 100 560 140 600 220C640 300 580 400 480 430C430 480 320 490 250 440C170 400 90 320 120 200Z"/>
+<path class="land" d="M700 120C780 90 880 130 900 210C920 290 860 340 790 330C720 320 670 240 700 120Z"/>
+<path class="land" d="M640 440C700 410 800 430 830 490C800 550 700 560 650 520Z"/>
+<path d="M330 260C360 300 380 330 410 350" fill="none" stroke="var(--acc)" stroke-opacity=".5" stroke-width="3" stroke-dasharray="2 6"/>
+${mont}${pins}
+</g>
+<rect x="6" y="6" width="988" height="588" fill="none" stroke="var(--gold)" stroke-width="3"/>
+<text x="950" y="60" font-size="34" fill="var(--gold)" text-anchor="middle">✥</text><text x="950" y="30" font-size="16" fill="var(--gold)" text-anchor="middle" font-family="Cinzel,serif">N</text>
+</svg><div class="mapctl"><button onclick="zoom(1.4)" aria-label="Acercar">+</button><button onclick="zoom(1/1.4)" aria-label="Alejar">−</button><button onclick="resetMv()" aria-label="Restablecer">⟲</button></div></div>
+<div id="pininfo" style="margin-top:12px"></div><p class="mute">Mapa de prueba: cuando tengas tu diseño lo reemplazamos.</p></div>`;
+}
+render();
+initDB();
+</script>
+</body>
+</html>
