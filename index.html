@@ -71,6 +71,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;ba
 .mar{color:var(--gold);font-size:1.15em}
 .mar.divorcio,.mar.hijos{color:var(--acc)}
 .mar.ex{color:var(--mute)}
+.mar.amante{color:var(--acc)}
 .ref{color:var(--mute);font-size:.8rem}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .filtros .search{flex:1 1 100%;margin:0}
@@ -136,6 +137,10 @@ a:hover{color:var(--gold);border-bottom-style:solid}
 details.card summary{cursor:pointer;font-family:Cinzel,Georgia,serif;color:var(--acc)}
 .tree li.medios:before{display:none}
 .medios{font-size:.85rem;color:var(--mute);font-style:italic}
+.ef{display:flex;flex-direction:column;gap:2px;margin:10px 0}
+.ef>span{font-family:Cinzel,Georgia,serif;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.ef input:not([type=checkbox]),.ef textarea,.ef select{font:inherit;padding:8px 12px;border:1px solid var(--gold);border-radius:12px;background:var(--card);color:var(--ink)}
+.ef input:disabled,.ef textarea:disabled,.ef select:disabled{opacity:.55}
 </style>
 </head>
 <body>
@@ -370,14 +375,14 @@ const MUNDO = {
   eventos: [], 
   /* Cada familia es una lista de "uniones". Una unión = pareja (a, b) + sus hijos.
      b:null = hijo/a con un solo progenitor registrado. Un mismo personaje puede salir en varias uniones.
-     tipo (opcional): "matrimonio" (por defecto), "divorcio", "ex" (ex pareja) o "hijos" (tuvieron hijos sin ser pareja). */
+     tipo (opcional): "matrimonio" (por defecto), "divorcio", "ex" (ex pareja), "amante" (amante de) o "hijos" (tuvieron hijos sin ser pareja). */
   familias: [
     {id:"hongjoong", nombre:"Familia de Hongjoong y Seonghwa", universo:"principal", uniones:[
       {a:"Hongjoong", b:"seonghwa", hijos:["Maverick", "Taesan", "Sungho", "Jungmin", "Mujin"]},
       {a:"Hongjoong", b:null, hijos:["Mingi"]},
       {a:"Mingi", b:"Yunho", hijos:["Keeho", "Yechan", "Steven"]},
       {a:"Hongjoong", b:"Soohyuk", tipo:"hijos", hijos:["EJ"]},
-      {a:"Hongjoong", b:"Loquito (Astrophel)", hijos:[]}
+      {a:"Hongjoong", b:"Loquito (Astrophel)", tipo:"amante", hijos:[]}
     ]},
     {id:"Loquito", nombre:"Familia del loquito y Yoel", universo:"principal", uniones:[
       {a:"Loquito (Astrophel)", b:"Yoel", hijos:["Soul", "Jongseob", "Theo"]},
@@ -403,6 +408,7 @@ const MAPA = {lugares:[
   {nombre:"Lugar de ejemplo", tipo:"Ciudad", universo:"principal", x:300, y:250, desc:"Marcador de prueba. Aquí irá la descripción del lugar.", personajes:["seonghwa"]}
 ]};
 /* ====== FIN DE LA EDICIÓN ====== */
+const BASE_PERS = MUNDO.personajes.slice();
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
@@ -411,9 +417,9 @@ const U = id => [].concat(id).map(U1).join(" ");
 const UT = id => [].concat(id).map(i => `<span class="tag">${esc(U1(i))}</span>`).join("");
 const P = id => MUNDO.personajes.find(p => p.id === id) || MUNDO.personajes.find(p => String(p.id).trim().toLowerCase() === String(id||"").trim().toLowerCase());
 const TABS = [["inicio","Inicio"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"]];
-let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null};
+let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null, editando:false};
 
-function go(tab, sel){ st.tab = tab; st.sel = sel || null; st.ptab = "perfil"; render(); window.scrollTo(0,0); }
+function go(tab, sel){ st.tab = tab; st.sel = sel || null; st.ptab = "perfil"; st.editando = false; render(); window.scrollTo(0,0); }
 function chips(opts, cur, fn){ return '<div class="row">' + opts.map(o => `<button class="chip ${o[0]===cur?"on":""}" onclick="${fn}('${esc(String(o[0]).replace(/\\/g,"\\\\").replace(/'/g,"\\'"))}')">${esc(o[1])}</button>`).join("") + '</div>'; }
 function setF(v){ st.filtro = v; render(); }
 function setFam(v){ st.fam = v; render(); }
@@ -498,7 +504,7 @@ function parentescoHTML(p){
 function setPT(v){ st.ptab = v; render(); }
 function civil(p){
   if(p.civil) return p.civil;
-  const T = {matrimonio:"Matrimonio con ", divorcio:"Divorcio de ", ex:"Ex pareja de "}, out = new Set();
+  const T = {matrimonio:"Matrimonio con ", divorcio:"Divorcio de ", ex:"Ex pareja de ", amante:"Amante de "}, out = new Set();
   MUNDO.familias.forEach(f => f.uniones.forEach(u => {
     const a = idc(u.a), b = u.b == null ? null : idc(u.b), t = u.tipo || "matrimonio";
     if(!T[t] || !b) return;
@@ -515,6 +521,7 @@ function igLink(v){
   return `<a class="lnk" href="https://www.instagram.com/${user}/" target="_blank" rel="noopener noreferrer">@${esc(user)}</a>`;
 }
 function ficha(p){
+  if(st.editando) return formFicha(p);
   const fams = famsDe(p.id);
   const fila = (lab, val, raw) => `<div class="fila"><span class="lab">${lab}</span><span class="val">${raw ? val : esc(val || "—")}</span></div>`;
   const ne = norm(p.estado), cls = ne.startsWith("viv") ? "vivo" : /^(muert|fallec)/.test(ne) ? "muerto" : "otro";
@@ -537,16 +544,17 @@ function ficha(p){
   } else {
     cuerpo = `<div class="pgrid"><div class="pizq"><div class="foto">${FOTO_VACIA}${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" onerror="this.style.display='none'">` : ""}</div>${frase ? `<div class="frase">${esc(frase)}</div>` : ""}</div>
     <div class="pder"><h2 class="pnom"><span>${esc(p.nombre)}</span></h2>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}<div class="ondas"></div>
-    ${fila("Especie", esp, true)}${fila("Estado", est, true)}${fila("Edad", p.edad)}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${fila("Instagram", igLink(p.instagram), true)}</div></div>`;
+    ${fila("Especie", esp, true)}${fila("Estado", est, true)}${fila("Edad", p.edad || edadDe(p.cumple))}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${fila("Instagram", igLink(p.instagram), true)}</div></div>`;
   }
-  return `<button class="back" onclick="go('personajes')">← Volver a la lista</button><div class="perfil">
+  return `<button class="back" onclick="go('personajes')">← Volver a la lista</button>${BD ? ` <button class="chip" onclick="st.editando=true;render()">✎ Completar datos</button>` : ""}<div class="perfil">
   <div class="ptabs">${tabs.map(t => `<button class="ptab ${t[0]===st.ptab ? "on" : ""}" onclick="setPT('${t[0]}')">${t[1]}</button>`).join("")}</div>
   <div class="pbody">${cuerpo}</div></div>`;
 }
 function personajes(){
+  if(st.editando==="nuevo" && !st.sel) return formFicha(null);
   if(st.sel) return ficha(P(st.sel));
   const opt = (v,t,cur) => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(t)}</option>`;
-  return chips(uOpts(), st.filtro, "setF") + `<div class="filtros"><input id="q" class="search" type="search" placeholder="Buscar personaje…" value="${esc(st.q)}" oninput="buscarP(this.value)" aria-label="Buscar personaje">
+  return (BD ? '<div class="row"><button class="chip on" onclick="st.editando=\'nuevo\';render()">＋ Agregar personaje</button></div>' : "") + chips(uOpts(), st.filtro, "setF") + `<div class="filtros"><input id="q" class="search" type="search" placeholder="Buscar personaje…" value="${esc(st.q)}" oninput="buscarP(this.value)" aria-label="Buscar personaje">
   <select class="sel" onchange="setG(this.value)" aria-label="Grupo">${opt("todos","Todos los grupos",st.grupo)}${todosGrupos().map(g => opt(g,g,st.grupo)).join("")}</select>
   <select class="sel" onchange="setE(this.value)" aria-label="Especie">${opt("todas","Todas las especies",st.esp)}${todasEsp().map(e => opt(e,e,st.esp)).join("")}</select>
   <select class="sel" onchange="setO(this.value)" aria-label="Ordenar">${opt("az","Orden A–Z",st.orden)}${opt("grupo","Agrupar por grupo",st.orden)}</select>
@@ -575,7 +583,7 @@ function todosEv(){
   const out = [];
   (MUNDO.eventos||[]).forEach((e,i) => out.push({...e, id:"f"+i, src:"archivo"}));
   EVDB.forEach(e => out.push(e));
-  MUNDO.personajes.forEach(p => { const c = parseCumple(p.cumple); if(c) out.push({anio:c.y, mes:c.m, dia:c.d, titulo:"Cumpleaños de "+p.nombre, tipo:"cumple", anual:true, universo:p.universo, pj:p.id, id:"p_"+p.id, src:"personaje"}); });
+  MUNDO.personajes.forEach(p => { const c = parseCumple(p.cumple); if(c && !p._cdev) out.push({anio:c.y, mes:c.m, dia:c.d, titulo:"Cumpleaños de "+p.nombre, tipo:"cumple", anual:true, universo:p.universo, pj:p.id, id:"p_"+p.id, src:"personaje"}); });
   return out;
 }
 const evVisible = e => st.filtro==="todos" || !e.universo || [].concat(e.universo).includes(st.filtro);
@@ -621,66 +629,156 @@ function calAnio(v){ const y = Math.round(+v); if(y>=1 && y<=9999){ st.cy = y; s
 function calHoy(){ const h = new Date(); st.cy = h.getFullYear(); st.cm = h.getMonth(); st.cd = h.getDate(); render(); }
 function irA(y,m,d){ st.cy = y; st.cm = m-1; st.cd = d; render(); window.scrollTo(0,0); }
 
+const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["instagram","Instagram (@usuario)"],["foto","Foto (enlace a la imagen)"],["frase","Frase"],["resumen","Resumen"],["apariencia","Apariencia",1],["personalidad","Personalidad",1],["historia","Historia",1]];
+const PLANTILLA = {grupo:"",universo:"principal",rol:"",trabajo:"",edad:"",estado:"",signo:"",estatura:"",cumple:"",especie:"",foto:"",instagram:"",resumen:"",apariencia:"",personalidad:"",historia:""};
+const vacio = v => v==null || v==="" || v==="Ficha pendiente de completar." || (Array.isArray(v) && !v.length);
+const llave = id => String(id).split("").map(c => /[A-Za-z0-9_-]/.test(c) ? c : "~"+c.charCodeAt(0).toString(16)).join("");
+function edadDe(c){ const x = parseCumple(c); if(!x || !x.y) return ""; const h = new Date(); let e = h.getFullYear()-x.y; if(h.getMonth()+1 < x.m || (h.getMonth()+1===x.m && h.getDate() < x.d)) e--; return e>=0 && e<200 ? String(e) : ""; }
+let BD = null, FICHAS = {}, NUEVOS = [], ultimaFirma = "";
+function mezcla(p){
+  const o = FICHAS[llave(p.id)], r = {...p};
+  if(o) [...CAMPOS.map(c => c[0]), "cumple", "especie"].forEach(k => { if(vacio(p[k]) && !vacio(o[k])) r[k] = o[k]; });
+  if(vacio(r.cumple)){ const e = [...(MUNDO.eventos||[]), ...EVDB].find(x => x.tipo==="cumple" && x.pj===p.id); if(e){ r.cumple = (e.anio!=null ? pad(e.anio,4)+"-" : "")+pad(e.mes)+"-"+pad(e.dia); r._cdev = true; } }
+  return r;
+}
+function aplicarDatos(){ MUNDO.personajes = BASE_PERS.map(mezcla).concat(NUEVOS.map(n => mezcla({...PLANTILLA, ...n, nuevo:true}))); }
+function refrescarVista(){
+  const a = document.activeElement;
+  if(st.editando || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  if(st.tab === "calendario") refrescarCal(); else render();
+}
+function cambio(){ aplicarDatos(); refrescarVista(); }
+
 function formEv(){
-  if(!evCol) return `<div class="card"><h3>Agregar evento</h3><p class="mute">${DBESTADO==="cargando" ? "Conectando…" : "Para agregar eventos desde la página hace falta configurar <code>nube</code> y <code>nubeRuta</code> en el archivo (o abrirla en claude.ai con tu cuenta). Mientras tanto, puedes escribirlos en tu archivo, dentro de <code>eventos</code>."}</p></div>`;
+  if(!BD) return `<div class="card"><h3>Agregar evento</h3><p class="mute">${DBESTADO==="cargando" ? "Conectando…" : "Para agregar eventos desde la página hace falta configurar <code>nube</code> y <code>nubeRuta</code> en el archivo (o abrirla en claude.ai con tu cuenta). Mientras tanto, puedes escribirlos en tu archivo, dentro de <code>eventos</code>."}</p></div>`;
   const opt = (v,t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+  const pjs = MUNDO.personajes.slice().sort((x,y) => String(x.nombre).localeCompare(String(y.nombre),"es"));
   return `<div class="card" id="evform"><h3>Agregar evento</h3>
   <div class="filtros"><input id="evt" class="search" placeholder="Título (ej. Cumpleaños de Mingi)" maxlength="120">
   <input id="evfecha" class="sel" type="date" value="${fechaISO(st.cy,st.cm,st.cd||1)}" aria-label="Fecha">
   <select id="evtipo" class="sel" aria-label="Tipo">${Object.entries(TIPOS_EV).map(([k,v]) => opt(k, v[0]+" "+v[1])).join("")}</select>
+  <select id="evpj" class="sel" aria-label="Personaje">${opt("","Personaje (opcional)")}${pjs.map(x => opt(x.id,x.nombre)).join("")}</select>
   <select id="evuni" class="sel" aria-label="Universo">${opt("","Todos los universos")}${MUNDO.universos.map(u => opt(u.id,u.nombre)).join("")}</select>
   <input id="evdesc" class="search" placeholder="Descripción (opcional)" maxlength="300"></div>
   <label class="chk"><input id="evanual" type="checkbox"> Se repite cada año</label>
+  <label class="chk"><input id="evnac" type="checkbox"> Es un cumpleaños y el año de la fecha es el de nacimiento (para calcular la edad)</label>
+  <p class="mute" style="margin:0 0 10px">Si eliges el tipo Cumpleaños y un personaje (o escribes "Cumpleaños de Nombre"), su ficha se llena sola con ese cumpleaños y su signo.</p>
   <div class="row"><button class="chip on" onclick="agregarEv()">Agregar al calendario</button><span id="evmsg" class="mute"></span></div></div>`;
 }
 async function agregarEv(){
   const msg = t => { const el = $("#evmsg"); if(el) el.textContent = t; };
-  const titulo = $("#evt").value.trim(), m = $("#evfecha").value.match(/^(\d{1,6})-(\d{2})-(\d{2})$/);
+  let titulo = $("#evt").value.trim(), tipo = $("#evtipo").value, pj = $("#evpj").value;
+  const m = $("#evfecha").value.match(/^(\d{1,6})-(\d{2})-(\d{2})$/);
+  if(!pj){ const mm = titulo.match(/^cumplea(?:ñ|n)os de\s+(.+)$/i); if(mm){ const q = norm(mm[1]).trim(), f = MUNDO.personajes.find(x => norm(x.nombre)===q || norm(x.id)===q); if(f){ pj = f.id; tipo = "cumple"; } } }
+  if(!titulo && pj && tipo==="cumple") titulo = "Cumpleaños de " + (P(pj)||{nombre:pj}).nombre;
   if(!titulo) return msg("Escribe un título.");
   if(!m) return msg("Elige una fecha.");
-  const data = {anio:+m[1], mes:+m[2], dia:+m[3], titulo, tipo:$("#evtipo").value, anual:$("#evanual").checked};
+  const data = {mes:+m[2], dia:+m[3], titulo, tipo, anual:$("#evanual").checked};
+  if(tipo==="cumple"){ data.anual = true; if($("#evnac").checked) data.anio = +m[1]; } else data.anio = +m[1];
+  if(pj) data.pj = pj;
   const u = $("#evuni").value, d = $("#evdesc").value.trim();
   if(u) data.universo = u;
   if(d) data.desc = d;
   try{
-    await evCol.add(data);
-    if(evCol.alCambiar) await evCol.alCambiar();
-    st.cy = data.anio; st.cm = data.mes-1; st.cd = data.dia; render(); msg("Agregado ✦");
-  }catch(e){ msg(e && e.code==="invalid_argument" ? "Tu cuenta no tiene permiso para agregar eventos aquí." : "No se pudo guardar. Revisa tu conexión (y la configuración de la nube, si la usas)."); }
+    await BD.add("eventos", data);
+    if(BD.alCambiar) await BD.alCambiar();
+    st.cy = data.anio ?? st.cy; st.cm = data.mes-1; st.cd = data.dia; render(); msg("Agregado ✦");
+  }catch(e){ msg("No se pudo guardar. Revisa tu conexión (y la configuración de la nube, si la usas)."); }
 }
 async function borrarEv(id){
   if(st.delAsk !== id){ st.delAsk = id; refrescarCal(); return; }
   st.delAsk = null;
-  try{ await evCol.doc(id).delete(); if(evCol.alCambiar) await evCol.alCambiar(); }catch(e){}
+  try{ await BD.del("eventos", id); if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
   refrescarCal();
 }
+
+function formFicha(p){
+  const base = p && !p.nuevo ? BASE_PERS.find(b => b.id===p.id) : null, cur = p || {...PLANTILLA};
+  const dis = k => base && !vacio(base[k]) ? "disabled" : "", nota = k => dis(k) ? ' <small class="mute">· ya definido</small>' : "";
+  const val = k => vacio(cur[k]) ? "" : cur[k];
+  const campo = ([k,l,area]) => `<label class="ef"><span>${l}${nota(k)}</span>${area ? `<textarea id="ed_${k}" rows="4" ${dis(k)}>${esc(val(k))}</textarea>` : `<input id="ed_${k}" value="${esc(val(k))}" ${dis(k)}>`}</label>`;
+  const cx = parseCumple(cur.cumple) || {}, dc = dis("cumple"), esps = [].concat(cur.especie||[]), unis = [].concat(cur.universo||[]);
+  const cabeza = base ? "" : `<label class="ef"><span>Nombre</span><input id="ed_nombre" value="${esc(cur.nombre||"")}"></label>
+    <label class="ef"><span>Grupo</span><input id="ed_grupo" list="dl_grupos" value="${esc(cur.grupo||"")}"><datalist id="dl_grupos">${todosGrupos().map(g => `<option value="${esc(g)}">`).join("")}</datalist></label>
+    <div class="ef"><span>Universo(s)</span><div>${MUNDO.universos.map(u => `<label class="chk"><input type="checkbox" name="ed_uni" value="${esc(u.id)}" ${unis.includes(u.id) ? "checked" : ""}> ${esc(u.nombre)}</label>`).join("")}</div></div>`;
+  return `<button class="back" onclick="cancelarEd()">← Cancelar</button><div class="card"><h3>${p ? "Completar datos de "+esc(p.nombre) : "Agregar personaje"}</h3>
+  ${base ? '<p class="mute">Solo se llenan los datos que todavía están vacíos. Los que ya tienen valor están bloqueados.</p>' : ""}
+  ${cabeza}
+  <div class="ef"><span>Cumpleaños${nota("cumple")}</span><div class="filtros"><input id="ed_cd" class="sel" type="number" min="1" max="31" placeholder="Día" value="${cx.d||""}" ${dc}>
+    <select id="ed_cm" class="sel" ${dc}><option value="">Mes</option>${MESES.map((n,i) => `<option value="${i+1}" ${cx.m===i+1 ? "selected" : ""}>${n}</option>`).join("")}</select>
+    <input id="ed_cy" class="sel" type="number" min="1" max="9999" placeholder="Año (opcional)" value="${cx.y||""}" ${dc}></div></div>
+  <div class="ef"><span>Especie${nota("especie")}</span><div>${todasEsp().map(e => `<label class="chk"><input type="checkbox" name="ed_esp" value="${esc(e)}" ${esps.includes(e) ? "checked" : ""} ${dis("especie")}> ${esc(e)}</label>`).join("")}</div></div>
+  ${CAMPOS.map(campo).join("")}
+  <div class="row"><button class="chip on" onclick="guardarFicha('${p ? esc(p.id) : ""}')">Guardar</button><button class="chip" onclick="cancelarEd()">Cancelar</button>
+  ${p && p.nuevo ? `<button class="del" onclick="borrarPJ('${esc(p.id)}')">${st.delAsk===p.id ? "¿Seguro? Eliminar personaje" : "Eliminar personaje"}</button>` : ""}<span id="edmsg" class="mute"></span></div></div>`;
+}
+function cancelarEd(){ st.editando = false; st.delAsk = null; render(); }
+async function guardarFicha(id){
+  const msg = t => { const el = $("#edmsg"); if(el) el.textContent = t; };
+  const cur = id ? P(id) : null, base = cur && !cur.nuevo, d = {};
+  const g = k => { const el = $("#ed_"+k); return el && !el.disabled ? el.value.trim() : ""; };
+  CAMPOS.forEach(([k]) => { const v = g(k); if(v) d[k] = v; });
+  const dd = $("#ed_cd"), mm = $("#ed_cm"), yy = $("#ed_cy");
+  if(dd && !dd.disabled && dd.value && mm.value){ d.cumple = (yy.value ? pad(+yy.value,4)+"-" : "") + pad(+mm.value) + "-" + pad(+dd.value); }
+  const esp = [...document.querySelectorAll('input[name="ed_esp"]:checked')].filter(x => !x.disabled).map(x => x.value);
+  if(esp.length) d.especie = esp;
+  try{
+    if(base){ await BD.set("fichas", llave(id), d); }
+    else {
+      const nombre = g("nombre"), uni = [...document.querySelectorAll('input[name="ed_uni"]:checked')].map(x => x.value);
+      if(!nombre) return msg("Escribe el nombre.");
+      if(!uni.length) return msg("Elige al menos un universo.");
+      const full = {nombre, grupo:g("grupo"), universo:uni, ...d};
+      if(cur) await BD.set("nuevos", id, full); else await BD.add("nuevos", full);
+    }
+    if(BD.alCambiar) await BD.alCambiar();
+    st.editando = false; st.delAsk = null; if(!cur) st.sel = null; render();
+  }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
+}
+async function borrarPJ(id){
+  if(st.delAsk !== id){ st.delAsk = id; render(); return; }
+  try{ await BD.del("nuevos", id); if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
+  st.delAsk = null; st.editando = false; st.sel = null; st.tab = "personajes"; render();
+}
+
 function nubeAdapter(){
   const base = String(MUNDO.nube||"").trim().replace(/\/+$/,""), ruta = encodeURIComponent(String(MUNDO.nubeRuta||"").trim());
-  const url = id => `${base}/${ruta}/eventos${id ? "/"+encodeURIComponent(id) : ""}.json`;
+  const url = (col,id) => `${base}/${ruta}/${col}${id ? "/"+encodeURIComponent(id) : ""}.json`;
   const J = r => { if(!r.ok) throw {code:"http", message:"HTTP "+r.status}; return r.json(); };
-  return {
-    add: data => fetch(url(), {method:"POST", body:JSON.stringify(data)}).then(J),
-    doc: id => ({delete: () => fetch(url(id), {method:"DELETE"}).then(J)}),
-    leer: () => fetch(url()).then(J).then(o => Object.entries(o||{}).map(([id,v]) => ({...v, id, src:"db"})))
+  const lista = o => Object.entries(o||{}).map(([id,v]) => ({...v, id}));
+  const n = {
+    add: (col,d) => fetch(url(col), {method:"POST", body:JSON.stringify(d)}).then(J),
+    set: (col,id,d) => fetch(url(col,id), {method:"PUT", body:JSON.stringify(d)}).then(J),
+    del: (col,id) => fetch(url(col,id), {method:"DELETE"}).then(J)
   };
+  n.alCambiar = async () => {
+    try{
+      const [e,f,nu] = await Promise.all(["eventos","fichas","nuevos"].map(c => fetch(url(c)).then(J)));
+      const firma = JSON.stringify([e,f,nu]); if(firma === ultimaFirma) return; ultimaFirma = firma;
+      EVDB = lista(e).map(x => ({...x, src:"db"})); FICHAS = f || {}; NUEVOS = lista(nu); cambio();
+    }catch(err){ console.warn(err); }
+  };
+  return n;
 }
 async function initDB(){
   const t = setTimeout(() => { if(DBESTADO==="cargando"){ DBESTADO = "no"; if(st.tab==="calendario") render(); } }, 10000);
   try{
-    const c = (window.claude && window.claude.use) ? await window.claude.use("db") : null;
-    if(c){
-      evCol = c.collection("eventos"); DBESTADO = "ok";
-      evCol.onSnapshot(snap => { EVDB = snap.docs.map(d => ({...d.data(), id:d.id, src:"db"})); refrescarCal(); }, err => console.warn(err));
+    const db = (window.claude && window.claude.use) ? await window.claude.use("db") : null;
+    if(db){
+      BD = {add:(col,d) => db.collection(col).add(d), set:(col,id,d) => db.collection(col).doc(id).set(d), del:(col,id) => db.collection(col).doc(id).delete()};
+      const sub = (col,fn) => db.collection(col).onSnapshot(snap => { fn(snap.docs.map(x => ({...x.data(), id:x.id}))); cambio(); }, err => console.warn(err));
+      sub("eventos", L => { EVDB = L.map(x => ({...x, src:"db"})); });
+      sub("fichas", L => { FICHAS = Object.fromEntries(L.map(x => [x.id, x])); });
+      sub("nuevos", L => { NUEVOS = L; });
+      DBESTADO = "ok";
     } else if(MUNDO.nube && MUNDO.nubeRuta){
-      const n = nubeAdapter();
-      n.alCambiar = async () => { try{ EVDB = await n.leer(); refrescarCal(); }catch(e){ console.warn(e); } };
-      evCol = n; DBESTADO = "ok";
-      await n.alCambiar();
-      setInterval(n.alCambiar, 20000);
+      BD = nubeAdapter(); DBESTADO = "ok";
+      await BD.alCambiar();
+      setInterval(BD.alCambiar, 20000);
     } else DBESTADO = "no";
   }catch(e){ DBESTADO = "no"; }
   clearTimeout(t);
-  if(st.tab==="calendario") render();
+  if(!st.editando) render();
 }
 function calendario(){
   const y = st.cy, m = st.cm;
@@ -698,7 +796,7 @@ const idc = x => { const p = P(x); return p ? p.id : x; };
 const famsDe = id => MUNDO.familias.filter(g => g.uniones.some(u => [u.a, u.b, ...(u.hijos||[])].some(x => x && idc(x) === idc(id))));
 function arbol(f){
   const Ux = f.uniones.map(u => ({...u, a:idc(u.a), b:u.b==null ? null : idc(u.b), hijos:(u.hijos||[]).map(idc)})), nm = id => (P(id)||{nombre:id}).nombre;
-  const TT = {matrimonio:{s:"⚭",c:"matrimonio",t:"Casados",l:""}, hijos:{s:"⚯",c:"hijos",t:"Tuvieron hijos sin ser pareja",l:"tuvieron hijos"}, ex:{s:"⚬",c:"ex",t:"Ex pareja",l:"ex pareja"}, divorcio:{s:"⚮",c:"divorcio",t:"Divorciados",l:"divorciados"}};
+  const TT = {matrimonio:{s:"⚭",c:"matrimonio",t:"Casados",l:""}, hijos:{s:"⚯",c:"hijos",t:"Tuvieron hijos sin ser pareja",l:"tuvieron hijos"}, ex:{s:"⚬",c:"ex",t:"Ex pareja",l:"ex pareja"}, divorcio:{s:"⚮",c:"divorcio",t:"Divorciados",l:"divorciados"}, amante:{s:"♡",c:"amante",t:"Amantes",l:"amantes"}};
   const T = u => TT[u.tipo] || TT.matrimonio;
   const nodo = id => `<span class="node" ${P(id)?`onclick="go('personajes','${id}')"`:""}>${esc(nm(id))}</span>`;
   const esHijo = new Set(Ux.flatMap(u => u.hijos||[])), done = new Set();
@@ -726,7 +824,7 @@ function familias(){
   const f = MUNDO.familias.find(x => x.id === st.fam);
   if(!f) return '<div class="card"><p class="mute">Aún no hay familias registradas.</p></div>';
   return chips(MUNDO.familias.map(x => [x.id,x.nombre]), st.fam, "setFam")
-  + `<div class="card"><h3>${esc(f.nombre)} ${UT(f.universo)}</h3><p class="mute">Toca un nombre con ficha para abrirla.</p><p class="mute"><span class="mar">⚭</span> casados · <span class="mar divorcio">⚮</span> divorciados · <span class="mar ex">⚬</span> ex pareja · <span class="mar hijos">⚯</span> tuvieron hijos sin ser pareja</p><div class="scroll tree">${arbol(f)}</div></div>`;
+  + `<div class="card"><h3>${esc(f.nombre)} ${UT(f.universo)}</h3><p class="mute">Toca un nombre con ficha para abrirla.</p><p class="mute"><span class="mar">⚭</span> casados · <span class="mar divorcio">⚮</span> divorciados · <span class="mar ex">⚬</span> ex pareja · <span class="mar amante">♡</span> amantes · <span class="mar hijos">⚯</span> tuvieron hijos sin ser pareja</p><div class="scroll tree">${arbol(f)}</div></div>`;
 }
 let mv = {x:0,y:0,k:1}, pinSel = -1;
 function applyMv(){
@@ -775,6 +873,7 @@ ${mont}${pins}
 </svg><div class="mapctl"><button onclick="zoom(1.4)" aria-label="Acercar">+</button><button onclick="zoom(1/1.4)" aria-label="Alejar">−</button><button onclick="resetMv()" aria-label="Restablecer">⟲</button></div></div>
 <div id="pininfo" style="margin-top:12px"></div><p class="mute">Mapa de prueba: cuando tengas tu diseño lo reemplazamos.</p></div>`;
 }
+aplicarDatos();
 render();
 initDB();
 </script>
