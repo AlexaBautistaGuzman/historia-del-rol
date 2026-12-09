@@ -142,6 +142,30 @@ details.card summary{cursor:pointer;font-family:Cinzel,Georgia,serif;color:var(-
 .ef>span{font-family:Cinzel,Georgia,serif;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
 .ef input:not([type=checkbox]),.ef textarea,.ef select{font:inherit;padding:8px 12px;border:1px solid var(--gold);border-radius:12px;background:var(--card);color:var(--ink)}
 .ef input:disabled,.ef textarea:disabled,.ef select:disabled{opacity:.55}
+.adop{border:1px dashed var(--gold);border-radius:999px;padding:0 8px;color:var(--gold)}
+.chip:disabled{opacity:.4;cursor:default}
+.libro-wrap{max-width:900px;margin:0 auto 18px}
+.libro-nav{text-align:center;margin-top:10px}
+.libro{position:relative;display:grid;grid-template-columns:1fr 1fr;perspective:1800px;border:3px solid var(--acc);border-radius:10px;background:var(--acc);padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.libro.uno{grid-template-columns:1fr}
+.libro:not(.uno):after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:36px;margin-left:-18px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.2),transparent);pointer-events:none;z-index:3}
+.lado{min-height:480px;overflow:hidden}
+.hoja{position:absolute;top:6px;bottom:6px;width:calc(50% - 6px);transform-style:preserve-3d;transition:transform .85s ease-in-out;z-index:2}
+.hoja.der{left:50%;transform-origin:left center}
+.hoja.izq{left:6px;transform-origin:right center}
+.hoja.uno{left:6px;width:calc(100% - 12px);transform-origin:left center}
+.cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.dorso{transform:rotateY(180deg)}
+.pg{height:100%;box-sizing:border-box;padding:22px 24px;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 10%,var(--card)),var(--card) 18%);color:var(--ink);overflow:hidden;position:relative;font-size:.98rem;line-height:1.5}
+.lado.izq .pg{background:linear-gradient(270deg,color-mix(in srgb,var(--gold) 14%,var(--card)),var(--card) 20%)}
+.pg h4{margin:0 0 2px;font-family:Cinzel,Georgia,serif;color:var(--acc)}
+.pg.vacia,.pg.interior{background:var(--card)}
+.pg.portada{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;background:var(--acc);color:var(--onacc)}
+.pg.portada h2{color:var(--onacc);margin:0}
+.pg.portada .orn{color:var(--gold)}
+.dfoto{display:block;max-width:100%;max-height:210px;margin:8px auto;border:3px solid var(--card);outline:1px solid var(--gold);border-radius:4px;transform:rotate(-1.2deg)}
+.dtxt{white-space:pre-wrap;margin:6px 0 0}
+.pnum{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:.75rem;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -388,6 +412,7 @@ const MUNDO = {
         y ya. Esa pareja sale sola en cualquier árbol donde aparezca; no importa el orden ni el árbol.
           {a:"Nombre", b:"Pareja", tipo:"...", hijos:["Hijo1","Hijo2"]}
         b:null = hijo/a con un solo progenitor registrado.
+        adoptados:["Hijo2"] (opcional) = cuáles de esos hijos son adoptados; en el árbol sale la etiqueta "Adoptado".
         tipo (opcional): "matrimonio" (por defecto), "novios", "divorcio", "ex", "amante" o "hijos" (tuvieron hijos sin ser pareja).
         Los nombres pueden ser el id o el nombre del personaje (da igual mayúsculas).
         Si una misma pareja la escribes dos veces, el sitio las junta solo.
@@ -478,6 +503,7 @@ const MAPA = {lugares:[
 ]};
 /* ====== FIN DE LA EDICIÓN ====== */
 const BASE_PERS = MUNDO.personajes.slice();
+const BASE_UNIV = MUNDO.universos.slice();
 MUNDO.familias.forEach(f => { if(f.id == null) f.id = f.raiz; });
 
 const $ = s => document.querySelector(s);
@@ -487,7 +513,7 @@ const U = id => [].concat(id).map(U1).join(" ");
 const UT = id => [].concat(id).map(i => `<span class="tag">${esc(U1(i))}</span>`).join("");
 const P = id => MUNDO.personajes.find(p => p.id === id) || MUNDO.personajes.find(p => String(p.id).trim().toLowerCase() === String(id||"").trim().toLowerCase());
 const TABS = [["inicio","Inicio"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"]];
-let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null, editando:false, vista:"todo", qfam:""};
+let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null, editando:false, vista:"todo", qfam:"", dpag:0};
 
 /* ---- Navegación: el botón ← (y el "atrás" del navegador o del celular) regresa a la pantalla anterior ---- */
 const NAV = []; let HIST = false;
@@ -505,7 +531,7 @@ function go(tab, sel){
     NAV.push(snap());
     try{ history.pushState({n:NAV.length}, ""); HIST = true; }catch(e){}
   }
-  st.tab = tab; st.sel = sel || null; st.ptab = "perfil"; st.editando = false; render(); window.scrollTo(0,0);
+  st.tab = tab; st.sel = sel || null; st.ptab = "perfil"; st.editando = false; st.dpag = 0; render(); window.scrollTo(0,0);
 }
 function volver(vacio){   /* vacio = sección a la que ir si no hay pantalla anterior */
   if(!NAV.length) return go(vacio);
@@ -532,15 +558,18 @@ const byU = arr => st.filtro === "todos" ? arr : arr.filter(x => [].concat(x.uni
 
 const pl = (n,s,p) => n + " " + (n===1 ? s : p);
 function inicio(){
-  return `<div class="card"><h3>Bienvenido</h3><p>Este es el archivo de nuestro mundo de rol: ${pl(MUNDO.universos.length,'universo','universos')}, ${pl(MUNDO.personajes.length,'personaje','personajes')} y ${pl(MUNDO.historias.length,'historia','historias')}.</p></div><br>
+  return `<div class="card"><h3>Bienvenido</h3><p>Este es el archivo de nuestro mundo de rol: ${pl(MUNDO.universos.length,'universo','universos')}, ${pl(MUNDO.personajes.length,'personaje','personajes')} y ${pl(MUNDO.historias.length,'historia','historias')}.</p>${BD && MUNDO.nube ? '<button class="chip" onclick="respaldo()">⬇ Descargar respaldo</button>' : ""}</div><br>
   <div class="grid">${MUNDO.universos.map(u => `<div class="card click" onclick="go('universos','${u.id}')"><h3>${esc(u.nombre)}</h3><p class="mute">${esc(u.resumen)}</p></div>`).join("")}</div>`;
 }
 function universos(){
-  if(st.sel){ const u = MUNDO.universos.find(x => x.id === st.sel);
-    return `<button class="back" onclick="volver('universos')">← Volver</button><div class="card"><h2>${esc(u.nombre)}</h2><p>${esc(u.info)}</p>
+  if(st.editando) return formUniv(st.sel ? MUNDO.universos.find(x => x.id === st.sel) : null);
+  const u = st.sel ? MUNDO.universos.find(x => x.id === st.sel) : null;
+  if(u){
+    return `<button class="back" onclick="volver('universos')">← Volver</button>${BD ? ` <button class="chip" onclick="st.editando=true;render()">✎ Completar datos</button>` : ""}<div class="card"><h2>${esc(u.nombre)}</h2><p>${esc(u.info)}</p>
     <h3>Personajes</h3><div class="row">${MUNDO.personajes.filter(p => [].concat(p.universo).includes(u.id)).map(p => `<button class="chip" onclick="go('personajes','${p.id}')">${esc(p.nombre)}</button>`).join("")}</div>
-    <h3>Historias</h3><div class="row">${MUNDO.historias.filter(h => [].concat(h.universo).includes(u.id)).map(h => `<button class="chip" onclick="go('historias','${h.id}')">${esc(h.titulo)}</button>`).join("")}</div></div>`; }
-  return `<div class="grid">${MUNDO.universos.map(u => `<div class="card click" onclick="go('universos','${u.id}')"><h3>${esc(u.nombre)}</h3><p class="mute">${esc(u.resumen)}</p></div>`).join("")}</div>`;
+    <h3>Historias</h3><div class="row">${MUNDO.historias.filter(h => [].concat(h.universo).includes(u.id)).map(h => `<button class="chip" onclick="go('historias','${h.id}')">${esc(h.titulo)}</button>`).join("")}</div></div>`;
+  }
+  return (BD ? '<div class="row"><button class="chip on" onclick="st.editando=true;render()">＋ Agregar universo</button></div>' : "") + `<div class="grid">${MUNDO.universos.map(x => `<div class="card click" onclick="go('universos','${x.id}')"><h3>${esc(x.nombre)}</h3><p class="mute">${esc(x.resumen)}</p></div>`).join("")}</div>`;
 }
 const norm = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const espDe = p => [].concat(p.especie||[]).filter(Boolean);
@@ -638,7 +667,7 @@ function ficha(p){
       + (fams.length ? `<h3>Familia</h3><div class="row">${fams.map(f => `<a class="lnk" href="#" onclick="st.fam='${f.id}';st.qfam='';go('familias');return false">❦ ${esc(famNombre(f))}</a>`).join(" ")}</div>` : "")
       + (hist.length ? `<h3>Aparece en</h3><div class="row">${hist.map(x => `<button class="chip" onclick="go('historias','${x.id}')">${esc(x.titulo)}</button>`).join("")}</div>` : "");
   } else if(st.ptab === "extra"){
-    cuerpo = p.extra ? `<p>${esc(p.extra)}</p>` : "";
+    cuerpo = cuerpoDiario(p);
   } else {
     cuerpo = `<div class="pgrid"><div class="pizq"><div class="foto">${FOTO_VACIA}${p.foto ? `<img id="fimg" ${fotoSrc(p) ? `src="${esc(fotoSrc(p))}"` : 'style="display:none"'} alt="${esc(p.nombre)}" onerror="this.style.display='none'">` : ""}</div>${frase ? `<div class="frase">${esc(frase)}</div>` : ""}</div>
     <div class="pder"><h2 class="pnom"><span>${esc(p.nombre)}</span></h2>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}<div class="ondas"></div>
@@ -775,14 +804,17 @@ async function cargarFoto(id){
 const vacio = v => v==null || v==="" || v==="Ficha pendiente de completar." || (Array.isArray(v) && !v.length);
 const llave = id => String(id).split("").map(c => /[A-Za-z0-9_-]/.test(c) ? c : "~"+c.charCodeAt(0).toString(16)).join("");
 function edadDe(c){ const x = parseCumple(c); if(!x || !x.y) return ""; const h = new Date(); let e = h.getFullYear()-x.y; if(h.getMonth()+1 < x.m || (h.getMonth()+1===x.m && h.getDate() < x.d)) e--; return e>=0 && e<200 ? String(e) : ""; }
-let BD = null, FICHAS = {}, NUEVOS = [], ultimaFirma = "";
+let BD = null, FICHAS = {}, NUEVOS = [], UNUEVOS = [], UFICHAS = {}, ultimaFirma = "";
 function mezcla(p){
   const o = FICHAS[llave(p.id)], r = {...p};
   if(o) [...CAMPOS.map(c => c[0]), "cumple", "especie"].forEach(k => { if(vacio(p[k]) && !vacio(o[k])) r[k] = o[k]; });
   if(vacio(r.cumple)){ const e = [...(MUNDO.eventos||[]), ...EVDB].find(x => x.tipo==="cumple" && x.pj===p.id); if(e){ r.cumple = (e.anio!=null ? pad(e.anio,4)+"-" : "")+pad(e.mes)+"-"+pad(e.dia); r._cdev = true; } }
   return r;
 }
-function aplicarDatos(){ MUNDO.personajes = BASE_PERS.map(mezcla).concat(NUEVOS.map(n => mezcla({...PLANTILLA, ...n, nuevo:true}))); }
+function aplicarDatos(){
+  MUNDO.universos = BASE_UNIV.map(mezclaU).concat(UNUEVOS.map(u => ({resumen:"", info:"", ...u, nuevo:true})));
+  MUNDO.personajes = BASE_PERS.map(mezcla).concat(NUEVOS.map(n => mezcla({...PLANTILLA, ...n, nuevo:true})));
+}
 function refrescarVista(){
   const a = document.activeElement;
   if(st.editando || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
@@ -846,7 +878,7 @@ function formFicha(p){
   const campo = ([k,l,area]) => `<label class="ef"><span>${l}${nota(k)}</span>${area ? `<textarea id="ed_${k}" rows="4" ${dis(k)}>${esc(val(k))}</textarea>` : `<input id="ed_${k}" value="${esc(val(k))}" ${dis(k)}>`}</label>`;
   const cx = parseCumple(cur.cumple) || {}, dc = dis("cumple"), esps = [].concat(cur.especie||[]), unis = [].concat(cur.universo||[]);
   const cabeza = base ? "" : `<label class="ef"><span>Nombre</span><input id="ed_nombre" value="${esc(cur.nombre||"")}"></label>
-    <label class="ef"><span>Grupo</span><input id="ed_grupo" list="dl_grupos" value="${esc(cur.grupo||"")}"><datalist id="dl_grupos">${todosGrupos().map(g => `<option value="${esc(g)}">`).join("")}</datalist></label>
+    <label class="ef"><span>Grupo (elige uno o escribe uno nuevo)</span><input id="ed_grupo" list="dl_grupos" placeholder="Ej. Ateez, o un grupo nuevo…" value="${esc(cur.grupo||"")}"><datalist id="dl_grupos">${todosGrupos().map(g => `<option value="${esc(g)}">`).join("")}</datalist></label>
     <div class="ef"><span>Universo(s)</span><div>${MUNDO.universos.map(u => `<label class="chk"><input type="checkbox" name="ed_uni" value="${esc(u.id)}" ${unis.includes(u.id) ? "checked" : ""}> ${esc(u.nombre)}</label>`).join("")}</div></div>`;
   return `<button class="back" onclick="cancelarEd()">← Cancelar</button><div class="card"><h3>${p ? "Completar datos de "+esc(p.nombre) : "Agregar personaje"}</h3>
   ${base ? '<p class="mute">Solo se llenan los datos que todavía están vacíos. Los que ya tienen valor están bloqueados.</p>' : ""}
@@ -897,6 +929,148 @@ async function borrarPJ(id){
   st.delAsk = null; st.editando = false; st.sel = null; st.tab = "personajes"; render();
 }
 
+/* ---- Universos nuevos (se guardan en la nube; los de tu archivo solo se completan si están vacíos) ---- */
+const vacioU = v => vacio(v) || /^Aquí /.test(String(v));
+function mezclaU(u){ const o = UFICHAS[llave(u.id)], r = {...u}; if(o) ["resumen","info"].forEach(k => { if(vacioU(u[k]) && !vacio(o[k])) r[k] = o[k]; }); return r; }
+function formUniv(u){
+  const base = u && !u.nuevo ? BASE_UNIV.find(b => b.id === u.id) : null, cur = u || {};
+  const dis = k => base && !vacioU(base[k]) ? "disabled" : "", val = k => vacioU(cur[k]) ? "" : cur[k];
+  const campo = (k,l,area) => `<label class="ef"><span>${l}${dis(k) ? ' <small class="mute">· ya definido</small>' : ""}</span>${area ? `<textarea id="eu_${k}" rows="5" ${dis(k)}>${esc(val(k))}</textarea>` : `<input id="eu_${k}" value="${esc(val(k))}" ${dis(k)}>`}</label>`;
+  return `<button class="back" onclick="cancelarEd()">← Cancelar</button><div class="card"><h3>${u ? "Completar datos de "+esc(u.nombre) : "Agregar universo"}</h3>
+  ${base ? '<p class="mute">Solo se llenan los datos que todavía están vacíos.</p>' : `<label class="ef"><span>Nombre</span><input id="eu_nombre" value="${esc(cur.nombre||"")}"></label>`}
+  ${campo("resumen","Resumen (una línea)")}${campo("info","Información del universo",1)}
+  <div class="row"><button class="chip on" onclick="guardarUniv('${u ? jsq(u.id) : ""}')">Guardar</button><button class="chip" onclick="cancelarEd()">Cancelar</button>${u && u.nuevo ? `<button class="del" onclick="borrarUniv('${jsq(u.id)}')">${st.delAsk===u.id ? "¿Seguro? Eliminar universo" : "Eliminar universo"}</button>` : ""}<span id="edmsg" class="mute"></span></div></div>`;
+}
+async function guardarUniv(id){
+  const msg = t => { const el = $("#edmsg"); if(el) el.textContent = t; };
+  const g = k => { const el = $("#eu_"+k); return el && !el.disabled ? el.value.trim() : ""; };
+  const cur = id ? MUNDO.universos.find(x => x.id === id) : null, base = cur && !cur.nuevo, d = {};
+  ["resumen","info"].forEach(k => { const v = g(k); if(v) d[k] = v; });
+  try{
+    if(base) await BD.set("ufichas", llave(id), d);
+    else { const nombre = g("nombre"); if(!nombre) return msg("Escribe el nombre."); const full = {nombre, ...d}; if(cur) await BD.set("universos", id, full); else await BD.add("universos", full); }
+    if(BD.alCambiar) await BD.alCambiar();
+    st.editando = false; render();
+  }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
+}
+async function borrarUniv(id){
+  if(st.delAsk !== id){ st.delAsk = id; render(); return; }
+  st.delAsk = null;
+  if(MUNDO.personajes.some(p => [].concat(p.universo).includes(id))){ render(); const el = $("#edmsg"); if(el) el.textContent = "Hay personajes en este universo; muévelos antes de eliminarlo."; return; }
+  try{ await BD.del("universos", id); if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
+  st.editando = false; st.sel = null; render();
+}
+
+/* ---- Respaldo: baja un archivo con todo lo que se guardó en la nube ---- */
+async function respaldo(){
+  try{
+    const base = String(MUNDO.nube).trim().replace(/\/+$/,""), r = await fetch(`${base}/${encodeURIComponent(String(MUNDO.nubeRuta).trim())}.json`), t = await r.text(), h = new Date();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], {type:"application/json"}));
+    a.download = "respaldo-historia-del-rol-" + fechaISO(h.getFullYear(), h.getMonth(), h.getDate()) + ".json"; a.click();
+  }catch(e){ console.warn(e); }
+}
+
+/* ---- Diario de cada personaje: un libro con hojas que se voltean. Cada entrada puede llevar una foto. ---- */
+let DIARIO = {}, DFOTO = null, volteando = false;
+const anchoDoble = () => (window.innerWidth || 1000) >= 760;
+const dcol = id => "diario_" + llave(id);
+const pagVacia = '<div class="pg vacia"></div>', interior = '<div class="pg interior"></div>';
+async function cargarDiario(id){
+  if(!BD || !BD.lista) return;
+  try{ DIARIO[id] = await BD.lista(dcol(id)); }catch(e){ DIARIO[id] = []; }
+  const a = document.activeElement;
+  if(st.sel === id && st.ptab === "extra" && !st.editando && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) render();
+}
+function partir(txt, primero, resto){
+  txt = String(txt||"").trim(); const out = []; let max = primero;
+  while(txt.length > max){ let c = txt.lastIndexOf(" ", max); if(c < max*0.5) c = max; out.push(txt.slice(0,c).trim()); txt = txt.slice(c).trim(); max = resto; }
+  out.push(txt); return out;
+}
+function paginasDiario(p){
+  const out = [{tipo:"portada"}];
+  (DIARIO[p.id]||[]).slice().sort((x,y) => (x.t||0)-(y.t||0)).forEach(e => partir(e.texto, e.foto ? 480 : 900, 1000).forEach((t,i) => out.push({tipo:"hoja", e, t, primera:i===0})));
+  return out;
+}
+function hojaHTML(pg, p, i){
+  if(pg.tipo === "portada") return `<div class="pg portada"><div class="orn">✦ ❖ ✦</div><h2>Diario de<br>${esc(p.nombre)}</h2><div class="orn">⚜</div><small>${pl((DIARIO[p.id]||[]).length,"entrada","entradas")}</small></div>`;
+  const e = pg.e;
+  return `<div class="pg">${pg.primera ? `<h4>${esc(e.titulo||"Sin título")}</h4>${e.fecha ? `<small class="mute">${esc(e.fecha)}</small>` : ""}${e.foto ? `<img class="dfoto" src="${esc(e.foto)}" alt="">` : ""}` : '<small class="mute">…continúa</small>'}<p class="dtxt">${esc(pg.t)}</p><span class="pnum">${i}</span></div>`;
+}
+const totalSpreads = pgs => anchoDoble() ? Math.ceil((pgs.length+1)/2) : pgs.length;
+function libroHTML(p){
+  const pgs = paginasDiario(p), S = totalSpreads(pgs), s = Math.min(st.dpag, S-1);
+  const L = i => i >= 0 && i < pgs.length ? hojaHTML(pgs[i], p, i) : pagVacia;
+  if(anchoDoble()) return `<div class="libro"><div class="lado izq">${s ? L(2*s-1) : interior}</div><div class="lado der">${L(2*s)}</div></div>`;
+  return `<div class="libro uno"><div class="lado der">${L(s)}</div></div>`;
+}
+function navLibro(p){
+  const S = totalSpreads(paginasDiario(p)), s = Math.min(st.dpag, S-1);
+  return `<button class="chip" onclick="voltear(-1)" ${s<=0 ? "disabled" : ""}>‹ Anterior</button> <span class="mute">${s+1} / ${S}</span> <button class="chip" onclick="voltear(1)" ${s>=S-1 ? "disabled" : ""}>Siguiente ›</button>`;
+}
+function voltear(dir){
+  const p = P(st.sel); if(!p || volteando) return;
+  const pgs = paginasDiario(p), doble = anchoDoble(), S = totalSpreads(pgs), s = Math.min(st.dpag, S-1), n = s + dir;
+  if(n < 0 || n >= S) return;
+  const L = i => i >= 0 && i < pgs.length ? hojaHTML(pgs[i], p, i) : pagVacia;
+  const lado = (c,h) => `<div class="lado ${c}">${h}</div>`, hoja = (c,fr,dr,a0) => `<div class="hoja ${c}" id="hoja" style="transform:rotateY(${a0}deg)"><div class="cara">${fr}</div><div class="cara dorso">${dr}</div></div>`;
+  let h, a1;
+  if(doble){
+    const iV = s ? L(2*s-1) : interior, dV = L(2*s), iN = n ? L(2*n-1) : interior, dN = L(2*n);
+    if(dir > 0){ h = lado("izq",iV) + lado("der",dN) + hoja("der", dV, iN, 0); a1 = -180; }
+    else { h = lado("izq",iN) + lado("der",dV) + hoja("izq", iV, dN, 0); a1 = 180; }
+    h = `<div class="libro">${h}</div>`;
+  } else {
+    if(dir > 0){ h = lado("der", L(n)) + hoja("uno", L(s), pagVacia, 0); a1 = -180; }
+    else { h = lado("der", L(s)) + hoja("uno", L(n), pagVacia, -180); a1 = 0; }
+    h = `<div class="libro uno">${h}</div>`;
+  }
+  const fin = () => { st.dpag = n; volteando = false; const l = $("#libro"); if(l) l.innerHTML = libroHTML(p); const nv = $("#libronav"); if(nv) nv.innerHTML = navLibro(p); };
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){ fin(); return; }
+  volteando = true; $("#libro").innerHTML = h;
+  const el = $("#hoja"); if(el) void el.offsetWidth;
+  setTimeout(() => { const e2 = $("#hoja"); if(e2) e2.style.transform = `rotateY(${a1}deg)`; }, 30);
+  setTimeout(fin, 950);
+}
+function irPagina(i){ st.dpag = anchoDoble() ? Math.ceil(i/2) : i; render(); window.scrollTo(0,0); }
+function cuerpoDiario(p){
+  if(BD && DIARIO[p.id] === undefined) setTimeout(() => cargarDiario(p.id), 0);
+  const carga = BD && DIARIO[p.id] === undefined;
+  return `<div class="libro-wrap"><div id="libro">${carga ? '<p class="mute" style="text-align:center">Abriendo el diario…</p>' : libroHTML(p)}</div><div id="libronav" class="libro-nav">${carga ? "" : navLibro(p)}</div></div>`
+    + (BD ? formDiario(p) : '<p class="mute">Para escribir en el diario hace falta conectar la nube (mira <code>nube</code> y <code>nubeRuta</code> en el archivo).</p>');
+}
+function formDiario(p){
+  const pgs = paginasDiario(p), E = (DIARIO[p.id]||[]).slice().sort((x,y) => (x.t||0)-(y.t||0));
+  return `<div class="card"><h3>Escribir en el diario</h3>
+  <div class="filtros"><input id="dt" class="search" placeholder="Título" maxlength="100"><input id="df" class="search" placeholder="Fecha (como quieras: 12 de marzo, año 312…)" maxlength="60"></div>
+  <label class="ef"><span>Texto</span><textarea id="dx" rows="6"></textarea></label>
+  <div class="filtros" style="align-items:center"><img id="dprev" alt="" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--gold)">
+    <label class="chip">📷 Agregar foto<input type="file" accept="image/*" hidden onchange="elegirFotoDiario(this)"></label><button class="chip" type="button" onclick="quitarFotoDiario()">Quitar foto</button></div>
+  <div class="row"><button class="chip on" onclick="guardarEntrada('${jsq(p.id)}')">Agregar al diario</button><span id="dmsg" class="mute"></span></div>
+  ${E.length ? `<h4>Entradas</h4>${E.map(e => { const i = pgs.findIndex(g => g.e && g.e.id === e.id && g.primera); return `<div class="evi"><div><b>${esc(e.titulo||"Sin título")}</b> <small class="mute">${esc(e.fecha||"")}</small></div> <button class="chip" onclick="irPagina(${i})">Ir</button><button class="del" onclick="borrarEntrada('${jsq(p.id)}','${jsq(e.id)}')">${st.delAsk===e.id ? "¿Seguro? Eliminar" : "Eliminar"}</button></div>`; }).join("")}` : ""}</div>`;
+}
+async function elegirFotoDiario(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  try{ DFOTO = await comprimirImg(f, 600); const im = $("#dprev"); if(im){ im.src = DFOTO; im.style.display = ""; } }
+  catch(e){ const m = $("#dmsg"); if(m) m.textContent = "No pude leer esa imagen. Prueba con un JPG o PNG."; }
+  inp.value = "";
+}
+function quitarFotoDiario(){ DFOTO = null; const im = $("#dprev"); if(im){ im.removeAttribute("src"); im.style.display = "none"; } }
+async function guardarEntrada(id){
+  const msg = t => { const el = $("#dmsg"); if(el) el.textContent = t; };
+  const titulo = $("#dt").value.trim(), fecha = $("#df").value.trim(), texto = $("#dx").value.trim();
+  if(!titulo && !texto && !DFOTO) return msg("Escribe algo o agrega una foto.");
+  const p = P(id), i0 = paginasDiario(p).length, d = {titulo: titulo || "Sin título", fecha, texto, t: Date.now()};
+  if(DFOTO) d.foto = DFOTO;
+  try{ await BD.add(dcol(id), d); DIARIO[id] = await BD.lista(dcol(id)); DFOTO = null; st.dpag = anchoDoble() ? Math.ceil(i0/2) : i0; render(); }
+  catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
+}
+async function borrarEntrada(id, eid){
+  if(st.delAsk !== eid){ st.delAsk = eid; render(); return; }
+  st.delAsk = null;
+  try{ await BD.del(dcol(id), eid); DIARIO[id] = await BD.lista(dcol(id)); }catch(e){}
+  st.dpag = 0; render();
+}
+
 function nubeAdapter(){
   const base = String(MUNDO.nube||"").trim().replace(/\/+$/,""), ruta = encodeURIComponent(String(MUNDO.nubeRuta||"").trim());
   const url = (col,id) => `${base}/${ruta}/${col}${id ? "/"+encodeURIComponent(id) : ""}.json`;
@@ -906,13 +1080,14 @@ function nubeAdapter(){
     add: (col,d) => fetch(url(col), {method:"POST", body:JSON.stringify(d)}).then(J),
     set: (col,id,d) => fetch(url(col,id), {method:"PUT", body:JSON.stringify(d)}).then(J),
     del: (col,id) => fetch(url(col,id), {method:"DELETE"}).then(J),
-    get: (col,id) => fetch(url(col,id)).then(J)
+    get: (col,id) => fetch(url(col,id)).then(J),
+    lista: col => fetch(url(col)).then(J).then(lista)
   };
   n.alCambiar = async () => {
     try{
-      const [e,f,nu] = await Promise.all(["eventos","fichas","nuevos"].map(c => fetch(url(c)).then(J)));
-      const firma = JSON.stringify([e,f,nu]); if(firma === ultimaFirma) return; ultimaFirma = firma;
-      EVDB = lista(e).map(x => ({...x, src:"db"})); FICHAS = f || {}; NUEVOS = lista(nu); cambio();
+      const [e,f,nu,un,uf] = await Promise.all(["eventos","fichas","nuevos","universos","ufichas"].map(c => fetch(url(c)).then(J)));
+      const firma = JSON.stringify([e,f,nu,un,uf]); if(firma === ultimaFirma) return; ultimaFirma = firma;
+      EVDB = lista(e).map(x => ({...x, src:"db"})); FICHAS = f || {}; NUEVOS = lista(nu); UNUEVOS = lista(un); UFICHAS = uf || {}; cambio();
     }catch(err){ console.warn(err); }
   };
   return n;
@@ -923,11 +1098,14 @@ async function initDB(){
     const db = (window.claude && window.claude.use) ? await window.claude.use("db") : null;
     if(db){
       BD = {add:(col,d) => db.collection(col).add(d), set:(col,id,d) => db.collection(col).doc(id).set(d), del:(col,id) => db.collection(col).doc(id).delete(),
-        get:async (col,id) => { const x = await db.collection(col).doc(id).get(); const ok = typeof x.exists === "function" ? x.exists() : x.exists; return ok ? x.data() : null; }};
+        get:async (col,id) => { const x = await db.collection(col).doc(id).get(); const ok = typeof x.exists === "function" ? x.exists() : x.exists; return ok ? x.data() : null; },
+        lista: async col => (await db.collection(col).get()).docs.map(x => ({...x.data(), id:x.id}))};
       const sub = (col,fn) => db.collection(col).onSnapshot(snap => { fn(snap.docs.map(x => ({...x.data(), id:x.id}))); cambio(); }, err => console.warn(err));
       sub("eventos", L => { EVDB = L.map(x => ({...x, src:"db"})); });
       sub("fichas", L => { FICHAS = Object.fromEntries(L.map(x => [x.id, x])); });
       sub("nuevos", L => { NUEVOS = L; });
+      sub("universos", L => { UNUEVOS = L; });
+      sub("ufichas", L => { UFICHAS = Object.fromEntries(L.map(x => [x.id, x])); });
       DBESTADO = "ok";
     } else if(MUNDO.nube && MUNDO.nubeRuta){
       BD = nubeAdapter(); DBESTADO = "ok";
@@ -960,9 +1138,9 @@ function unionesTodas(){
   [...(MUNDO.uniones||[]), ...MUNDO.familias.flatMap(f => f.uniones||[])].forEach(u => {
     const a = limpia(u.a) ? idc(limpia(u.a)) : null, b = limpia(u.b) ? idc(limpia(u.b)) : null;
     if(!a) return;
-    const kids = (u.hijos||[]).map(limpia).filter(Boolean).map(idc), k = [a, b||""].sort().join("|"), m = mapa.get(k);
-    if(!m) mapa.set(k, {a, b, tipo:u.tipo||"", hijos:[...new Set(kids)]});
-    else { kids.forEach(c => { if(!m.hijos.includes(c)) m.hijos.push(c); }); if(!m.tipo && u.tipo) m.tipo = u.tipo; }
+    const kids = (u.hijos||[]).map(limpia).filter(Boolean).map(idc), ad = (u.adoptados||[]).map(limpia).filter(Boolean).map(idc), k = [a, b||""].sort().join("|"), m = mapa.get(k);
+    if(!m) mapa.set(k, {a, b, tipo:u.tipo||"", hijos:[...new Set(kids)], adoptados:[...new Set(ad)]});
+    else { kids.forEach(c => { if(!m.hijos.includes(c)) m.hijos.push(c); }); ad.forEach(c => { if(!m.adoptados.includes(c)) m.adoptados.push(c); }); if(!m.tipo && u.tipo) m.tipo = u.tipo; }
   });
   return [...mapa.values()];
 }
@@ -992,17 +1170,17 @@ function arbol(f, vista = "todo", q = ""){
   const cuenta = id => Ux.filter(u => u.a===id || u.b===id).length;
   /* vista "solo" = Sin parejas: únicamente descendientes; sin parejas y sin el aviso "(+N hijos)" */
   const solo = vista === "solo";
-  function persona(id){
+  function persona(id, adop){
     const mis = Ux.map((u,i) => [u,i]).filter(([u]) => u.a===id || u.b===id);
     const nuevas = mis.filter(([,i]) => !done.has(i)), vistas = mis.filter(([,i]) => done.has(i));
     nuevas.forEach(([,i]) => done.add(i));
     const refs = solo ? "" : vistas.map(([u]) => { const o = u.a===id ? u.b : u.a; return o ? ` <small class="ref">${T(u).s} ${esc(nm(o))}</small>` : ""; }).join("");
     const sub = nuevas.map(([u]) => {
       const o = u.a===id ? u.b : u.a;
-      const kids = (u.hijos||[]).map(c => `<li>${persona(c)}</li>`).join(""), mas = u.ocultos && !solo ? ` <small class="ref">(+${u.ocultos} ${u.ocultos===1?"hijo":"hijos"})</small>` : "";
+      const kids = (u.hijos||[]).map(c => `<li>${persona(c, (u.adoptados||[]).includes(c))}</li>`).join(""), mas = u.ocultos && !solo ? ` <small class="ref">(+${u.ocultos} ${u.ocultos===1?"hijo":"hijos"})</small>` : "";
       return (o && !solo) ? `<li><span class="mar ${T(u).c}" title="${T(u).t}">${T(u).s}</span> ${nodo(o)}${T(u).l ? ` <small class="ref">${T(u).l}</small>` : ""}${mas}${kids ? `<ul>${kids}</ul>` : ""}</li>` : (kids || (mas ? `<li>${mas}</li>` : ""));
     }).join("");
-    return nodo(id) + refs + (sub ? `<ul>${sub}</ul>` : "");
+    return nodo(id) + (adop ? ' <small class="ref adop">Adoptado</small>' : "") + refs + (sub ? `<ul>${sub}</ul>` : "");
   }
   let out = "";
   if(f.raiz) out += `<li>${persona(idc(f.raiz))}</li>`;
