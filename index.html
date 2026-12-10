@@ -349,7 +349,7 @@ body.con-rep main{padding-bottom:96px}
 <div class="rep-panel" id="rep-panel" inert>
 <div class="rep-cab"><button class="rep-info" onclick="repIr()" title="Ir al vinilo"><b id="rep-t"></b><small id="rep-a"></small></button><button class="rep-x" onclick="cerrarRep()" aria-label="Detener y cerrar el reproductor" title="Detener">✕</button></div>
 <div class="rep-bar" id="rep-bar" hidden><small id="rep-tc">0:00</small><input type="range" id="rep-pr" min="0" max="1000" value="0" oninput="repBuscar(this.value)" aria-label="Progreso"><small id="rep-td">0:00</small></div>
-<div class="rep-ctl"><button id="rep-prev" onclick="saltar(-1)" aria-label="Canción anterior">⏮︎</button><button id="rep-pp" class="rep-pp" onclick="alternar()" aria-label="Reproducir o pausar">❚❚</button><button id="rep-next" onclick="saltar(1)" aria-label="Canción siguiente">⏭︎</button></div>
+<div class="rep-ctl"><button id="rep-prev" onclick="saltar(-1)" aria-label="Canción anterior">⏮︎</button><button id="rep-pp" class="rep-pp" onclick="alternar()" aria-label="Reproducir o pausar">❚❚</button><button id="rep-next" onclick="saltar(1)" aria-label="Canción siguiente">⏭︎</button><button id="rep-az" onclick="alternarAzar()" aria-label="Modo aleatorio" title="Aleatorio">🔀</button></div>
 <p id="rep-err" role="status"></p>
 <div id="rep-med"></div></div>
 <button class="rep-btn" id="rep-btn" onclick="repPanel()" aria-expanded="false" aria-label="Abrir reproductor" title="Reproductor"><span class="vin" id="rep-disco"></span></button></div>
@@ -865,6 +865,7 @@ function civil(p){
     if(a === p.id) out.add(T[t] + ((P(b)||{nombre:b}).nombre));
     else if(b === p.id) out.add(T[t] + ((P(a)||{nombre:a}).nombre));
   });
+  todasRel().forEach(r => { if(r.a !== p.id && r.b !== p.id) return; const t = TIPOS_REL[r.tipo], lab = r.tipo === "pareja" ? "Novio de" : (t && t.civil ? t.t : ""); if(!lab) return; const o = r.a === p.id ? r.b : r.a; out.add(lab + " " + ((P(o)||{nombre:o}).nombre)); });
   return [...out].join(" · ");
 }
 const FOTO_VACIA = `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#f4fbff"/></linearGradient></defs><rect width="200" height="200" fill="url(#sk)"/><g fill="#fff"><circle cx="62" cy="48" r="14"/><circle cx="82" cy="45" r="18"/><circle cx="102" cy="52" r="12"/><rect x="50" y="52" width="64" height="12" rx="6"/></g><path d="M0 150C40 136 80 140 120 152C150 160 180 150 200 148V200H0Z" fill="#c5df86"/><path d="M0 170C50 150 110 150 200 166V200H0Z" fill="#8aa400"/></svg>`;
@@ -1094,7 +1095,7 @@ const PLANTILLA = {grupo:"",universo:"principal",rol:"",trabajo:"",edad:"",estad
 /* ---- Foto: se puede subir una imagen. Se reduce sola y se guarda aparte ("fotos"), así las fichas siguen ligeras. ---- */
 let FOTOS = {}, FOTO_ED = null;
 const fotoSrc = p => p.foto === "@db" ? (FOTOS[p.id] || "") : (p.foto || "");
-function comprimirImg(file, max = 640){
+function comprimirImg(file, max = 900){
   return new Promise((ok, mal) => {
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
@@ -1102,9 +1103,9 @@ function comprimirImg(file, max = 640){
       const c = document.createElement("canvas"); c.width = w; c.height = h;
       const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,w,h); x.drawImage(img,0,0,w,h);
       URL.revokeObjectURL(url);
-      let q = 0.82, d = c.toDataURL("image/jpeg", q);
-      while(d.length > 140000 && q > 0.45){ q -= 0.1; d = c.toDataURL("image/jpeg", q); }
-      if(d.length > 220000 && max > 360) return ok(comprimirImg(file, 420));
+      let q = 0.88, d = c.toDataURL("image/jpeg", q);
+      while(d.length > 260000 && q > 0.5){ q -= 0.1; d = c.toDataURL("image/jpeg", q); }
+      if(d.length > 400000 && max > 360) return ok(comprimirImg(file, 600));
       ok(d);
     };
     img.onerror = () => { URL.revokeObjectURL(url); mal(new Error("img")); };
@@ -1426,7 +1427,7 @@ async function restaurar(){
 }
 
 /* ---- Fichas pendientes: qué le falta a cada personaje. Para cambiar qué se revisa, edita esta lista [campo, nombre] ---- */
-const REQ_F = [["foto","foto"],["cumple","cumpleaños"],["especie","especie"],["historia","historia"]];
+const REQ_F = [["foto","foto"],["cumple","cumpleaños"],["especie","especie"]];
 const faltas = p => REQ_F.filter(c => vacio(p[c[0]])).map(c => c[0]);
 function setPF(v){ st.pf = v; render(); }
 function fichasPend(){
@@ -1435,9 +1436,9 @@ function fichasPend(){
   const n = k => L.filter(x => x.f.includes(k)).length;
   const ver = L.filter(x => pf === "todos" || x.f.includes(pf)).sort((a, b) => b.f.length - a.f.length || String(a.p.nombre).localeCompare(String(b.p.nombre), "es"));
   const comp = MUNDO.personajes.filter(p => !faltas(p).length).length;
-  return `<div class="card"><h3>Fichas pendientes</h3><p>${pl(comp, "ficha completa", "fichas completas")} de ${MUNDO.personajes.length}. Falta algo en ${pl(L.length, "ficha", "fichas")}${st.filtro === "todos" ? "" : " de este universo"}.</p><p class="mute">Se revisa: ${REQ_F.map(c => c[1]).join(", ")}. Toca una ficha para abrirla y completarla.</p></div>`
+  return `<div class="card"><h3>Fichas pendientes</h3><p>${pl(comp, "ficha completa", "fichas completas")} de ${MUNDO.personajes.length}. Falta algo en ${pl(L.length, "ficha", "fichas")}${st.filtro === "todos" ? "" : " de este universo"}.</p><p class="mute">Se revisa: ${REQ_F.map(c => c[1]).join(", ")}. La historia solo se avisa en cada ficha, no cuenta como pendiente. Toca una ficha para abrirla y completarla.</p></div>`
     + chips(uOpts(), st.filtro, "setF") + chips([["todos", "Todo (" + L.length + ")"]].concat(REQ_F.map(c => [c[0], "Sin " + c[1] + " (" + n(c[0]) + ")"])), pf, "setPF")
-    + `<div class="grid">${ver.map(({p, f}) => `<div class="card click" onclick="go('personajes','${jsq(p.id)}')"><h3>${esc(p.nombre)}</h3><p class="mute">${esc(p.grupo || "")} · ${REQ_F.length - f.length} de ${REQ_F.length} datos</p><div>${f.map(k => `<span class="tag">${nom(k)}</span>`).join("")}</div></div>`).join("")}</div>`
+    + `<div class="grid">${ver.map(({p, f}) => `<div class="card click" onclick="go('personajes','${jsq(p.id)}')"><h3>${esc(p.nombre)}</h3><p class="mute">${esc(p.grupo || "")} · ${REQ_F.length - f.length} de ${REQ_F.length} datos</p><div>${f.map(k => `<span class="tag">${nom(k)}</span>`).join("")}${vacio(p.historia) ? '<span class="tag" style="opacity:.55">sin historia aún</span>' : ""}</div></div>`).join("")}</div>`
     + (ver.length ? "" : '<p class="mute">¡Todo completo por aquí! ✓</p>');
 }
 
@@ -1996,19 +1997,19 @@ const TIPOS_REL = {amistad:{t:"Amistad", pl:"Amistades", s:"✦"}, rivalidad:{t:
 Object.assign(BASE_TIPOS, TIPOS_REL);
 function aplicarTipos(){
   Object.keys(TIPOS_REL).forEach(k => delete TIPOS_REL[k]); Object.assign(TIPOS_REL, BASE_TIPOS);
-  TREL_DB.forEach(x => { if(x && x.nombre) TIPOS_REL["x_"+x.id] = {t:x.nombre, pl:x.nombre, s:x.simbolo || "✧", custom:true}; });
+  TREL_DB.forEach(x => { if(x && x.nombre) TIPOS_REL["x_"+x.id] = {t:x.nombre, pl:x.nombre, s:x.simbolo || "✧", custom:true, civil:!!x.civil}; });
 }
 function tiposRelHTML(pid){
   const cus = TREL_DB.filter(x => x && x.nombre);
-  return `<details style="margin-top:10px"><summary class="mute">Crear un tipo de relación nuevo</summary><div class="filtros" style="margin-top:8px"><input id="tr_n" class="search" placeholder="Nombre (ej. Mentor, Compañeros de banda…)" maxlength="30" style="flex:1 1 220px"><input id="tr_s" class="search" placeholder="Símbolo (opcional)" maxlength="2" style="flex:0 1 150px"><button class="chip on" onclick="crearTipoRel('${jsq(pid)}')">Crear tipo</button></div>
-  ${cus.length ? `<div class="row">${cus.map(x => `<span class="relchip"><span class="tag">${esc(x.simbolo || "✧")} ${esc(x.nombre)}</span> <a href="#" class="relx" title="Eliminar este tipo" onclick="borrarTipoRel('${jsq(x.id)}','${jsq(pid)}');return false">${st.delAsk === "t:"+x.id ? "¿Seguro?" : "✕"}</a></span>`).join("")}</div>` : ""}</details>`;
+  return `<details style="margin-top:10px"><summary class="mute">Crear un tipo de relación nuevo</summary><div class="filtros" style="margin-top:8px"><input id="tr_n" class="search" placeholder="Nombre (ej. Mentor, Compañeros de banda…)" maxlength="30" style="flex:1 1 220px"><input id="tr_s" class="search" placeholder="Símbolo (opcional)" maxlength="2" style="flex:0 1 150px"><button class="chip on" onclick="crearTipoRel('${jsq(pid)}')">Crear tipo</button></div><label class="mute" style="display:block;margin-top:6px"><input type="checkbox" id="tr_c"> Cuenta como estado civil (aparece en la ficha: «Nombre del tipo + persona»)</label>
+  ${cus.length ? `<div class="row">${cus.map(x => `<span class="relchip"><span class="tag">${esc(x.simbolo || "✧")} ${esc(x.nombre)}</span> <a href="#" class="relx" title="Marcar o quitar como estado civil" onclick="civilTipoRel('${jsq(x.id)}','${jsq(pid)}');return false">${x.civil ? "💍 sí es estado civil" : "💍 no es estado civil"}</a> <a href="#" class="relx" title="Eliminar este tipo" onclick="borrarTipoRel('${jsq(x.id)}','${jsq(pid)}');return false">${st.delAsk === "t:"+x.id ? "¿Seguro?" : "✕"}</a></span>`).join("")}</div>` : ""}</details>`;
 }
 async function crearTipoRel(pid){
   const msg = t => { const el = $("#rlmsg"); if(el) el.textContent = t; };
   const nombre = limpia($("#tr_n").value), simbolo = limpia($("#tr_s").value);
   if(!nombre) return msg("Escribe el nombre del tipo.");
   if(Object.values(TIPOS_REL).some(v => norm(v.t) === norm(nombre))) return msg("Ya existe un tipo con ese nombre.");
-  const d = {nombre}; if(simbolo) d.simbolo = simbolo;
+  const d = {nombre}; if(simbolo) d.simbolo = simbolo; if($("#tr_c") && $("#tr_c").checked) d.civil = true;
   try{
     const r = await BD.add("tiposrel", d), tid = r && (r.name || r.id);
     if(!tid) throw new Error("sin id");
@@ -2016,6 +2017,11 @@ async function crearTipoRel(pid){
     await logCambio("relacion", `Creó el tipo de relación «${nombre}»`, {tab:"personajes", sel:pid});
     st.relAbierta = true; if(BD.alCambiar) await BD.alCambiar(); render();
   }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
+}
+async function civilTipoRel(tid, pid){
+  const x = TREL_DB.find(y => y.id === tid); if(!x || !BD) return; st.relAbierta = true;
+  const d = {nombre:x.nombre}; if(x.simbolo) d.simbolo = x.simbolo; if(!x.civil) d.civil = true;
+  try{ await BD.set("tiposrel", tid, d); x.civil = !!d.civil; aplicarTipos(); if(BD.alCambiar) await BD.alCambiar(); render(); }catch(e){ const el = $("#rlmsg"); if(el) el.textContent = "No se pudo guardar. Revisa tu conexión."; }
 }
 async function borrarTipoRel(tid, pid){
   st.relAbierta = true;
@@ -2147,13 +2153,13 @@ function vinilos(){
     return `<button class="back" onclick="volver('vinilos')">← Volver</button>${ed ? ` <button class="chip" onclick="st.editando=true;render()">✎ Editar vinilo</button>` : ""}
     <div class="card"><div class="vdet"><div><div class="vin ${claseSuena(v.id)}" data-v="${esc(v.id)}" style="--lb:${vcol(v)}" role="img" aria-label="Vinilo ${esc(v.titulo)}"></div></div>
     <div><h2>${esc(v.titulo)}</h2><p class="rol">Colección de ${P(v.pj) ? `<a href="#" onclick="go('personajes','${jsq(v.pj)}');return false">${esc(vnom(v))}</a>` : esc(vnom(v))}</p>${v.nota ? `<p>${esc(v.nota)}</p>` : ""}
-    ${c.length ? `<h3>Canciones</h3>${c.some(x => pistaDe(x).tipo) ? `<div class="row"><button class="chip on" onclick="reproducir('${jsq(v.id)}')">▶︎ Reproducir colección</button></div>` : '<p class="mute">Para escucharlas aquí, agrega un enlace a cada canción: «Canción — Artista | enlace».</p>'}<ol class="pista">${c.map((x, i) => pistaHTML(x, i, v.id)).join("")}</ol>` : '<p class="mute">Este vinilo todavía no tiene canciones.</p>'}${v.base ? '<p class="mute">Este vinilo está escrito en el archivo (<code>VINILOS_BASE</code>); se edita ahí.</p>' : ""}</div></div></div>`;
+    ${c.length ? `<h3>Canciones</h3>${c.some(x => pistaDe(x).tipo) ? `<div class="row"><button class="chip on" onclick="reproducir('${jsq(v.id)}',null,false)">▶︎ Reproducir colección</button><button class="chip" onclick="reproducir('${jsq(v.id)}',null,true)">🔀 Aleatorio</button></div>` : '<p class="mute">Para escucharlas aquí, agrega un enlace a cada canción: «Canción — Artista | enlace».</p>'}<ol class="pista">${c.map((x, i) => pistaHTML(x, i, v.id)).join("")}</ol>` : '<p class="mute">Este vinilo todavía no tiene canciones.</p>'}${v.base ? '<p class="mute">Este vinilo está escrito en el archivo (<code>VINILOS_BASE</code>); se edita ahí.</p>' : ""}</div></div></div>`;
   }
   const L = VINS().slice().sort((a, b) => vnom(a).localeCompare(vnom(b), "es") || String(a.titulo).localeCompare(String(b.titulo), "es"));
   const add = BD ? `<div class="row"><button class="chip on" onclick="st.sel=null;st.editando=true;render()">+ Agregar vinilo</button></div>` : "";
   const cuerpo = L.length ? `<div class="grid">${L.map(x => `<div class="card click" role="button" tabindex="0" onclick="go('vinilos','${jsq(x.id)}')" onkeydown="if(event.key==='Enter')go('vinilos','${jsq(x.id)}')"><div class="vcard"><div class="vin" style="--lb:${vcol(x)}"></div><div><h4 style="margin:0">${esc(x.titulo)}</h4><div class="mute">${esc(vnom(x))}</div><div class="mute">${pl(vcanc(x).length, "canción", "canciones")}</div></div></div></div>`).join("")}</div>`
     : `<div class="card"><h3>Aún no hay vinilos</h3><p class="mute">${BD ? "Agrega el primero con el botón de arriba." : "Para agregarlos desde la página hace falta conectar la nube (mira <code>nube</code> y <code>nubeRuta</code> en el archivo). Mientras tanto, escríbelos en <code>VINILOS_BASE</code>."}</p></div>`;
-  return add + cuerpo;
+  return `<button class="back" onclick="volver('inicio')">← Atrás</button>` + add + cuerpo;
 }
 function formVin(v){
   const cur = v || {}, pj = cur.pj || st.vpj || "";
@@ -2273,10 +2279,10 @@ function pistaDe(c){
   return o;
 }
 const fmtT = t => isFinite(t) ? Math.floor(t/60) + ":" + String(Math.floor(t%60)).padStart(2, "0") : "0:00";
-function reproducir(vid, i){
+function reproducir(vid, i, azar){
   const v = VINS().find(x => x.id === vid); if(!v) return;
-  REP.pistas = vcanc(v).map(pistaDe); REP.vid = vid;
-  if(i == null) i = REP.pistas.findIndex(p => p.tipo);
+  REP.pistas = vcanc(v).map(pistaDe); REP.vid = vid; REP.vistas = []; if(azar != null) REP.azar = !!azar;
+  if(i == null){ const ok = REP.pistas.map((p, k) => p.tipo ? k : -1).filter(k => k >= 0); i = !ok.length ? -1 : REP.azar ? ok[Math.floor(Math.random()*ok.length)] : ok[0]; }
   if(i < 0 || !REP.pistas[i] || !REP.pistas[i].tipo) return;
   cargarPista(i);
 }
@@ -2287,9 +2293,9 @@ function detenerMedios(){
   if(med){ med.innerHTML = ""; med.className = ""; }
 }
 function cargarPista(i){
-  const p = REP.pistas[i], prev = REP.pistas[REP.i], med = $("#rep-med");
-  REP.err = ""; REP.i = i; p.fb = false;
-  if(p.tipo === "yt" && REP.yt && prev && prev.tipo === "yt"){ REP.yt.loadVideoById(p.ref); }
+  const p = REP.pistas[i], prev = REP.tipoAct, med = $("#rep-med"), tok = REP.tok = (REP.tok || 0) + 1;
+  REP.err = ""; REP.i = i; p.fb = false; REP.tipoAct = p.tipo;
+  if(p.tipo === "yt" && REP.yt && prev === "yt"){ if(REP.aud) REP.aud.pause(); REP.yt.loadVideoById(p.ref); }
   else {
     detenerMedios();
     if(p.tipo === "au" || p.tipo === "gd"){
@@ -2310,7 +2316,7 @@ function cargarPista(i){
     } else if(p.tipo === "yt"){
       med.className = "yt"; med.innerHTML = '<div id="rep-yt"></div>';
       ytApi(() => {
-        const q = REP.pistas[REP.i]; if(!q || q.tipo !== "yt" || REP.yt || !$("#rep-yt")) return;
+        const q = REP.pistas[REP.i]; if(tok !== REP.tok || !q || q.tipo !== "yt" || REP.yt || !$("#rep-yt")) return;
         REP.yt = new YT.Player("rep-yt", {width:"100%", height:"100%", videoId:q.ref, playerVars:{autoplay:1, playsinline:1, rel:0, modestbranding:1}, events:{
           onReady: e => { try{ e.target.playVideo(); }catch(x){} },
           onStateChange: e => { if(e.data === 1) estado(true); else if(e.data === 2) estado(false); else if(e.data === 0) avanzar(); },
@@ -2341,8 +2347,23 @@ function ytApi(cb){
   document.head.appendChild(sc);
 }
 function siguienteDe(i, dir){ for(let j = i + dir; j >= 0 && j < REP.pistas.length; j += dir) if(REP.pistas[j].tipo) return j; return -1; }
-function avanzar(){ const j = siguienteDe(REP.i, 1); if(j >= 0) cargarPista(j); else estado(false); }
-function saltar(dir){ const j = siguienteDe(REP.i, dir); if(j >= 0) cargarPista(j); }
+function avanzar(){
+  REP.vistas = REP.vistas || []; if(!REP.vistas.includes(REP.i)) REP.vistas.push(REP.i);
+  let j = -1;
+  if(REP.azar){ const q = REP.pistas.map((p, k) => p.tipo && !REP.vistas.includes(k) ? k : -1).filter(k => k >= 0); if(q.length) j = q[Math.floor(Math.random()*q.length)]; } else j = siguienteDe(REP.i, 1);
+  if(j >= 0) return cargarPista(j);
+  if(!siguienteVinilo()) estado(false);
+}
+/* Al terminar un vinilo pasa al de otro personaje (si hay); en modo aleatorio lo elige al azar */
+function siguienteVinilo(){
+  const L = VINS().filter(v => vcanc(v).map(pistaDe).some(p => p.tipo)), k = L.findIndex(v => v.id === REP.vid);
+  if(L.length < 2 || k < 0) return false;
+  let c = L.filter(v => v.id !== REP.vid); const o = c.filter(v => v.pj !== L[k].pj); if(o.length) c = o;
+  const v = REP.azar ? c[Math.floor(Math.random()*c.length)] : L.slice(k+1).concat(L.slice(0, k)).find(x => c.includes(x));
+  if(!v) return false; reproducir(v.id); return true;
+}
+function alternarAzar(){ REP.azar = !REP.azar; REP.vistas = [REP.i]; pintarRep(); }
+function saltar(dir){ if(REP.azar && dir > 0) return avanzar(); const j = siguienteDe(REP.i, dir); if(j >= 0) cargarPista(j); }
 function alternar(){
   const p = REP.pistas[REP.i]; if(!p) return;
   if((p.tipo === "au" || p.tipo === "gd") && !p.fb && REP.aud){ if(REP.aud.paused) REP.aud.play().catch(() => {}); else REP.aud.pause(); }
@@ -2357,11 +2378,12 @@ function repPanel(abrir){
 document.addEventListener("pointerdown", e => { const r = $("#rep"); if(r && r.classList.contains("abierto") && !e.target.closest("#rep")) repPanel(false); });
 document.addEventListener("keydown", e => { const r = $("#rep"); if(e.key === "Escape" && r && r.classList.contains("abierto")){ repPanel(false); $("#rep-btn").focus(); } });
 function cerrarRep(){ repPanel(false); detenerMedios(); REP.i = -1; REP.suena = false; $("#rep").hidden = true; document.body.classList.remove("con-rep"); marcarRep(); }
-function repIr(){ if(REP.vid && VINS().some(v => v.id === REP.vid) && !(st.tab === "vinilos" && st.sel === REP.vid)) go("vinilos", REP.vid); }
+function repIr(){ if(REP.vid && VINS().some(v => v.id === REP.vid) && !(st.tab === "vinilos" && st.sel === REP.vid)) { if(st.tab !== "vinilos" || st.sel) go("vinilos"); go("vinilos", REP.vid); } }
 function estado(b){ REP.suena = b; marcarRep(); }
 function marcarRep(){
   const d = $("#rep-disco"), pp = $("#rep-pp"), p = REP.pistas[REP.i];
   if(d) d.classList.toggle("suena", REP.suena);
+  const az = $("#rep-az"); if(az){ az.style.opacity = REP.azar ? 1 : .45; az.setAttribute("aria-pressed", REP.azar ? "true" : "false"); }
   if(pp) pp.textContent = REP.suena ? "❚❚" : "▶︎";
   document.querySelectorAll(".vin[data-v]").forEach(e => e.classList.toggle("suena", REP.suena && e.dataset.v === REP.vid));
   document.querySelectorAll(".pista li").forEach(e => e.classList.toggle("sonando", REP.suena && e.dataset.v === REP.vid && +e.dataset.i === REP.i));
@@ -2372,7 +2394,7 @@ function pintarRep(){
   $("#rep-disco").style.setProperty("--lb", v ? vcol(v) : "#8a1f2e");
   const medio = (p.tipo === "au" || p.tipo === "gd") && !p.fb; $("#rep-bar").hidden = !medio; $("#rep-pp").hidden = !(medio || p.tipo === "yt");
   $("#rep-err").textContent = REP.err;
-  $("#rep-prev").disabled = siguienteDe(REP.i, -1) < 0; $("#rep-next").disabled = siguienteDe(REP.i, 1) < 0;
+  $("#rep-prev").disabled = siguienteDe(REP.i, -1) < 0; $("#rep-next").disabled = !REP.azar && siguienteDe(REP.i, 1) < 0;
   marcarRep();
 }
 
