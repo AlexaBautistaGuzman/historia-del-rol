@@ -317,6 +317,7 @@ body:not(.en-inicio) #nav{display:none}
 #rep-med{margin:8px auto 0}#rep-med:empty{display:none}
 #rep-med.yt{width:min(100%,360px);aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
 #rep-med.sp{height:80px}
+#rep-med.gd{height:160px}
 #rep-med iframe{display:block;width:100%;height:100%;border:0}
 body.con-rep main{padding-bottom:340px}
 .pista li{align-items:center}
@@ -1871,7 +1872,7 @@ function formVin(v){
   return `<button class="back" onclick="cancelarEd()">← Cancelar</button><div class="card"><h3>${v ? "Editar vinilo" : "Agregar vinilo"}</h3>
   <label class="ef"><span>Personaje</span><select class="sel" id="ev_pj">${ops}</select></label>
   <label class="ef"><span>Título de la colección</span><input id="ev_titulo" value="${esc(cur.titulo || "")}"></label>
-  <label class="ef"><span>Canciones (una por línea)</span><textarea id="ev_canc" rows="8" placeholder="Nombre — Artista | https://youtu.be/…">${esc(vcanc(cur).join("\n"))}</textarea><small class="mute">Para escucharlas aquí agrega «| enlace» al final: YouTube, Spotify o un archivo de audio (.mp3, .ogg, .m4a…). Sin enlace, la canción solo aparece en la lista. Si solo pegas el enlace, el nombre se busca solo.</small><span><button type="button" class="chip" onclick="completarNombres()">✎ Completar nombres desde los enlaces</button></span></label>
+  <label class="ef"><span>Canciones (una por línea)</span><textarea id="ev_canc" rows="8" placeholder="Nombre — Artista | https://youtu.be/…">${esc(vcanc(cur).join("\n"))}</textarea><small class="mute">Para escucharlas aquí agrega «| enlace» al final: YouTube, Spotify o un mp3 guardado en Google Drive (compartido con «cualquiera con el enlace»), YouTube, un archivo de audio en internet (.mp3, .ogg, .m4a…) o Spotify (sin cuenta solo suenan 30 segundos). Sin enlace, la canción solo aparece en la lista. Si solo pegas el enlace, el nombre se busca solo.</small><span><button type="button" class="chip" onclick="completarNombres()">✎ Completar nombres desde los enlaces</button></span></label>
   <label class="ef"><span>Nota (opcional)</span><input id="ev_nota" value="${esc(cur.nota || "")}"></label>
   <label class="ef"><span>Color de la etiqueta</span><select class="sel" id="ev_color">${VCOLN.map((n, i) => `<option value="${i}" ${(+cur.color || 0) === i ? "selected" : ""}>${n}</option>`).join("")}</select></label>
   <div class="row"><button class="chip on" onclick="guardarVin('${v ? jsq(v.id) : ""}')">Guardar</button><button class="chip" onclick="cancelarEd()">Cancelar</button>${v ? `<button class="del" onclick="borrarVin('${jsq(v.id)}',this)">Eliminar vinilo</button>` : ""}<span id="edmsg" class="mute"></span></div></div>`;
@@ -1943,7 +1944,7 @@ async function nombreDeEnlace(url){
   const p = pistaDe("x | " + url);
   if(p.tipo === "au"){ const f = decodeURIComponent(url.split(/[?#]/)[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "").replace(/[_]+/g, " ").trim(); return f; }
   const api = p.tipo === "yt" ? "https://www.youtube.com/oembed?format=json&url=" : p.tipo === "sp" ? "https://open.spotify.com/oembed?url=" : "";
-  if(!api) return "";
+  if(!api) return "";   /* Drive no permite leer el nombre del archivo */
   const r = await fetch(api + encodeURIComponent(url)); if(!r.ok) throw new Error("HTTP " + r.status);
   const d = await r.json();
   return p.tipo === "yt" ? nombreYT(d.title, d.author_name) : String(d.title || "").trim();
@@ -1962,12 +1963,14 @@ async function completarNombres(silencio){
     try{ const n = await nombreDeEnlace(url); if(n){ L[i] = n + " | " + url; ok++; } else mal++; }catch(e){ mal++; }
   }));
   ta.value = L.join("\n");
-  msg(ok ? `Listo: ${pl(ok, "nombre agregado", "nombres agregados")}${mal ? `; ${pl(mal, "enlace no se pudo leer", "enlaces no se pudieron leer")} (escribe el nombre a mano)` : ""}.` : "No se pudieron leer los nombres (¿sin conexión o el sitio bloquea la consulta?). Escríbelos a mano.");
+  msg(ok ? `Listo: ${pl(ok, "nombre agregado", "nombres agregados")}${mal ? `; ${pl(mal, "enlace no se pudo leer", "enlaces no se pudieron leer")} (escribe el nombre a mano${pend.some(([, u]) => pistaDe("x | " + u).tipo === "gd") ? "; los de Drive no dejan leer el nombre" : ""})` : ""}.` : "No se pudieron leer los nombres (¿sin conexión o el sitio bloquea la consulta?). Escríbelos a mano.");
 }
 /* ---- Reproductor de los vinilos: como una playlist. Cada canción puede llevar «| enlace» (YouTube, Spotify o archivo de audio) ---- */
 const REP = {pistas:[], i:-1, vid:null, suena:false, yt:null, aud:null, cola:[], api:false, err:""};
 const RE_YT = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i;
 const RE_SP = /open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|episode)\/([A-Za-z0-9]+)/i;
+const RE_GD = /drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]{20,})/i;
+const gdUrl = id => "https://drive.google.com/uc?export=download&id=" + id;
 const RE_AU = /^https?:\/\/[^\s]+\.(?:mp3|ogg|oga|m4a|aac|wav|flac|opus)(?:[?#]\S*)?$/i;
 function pistaDe(c){
   const [a0, ...r] = String(c).split("|"); let a = a0, url = r.join("|").trim();
@@ -1976,6 +1979,7 @@ function pistaDe(c){
   let x;
   if((x = url.match(RE_YT))){ o.tipo = "yt"; o.ref = x[1]; }
   else if((x = url.match(RE_SP))){ o.tipo = "sp"; o.ref = x[1] + "/" + x[2]; }
+  else if((x = url.match(RE_GD))){ o.tipo = "gd"; o.ref = x[1]; }
   else if(RE_AU.test(url)){ o.tipo = "au"; o.ref = url; }
   return o;
 }
@@ -1995,20 +1999,25 @@ function detenerMedios(){
 }
 function cargarPista(i){
   const p = REP.pistas[i], prev = REP.pistas[REP.i], med = $("#rep-med");
-  REP.err = ""; REP.i = i;
+  REP.err = ""; REP.i = i; p.fb = false;
   if(p.tipo === "yt" && REP.yt && prev && prev.tipo === "yt"){ REP.yt.loadVideoById(p.ref); }
   else {
     detenerMedios();
-    if(p.tipo === "au"){
+    if(p.tipo === "au" || p.tipo === "gd"){
       const a = REP.aud || (REP.aud = new Audio());
       if(!a.dataset.listo){
         a.dataset.listo = "1";
         a.addEventListener("play", () => estado(true)); a.addEventListener("pause", () => estado(false));
         a.addEventListener("ended", () => avanzar());
-        a.addEventListener("error", () => { if(REP.pistas[REP.i] && REP.pistas[REP.i].tipo === "au"){ REP.err = "No se pudo reproducir este archivo."; estado(false); pintarRep(); } });
+        a.addEventListener("error", () => {
+          const q = REP.pistas[REP.i]; if(!q || (q.tipo !== "au" && q.tipo !== "gd")) return;
+          if(q.tipo === "gd" && !q.fb) return drivePreview(q);
+          REP.err = "No se pudo reproducir este archivo."; estado(false); pintarRep();
+        });
         a.addEventListener("timeupdate", () => { const r = $("#rep-pr"); if(r && a.duration) r.value = a.currentTime/a.duration*1000; const c = $("#rep-tc"), d = $("#rep-td"); if(c) c.textContent = fmtT(a.currentTime); if(d) d.textContent = fmtT(a.duration); });
       }
-      a.src = p.ref; a.play().catch(() => { REP.err = "El navegador no dejó reproducir. Toca ▶︎."; estado(false); pintarRep(); });
+      a.src = p.tipo === "gd" ? gdUrl(p.ref) : p.ref;
+      a.play().catch(e => { if(e && e.name === "NotAllowedError"){ REP.err = "El navegador no dejó reproducir. Toca ▶︎."; estado(false); pintarRep(); } });
     } else if(p.tipo === "yt"){
       med.className = "yt"; med.innerHTML = '<div id="rep-yt"></div>';
       ytApi(() => {
@@ -2027,6 +2036,12 @@ function cargarPista(i){
   document.body.classList.add("con-rep"); $("#rep").hidden = false;
   pintarRep();
 }
+/* Si Drive no deja usar el archivo directo, se abre su propio reproductor (no pasa solo a la siguiente) */
+function drivePreview(q){
+  q.fb = true; const med = $("#rep-med"); if(!med) return;
+  med.className = "gd"; med.innerHTML = `<iframe src="https://drive.google.com/file/d/${q.ref}/preview" allow="autoplay" title="Google Drive"></iframe>`;
+  REP.err = "Drive abrió su propio reproductor: toca ▶︎ dentro de él. Con este no pasa solo a la siguiente."; REP.suena = false; pintarRep();
+}
 function ytApi(cb){
   if(window.YT && YT.Player) return cb();
   REP.cola.push(cb); if(REP.api) return; REP.api = true;
@@ -2040,7 +2055,7 @@ function avanzar(){ const j = siguienteDe(REP.i, 1); if(j >= 0) cargarPista(j); 
 function saltar(dir){ const j = siguienteDe(REP.i, dir); if(j >= 0) cargarPista(j); }
 function alternar(){
   const p = REP.pistas[REP.i]; if(!p) return;
-  if(p.tipo === "au" && REP.aud){ if(REP.aud.paused) REP.aud.play().catch(() => {}); else REP.aud.pause(); }
+  if((p.tipo === "au" || p.tipo === "gd") && !p.fb && REP.aud){ if(REP.aud.paused) REP.aud.play().catch(() => {}); else REP.aud.pause(); }
   else if(p.tipo === "yt" && REP.yt && REP.yt.getPlayerState){ if(REP.yt.getPlayerState() === 1) REP.yt.pauseVideo(); else REP.yt.playVideo(); }
 }
 function repBuscar(v){ const a = REP.aud; if(a && isFinite(a.duration)) a.currentTime = v/1000*a.duration; }
@@ -2058,7 +2073,7 @@ function pintarRep(){
   const p = REP.pistas[REP.i], v = VINS().find(x => x.id === REP.vid); if(!p) return;
   $("#rep-t").textContent = p.titulo; $("#rep-a").textContent = [p.artista, v ? v.titulo : ""].filter(Boolean).join(" · ");
   $("#rep-disco").style.setProperty("--lb", v ? vcol(v) : "#8a1f2e");
-  $("#rep-bar").hidden = p.tipo !== "au"; $("#rep-pp").hidden = p.tipo === "sp";
+  const medio = (p.tipo === "au" || p.tipo === "gd") && !p.fb; $("#rep-bar").hidden = !medio; $("#rep-pp").hidden = !(medio || p.tipo === "yt");
   $("#rep-err").textContent = REP.err;
   $("#rep-prev").disabled = siguienteDe(REP.i, -1) < 0; $("#rep-next").disabled = siguienteDe(REP.i, 1) < 0;
   marcarRep();
