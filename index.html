@@ -222,7 +222,7 @@ main,header,nav{position:relative;z-index:2}
 @keyframes parpadea{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(.9,1.1) rotate(2deg)}65%{transform:scale(1.06,.94) rotate(-1deg)}}
 @keyframes brilla{0%,100%{opacity:.55}50%{opacity:.9}}
 .base{height:26px;margin:0 -6px;background:linear-gradient(#4a2c1e,#2a170e);border-radius:0 0 18px 18px;box-shadow:0 14px 30px #000}
-@media (max-width:720px){.arco{height:290px}.estante{grid-template-columns:1fr;padding:14px 10px}.tomo{width:100%!important;margin-left:0!important}.polilla{display:none}}
+@media (max-width:720px){.arco{height:290px}.estante{grid-template-columns:minmax(0,1fr);padding:14px 10px}.pila,.costado{min-width:0}.tomo{width:100%!important;margin-left:0!important;min-width:0;padding:0 14px;letter-spacing:.08em;font-size:.9rem}.tomo:hover,.tomo:focus-visible{transform:none}.polilla{display:none}}
 @media (prefers-reduced-motion:reduce){.mano,.llama,.brillo,.polilla,.polilla g,#polvo i,.abre{animation:none!important}.tomo{transition:none!important}#polvo{display:none}}
 .nota .mute{color:#7a5a3a}.nota .chip.on{background:#5a1f28;color:#f0e4c8;border-color:#5a1f28}
 .bq{display:flex;gap:6px;margin:10px 0 4px}.bq input{flex:1;min-width:0;font:inherit;padding:5px 12px;border:1px solid #8a6a35;border-radius:999px;background:#f7ecd0;color:#46301a}.bq .chip{padding:4px 12px}
