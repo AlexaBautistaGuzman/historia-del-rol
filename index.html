@@ -702,9 +702,7 @@ const MAPA = {lugares:[
 ]};
 /* Vinilos: cada uno es la colección de música de un personaje. "pj" es el id del personaje; "color" va de 0 a 5.
    También se pueden agregar desde la página (sección Vinilos). */
-const VINILOS_BASE = [
-  {id:"ejemplo", pj:"seonghwa", titulo:"Colección de ejemplo", color:0, nota:"Vinilo de prueba: bórralo o reemplázalo por el tuyo.", canciones:["Canción de ejemplo 1 — Artista","Canción de ejemplo 2 — Artista","Canción de ejemplo 3 — Artista"]}
-];
+const VINILOS_BASE = [];
 /* ====== FIN DE LA EDICIÓN ====== */
 const BASE_PERS = MUNDO.personajes.slice();
 const BASE_UNIV = MUNDO.universos.slice();
@@ -1845,7 +1843,7 @@ ${mont}${pins}
 <div id="pininfo" style="margin-top:12px"></div><p class="mute">Mapa de prueba: cuando tengas tu diseño lo reemplazamos.</p></div>`;
 }
 /* ===== Vinilos: la colección de música de cada personaje ===== */
-const VCOL = ["#8a1f2e","#2f6a5a","#c9a45c","#3b5a9a","#7a4a8a","#c4622d"], VCOLN = ["Rojo vino","Verde bosque","Dorado","Azul noche","Violeta","Naranja"];
+const VCOL = ["#8a1f2e","#2f6a5a","#c9a45c","#3b5a9a","#7a4a8a","#c4622d", ], VCOLN = ["Rojo vino","Verde bosque","Dorado","Azul noche","Violeta","Naranja"];
 const VINS = () => VINILOS_BASE.map(v => ({...v, base:true})).concat(VIN_DB);
 const vinsDe = id => VINS().filter(v => v.pj === id);
 const vcol = v => VCOL[(+v.color || 0) % VCOL.length];
