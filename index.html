@@ -1089,7 +1089,7 @@ function calAnio(v){ const y = Math.round(+v); if(y>=1 && y<=9999){ st.cy = y; s
 function calHoy(){ const h = new Date(); st.cy = h.getFullYear(); st.cm = h.getMonth(); st.cd = h.getDate(); render(); }
 function irA(y,m,d){ st.cy = y; st.cm = m-1; st.cd = d; render(); window.scrollTo(0,0); }
 
-const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["instagram","Instagram (@usuario)"],["foto","…o pega el enlace de una imagen"],["frase","Frase"],["resumen","Resumen"],["apariencia","Apariencia",1],["personalidad","Personalidad",1],["historia","Historia",1]];
+const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["civil","Estado civil (si lo dejas vacío, se toma de las uniones del árbol)"],["instagram","Instagram (@usuario)"],["foto","…o pega el enlace de una imagen"],["frase","Frase"],["resumen","Resumen"],["apariencia","Apariencia",1],["personalidad","Personalidad",1],["historia","Historia",1]];
 const PLANTILLA = {grupo:"",universo:"principal",rol:"",trabajo:"",edad:"",estado:"",signo:"",estatura:"",cumple:"",especie:"",foto:"",instagram:"",resumen:"",apariencia:"",personalidad:"",historia:""};
 /* ---- Foto: se puede subir una imagen. Se reduce sola y se guarda aparte ("fotos"), así las fichas siguen ligeras. ---- */
 let FOTOS = {}, FOTO_ED = null;
@@ -1314,7 +1314,7 @@ const ICO_REC = "🔮";   /* emoji de los recuerdos compartidos: cámbialo aquí
 const ICONO_H = {personaje:"👤", ficha:"✎", universo:"🌍", evento:"📅", diario:"📖", recuerdo:ICO_REC, arbol:"🌳", relacion:"🤝", respaldo:"⬇", vinilo:"💿", historia:"📜"};
 const GRUPOS_H = [["todos","Todo"],["pj","Personajes"],["univ","Universos"],["cal","Calendario"],["diario","Diario"],["rel","Árbol y relaciones"],["hist","Historias"],["vin","Vinilos"],["resp","Respaldos"]];
 const grupoH = e => ({personaje:"pj", ficha:"pj", universo:"univ", evento:"cal", diario:"diario", recuerdo:"diario", arbol:"rel", relacion:"rel", vinilo:"vin", historia:"hist", respaldo:"resp"})[e.tipo] || "pj";
-const ETQ = {rol:"rol", trabajo:"trabajo", edad:"edad", estado:"estado", estatura:"estatura", instagram:"Instagram", foto:"foto", frase:"frase", resumen:"resumen", apariencia:"apariencia", personalidad:"personalidad", historia:"historia", cumple:"cumpleaños", especie:"especie", nombre:"nombre", grupo:"grupo", universo:"universo"};
+const ETQ = {rol:"rol", trabajo:"trabajo", edad:"edad", estado:"estado", estatura:"estatura", civil:"estado civil", instagram:"Instagram", foto:"foto", frase:"frase", resumen:"resumen", apariencia:"apariencia", personalidad:"personalidad", historia:"historia", cumple:"cumpleaños", especie:"especie", nombre:"nombre", grupo:"grupo", universo:"universo"};
 const nz = (k, v) => ["universo","especie"].includes(k) ? JSON.stringify([].concat(v == null || v === "" ? [] : v)) : String(v == null ? "" : v);
 /* Qué campos de una ficha cambiaron (para el historial) */
 function textoCambios(prev, datos, conFoto){
