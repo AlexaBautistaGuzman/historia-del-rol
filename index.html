@@ -301,25 +301,36 @@ body:not(.en-inicio) #nav{display:none}
 @media (prefers-reduced-motion:reduce){.vin,.plato,.card.click:hover .vin{animation:none!important}.funda,.funda .vin{transition:none!important}}
 /* reproductor */
 .vin.suena{animation:giro 3s linear infinite}
-#rep{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(540px,calc(100vw - 20px));z-index:70;padding:10px 12px;background:var(--card);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px #000,inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(201,164,92,.4)}
+#rep{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:70}
 #rep[hidden],.rep-bar[hidden],#rep-pp[hidden]{display:none}
-.rep-top{display:flex;align-items:center;gap:10px}
-#rep-disco{width:44px;flex:none}
+.rep-btn{display:block;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;filter:drop-shadow(0 4px 10px rgba(0,0,0,.7));transition:transform .25s}
+.rep-btn:hover,.rep-btn:focus-visible{transform:scale(1.07);outline:none}
+.rep-btn:focus-visible #rep-disco{box-shadow:0 0 0 3px var(--acc)}
+#rep-disco{display:block;width:64px;animation:giro 3s linear infinite;animation-play-state:paused;transition:box-shadow .4s}
+#rep-disco.suena{animation-play-state:running;box-shadow:0 0 0 2px rgba(232,207,143,.35),0 0 22px color-mix(in srgb,var(--lb,#8a1f2e) 55%,transparent),0 4px 14px rgba(0,0,0,.7)}
+.rep-panel{position:absolute;left:0;bottom:76px;width:min(340px,calc(100vw - 28px));padding:14px 16px 16px;border-radius:20px;color:var(--ink);background:linear-gradient(160deg,rgba(70,44,28,.5),rgba(18,11,7,.62));-webkit-backdrop-filter:blur(16px) saturate(1.25);backdrop-filter:blur(16px) saturate(1.25);border:1px solid rgba(232,207,143,.32);box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);transform-origin:bottom left;opacity:0;transform:translateY(10px) scale(.94);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.3,.8,.3,1)}
+#rep.abierto .rep-panel{opacity:1;transform:none;pointer-events:auto}
+.rep-cab{display:flex;align-items:flex-start;gap:8px}
 .rep-info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;font:inherit;color:var(--ink);background:none;border:0;padding:0;cursor:pointer}
-.rep-info b{font:700 .95rem Cinzel,Georgia,serif;color:var(--acc);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep-info b{font:700 1rem Cinzel,Georgia,serif;color:var(--acc);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rep-info small{color:var(--mute);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rep-ctl{display:flex;gap:4px;flex:none}
-.rep-ctl button{width:34px;height:34px;font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--gold);border-radius:50%;cursor:pointer}
-.rep-ctl button:hover:not(:disabled){background:var(--acc);color:var(--onacc)}
-.rep-ctl button:disabled{opacity:.35;cursor:default}
-.rep-bar{display:flex;align-items:center;gap:8px;margin-top:6px}.rep-bar input{flex:1}.rep-bar small{color:var(--mute);min-width:3ch}
-#rep-err{margin:6px 0 0;font-size:.85rem}#rep-err:empty{display:none}
-#rep-med{margin:8px auto 0}#rep-med:empty{display:none}
-#rep-med.yt{width:min(100%,360px);aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
-#rep-med.sp{height:80px}
-#rep-med.gd{height:160px}
+.rep-x{flex:none;width:26px;height:26px;padding:0;font:inherit;font-size:.8rem;color:var(--mute);background:rgba(255,255,255,.06);border:1px solid rgba(232,207,143,.25);border-radius:50%;cursor:pointer}
+.rep-x:hover{color:var(--acc);border-color:var(--acc)}
+.rep-bar{display:flex;align-items:center;gap:8px;margin-top:12px}.rep-bar input{flex:1;accent-color:var(--acc)}.rep-bar small{color:var(--mute);min-width:3ch;font-size:.8rem}
+.rep-ctl{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:12px}
+.rep-ctl button{width:40px;height:40px;padding:0;font:inherit;font-size:.95rem;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(232,207,143,.4);border-radius:50%;cursor:pointer;transition:background .2s}
+.rep-ctl button:hover:not(:disabled){background:rgba(232,207,143,.3)}
+.rep-ctl button:disabled{opacity:.3;cursor:default}
+.rep-ctl .rep-pp{width:54px;height:54px;font-size:1.1rem;color:#2a170e;background:linear-gradient(#f0dca0,#c9a45c);border-color:#f0dca0;box-shadow:0 0 16px rgba(232,207,143,.35)}
+.rep-ctl .rep-pp:hover:not(:disabled){background:linear-gradient(#fff0bf,#d8b56a)}
+#rep-err{margin:10px 0 0;font-size:.85rem;color:var(--mute);text-align:center}#rep-err:empty{display:none}
+#rep-med{margin:12px 0 0}#rep-med:empty{display:none}
+#rep-med.yt{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+#rep-med.sp{height:80px;border-radius:12px;overflow:hidden}
+#rep-med.gd{height:96px;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.35)}
 #rep-med iframe{display:block;width:100%;height:100%;border:0}
-body.con-rep main{padding-bottom:340px}
+body.con-rep main{padding-bottom:96px}
+@media (prefers-reduced-motion:reduce){#rep-disco{animation:none!important}.rep-panel{transition:none}}
 .pista li{align-items:center}
 .pista li.sonando,.pista li.sonando b{color:var(--acc)}
 .pl{flex:none;width:28px;height:28px;padding:0;font:inherit;font-size:.8rem;color:var(--acc);background:none;border:1px solid var(--gold);border-radius:50%;cursor:pointer}
@@ -330,12 +341,13 @@ body.con-rep main{padding-bottom:340px}
 <div id="polvo" aria-hidden="true"></div>
 <canvas id="luci" aria-hidden="true"></canvas>
 <div id="rep" role="region" aria-label="Reproductor de vinilos" hidden>
-<div class="rep-top"><span class="vin" id="rep-disco" aria-hidden="true"></span>
-<button class="rep-info" onclick="repIr()" title="Ir al vinilo"><b id="rep-t"></b><small id="rep-a"></small></button>
-<div class="rep-ctl"><button id="rep-prev" onclick="saltar(-1)" aria-label="Canción anterior">⏮︎</button><button id="rep-pp" onclick="alternar()" aria-label="Reproducir o pausar">❚❚</button><button id="rep-next" onclick="saltar(1)" aria-label="Canción siguiente">⏭︎</button><button onclick="cerrarRep()" aria-label="Cerrar reproductor">✕</button></div></div>
+<div class="rep-panel" id="rep-panel" inert>
+<div class="rep-cab"><button class="rep-info" onclick="repIr()" title="Ir al vinilo"><b id="rep-t"></b><small id="rep-a"></small></button><button class="rep-x" onclick="cerrarRep()" aria-label="Detener y cerrar el reproductor" title="Detener">✕</button></div>
 <div class="rep-bar" id="rep-bar" hidden><small id="rep-tc">0:00</small><input type="range" id="rep-pr" min="0" max="1000" value="0" oninput="repBuscar(this.value)" aria-label="Progreso"><small id="rep-td">0:00</small></div>
-<p id="rep-err" class="mute" role="status"></p>
+<div class="rep-ctl"><button id="rep-prev" onclick="saltar(-1)" aria-label="Canción anterior">⏮︎</button><button id="rep-pp" class="rep-pp" onclick="alternar()" aria-label="Reproducir o pausar">❚❚</button><button id="rep-next" onclick="saltar(1)" aria-label="Canción siguiente">⏭︎</button></div>
+<p id="rep-err" role="status"></p>
 <div id="rep-med"></div></div>
+<button class="rep-btn" id="rep-btn" onclick="repPanel()" aria-expanded="false" aria-label="Abrir reproductor" title="Reproductor"><span class="vin" id="rep-disco"></span></button></div>
 <button class="marca" id="marca" onclick="cerrarLibro()" aria-label="Volver al librero" title="Volver al librero"><span class="cinta"><b>⚜</b><small>Librero</small></span></button>
 <header><div class="orn">✦ ❖ ✦</div><h1 id="title"></h1><p id="sub"></p><div class="div">⚜</div></header>
 <nav id="nav"></nav>
@@ -2034,13 +2046,14 @@ function cargarPista(i){
     }
   }
   document.body.classList.add("con-rep"); $("#rep").hidden = false;
+  if(p.tipo === "sp") repPanel(true);   /* Spotify necesita que toques ▶︎ dentro de su cuadro */
   pintarRep();
 }
 /* Si Drive no deja usar el archivo directo, se abre su propio reproductor (no pasa solo a la siguiente) */
 function drivePreview(q){
   q.fb = true; const med = $("#rep-med"); if(!med) return;
   med.className = "gd"; med.innerHTML = `<iframe src="https://drive.google.com/file/d/${q.ref}/preview" allow="autoplay" title="Google Drive"></iframe>`;
-  REP.err = "Drive abrió su propio reproductor: toca ▶︎ dentro de él. Con este no pasa solo a la siguiente."; REP.suena = false; pintarRep();
+  REP.err = "Drive abrió su propio reproductor: toca ▶︎ dentro de él. Con este no pasa solo a la siguiente."; REP.suena = false; repPanel(true); pintarRep();
 }
 function ytApi(cb){
   if(window.YT && YT.Player) return cb();
@@ -2059,7 +2072,14 @@ function alternar(){
   else if(p.tipo === "yt" && REP.yt && REP.yt.getPlayerState){ if(REP.yt.getPlayerState() === 1) REP.yt.pauseVideo(); else REP.yt.playVideo(); }
 }
 function repBuscar(v){ const a = REP.aud; if(a && isFinite(a.duration)) a.currentTime = v/1000*a.duration; }
-function cerrarRep(){ detenerMedios(); REP.i = -1; REP.suena = false; $("#rep").hidden = true; document.body.classList.remove("con-rep"); marcarRep(); }
+function repPanel(abrir){
+  const r = $("#rep"), a = abrir === undefined ? !r.classList.contains("abierto") : abrir;
+  r.classList.toggle("abierto", a); $("#rep-panel").inert = !a;
+  const b = $("#rep-btn"); b.setAttribute("aria-expanded", String(a)); b.setAttribute("aria-label", a ? "Cerrar el panel del reproductor" : "Abrir el reproductor");
+}
+document.addEventListener("pointerdown", e => { const r = $("#rep"); if(r && r.classList.contains("abierto") && !e.target.closest("#rep")) repPanel(false); });
+document.addEventListener("keydown", e => { const r = $("#rep"); if(e.key === "Escape" && r && r.classList.contains("abierto")){ repPanel(false); $("#rep-btn").focus(); } });
+function cerrarRep(){ repPanel(false); detenerMedios(); REP.i = -1; REP.suena = false; $("#rep").hidden = true; document.body.classList.remove("con-rep"); marcarRep(); }
 function repIr(){ if(REP.vid && VINS().some(v => v.id === REP.vid) && !(st.tab === "vinilos" && st.sel === REP.vid)) go("vinilos", REP.vid); }
 function estado(b){ REP.suena = b; marcarRep(); }
 function marcarRep(){
