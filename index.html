@@ -7,9 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
-:root{--bg:#efe3c8;--card:#f8eed8;--ink:#3a2a1c;--mute:#7a6650;--acc:#7b2d3b;--gold:#a77a1f;--onacc:#fff;--sea:#d9c59a;--land:#f1e6c8;--line:#cdb68a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120f1f;--card:#1d1730;--ink:#efe6d2;--mute:#a99cb8;--acc:#e3b866;--gold:#d4a94a;--onacc:#1a1424;--sea:#1a2744;--land:#3b4a3a;--line:#3d3358;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#120f1f;--card:#1d1730;--ink:#efe6d2;--mute:#a99cb8;--acc:#e3b866;--gold:#d4a94a;--onacc:#1a1424;--sea:#1a2744;--land:#3b4a3a;--line:#3d3358;color-scheme:dark}
+:root{--bg:#1a0f0a;--card:#2a1a12;--ink:#f0e4c8;--mute:#b6a283;--acc:#e3c47a;--gold:#c9a45c;--onacc:#2a170e;--sea:#1b2733;--land:#4a4632;--line:#4a3222;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:1.1rem;line-height:1.55;background-image:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--gold) 22%,transparent),transparent 55%),radial-gradient(circle at 8% 95%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 40%);background-attachment:fixed}
 header{text-align:center;padding:32px 16px 8px}
@@ -170,9 +168,63 @@ details.card summary{cursor:pointer;font-family:Cinzel,Georgia,serif;color:var(-
 .dfoto{display:block;max-width:100%;max-height:210px;margin:8px auto;border:3px solid var(--card);outline:1px solid var(--gold);border-radius:4px;transform:rotate(-1.2deg)}
 .dtxt{white-space:pre-wrap;margin:6px 0 0}
 .pnum{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:.75rem;color:var(--mute)}
+/* ===== Tema biblioteca oscura ===== */
+body{background:radial-gradient(ellipse at 50% 12%,#3b2317 0,#1a0f0a 55%,#0b0605 100%) fixed;color:var(--ink)}
+body.en-inicio header,body.en-inicio #nav{display:none}
+header{padding-top:22px}
+#polvo{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#polvo i{position:absolute;width:4px;height:4px;border-radius:50%;background:#e8cf8f;box-shadow:0 0 8px 2px rgba(232,207,143,.7);opacity:0;animation:flota var(--d) ease-in-out var(--r) infinite}
+@keyframes flota{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}50%{transform:translate(var(--x),-70px)}80%{opacity:.6}100%{opacity:0;transform:translate(calc(var(--x)*-1),-160px)}}
+main,header,nav{position:relative;z-index:2}
+.abre{animation:abre-sec .7s ease both;transform-origin:left center}
+@keyframes abre-sec{from{transform:perspective(1400px) rotateY(-12deg) translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+.card{box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px color-mix(in srgb,var(--gold) 45%,transparent),0 6px 18px rgba(0,0,0,.45)}
+.perfil{border-color:var(--gold)}.foto{border-color:var(--gold)}.frase{border-color:var(--gold)}
+.foto svg{filter:saturate(.65) brightness(.85)}
+.libro{border-color:#6b1f2a;background:#6b1f2a}
+.pg{background:linear-gradient(90deg,#d8c698,#efe2bf 18%);color:#3d2814}
+.lado.izq .pg{background:linear-gradient(270deg,#d8c698,#efe2bf 20%)}
+.pg h4{color:#5a1f28}.pg .mute,.pg .pnum{color:#7a6650}
+.pg.vacia,.pg.interior{background:#efe2bf}
+.pg.portada{background:#6b1f2a;color:#e8cf8f}.pg.portada h2{color:#e8cf8f}.pg.portada .orn{color:#c9a45c}
+/* librero */
+.mueble{position:relative;max-width:880px;margin:6px auto 24px}
+.arco{position:relative;height:330px;background:linear-gradient(#5d3925,#3a2216);border:4px solid #2a170e;border-radius:440px 440px 0 0/300px 300px 0 0;box-shadow:inset 0 0 0 7px rgba(201,164,92,.22),inset 0 0 50px #000,0 12px 40px #000;text-align:center;padding-top:24px;overflow:hidden}
+.reloj{display:block;margin:0 auto;width:128px;height:128px;filter:drop-shadow(0 4px 8px #000)}
+.mano{transform-origin:60px 60px;animation:giro var(--t) linear infinite;animation-delay:var(--dl,0s)}
+.seg{animation-timing-function:steps(60)}
+@keyframes giro{to{transform:rotate(360deg)}}
+.cartel{display:inline-block;margin-top:12px;padding:6px 32px;background:linear-gradient(#e8d8b0,#c8b27f);color:#4a1a22;border:3px double #7a5a2a;border-radius:10px;box-shadow:0 4px 10px #000}
+.cartel h1{margin:0;font:700 clamp(1.15rem,4.4vw,1.9rem) "Cinzel Decorative",Cinzel,serif;letter-spacing:.04em;color:#4a1a22;text-shadow:none}
+.lema{margin:8px 0 0;font-style:italic;color:#e8cf8f;padding:0 14px}
+.polilla{position:absolute;top:130px;left:-60px;width:34px;opacity:.5;animation:cruza 34s linear 4s infinite}
+.polilla g{transform-origin:20px 15px;animation:aleteo .22s ease-in-out infinite alternate}
+@keyframes aleteo{to{transform:scaleX(.45)}}
+@keyframes cruza{0%{transform:translate(0,0)}25%{transform:translate(230px,-40px)}50%{transform:translate(480px,30px)}75%{transform:translate(720px,-30px)}100%{transform:translate(980px,10px)}}
+.estante{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;padding:20px 16px 12px;background:linear-gradient(#24140c,#150b07);border:4px solid #2a170e;border-top:10px solid #4a2c1e;box-shadow:inset 0 0 40px #000}
+.pila{display:flex;flex-direction:column;gap:5px;padding-bottom:6px;border-bottom:8px solid #4a2c1e}
+.tomo{position:relative;display:flex;align-items:center;gap:10px;justify-content:center;width:var(--w);height:60px;margin-left:var(--o);padding:0 22px;border:0;border-radius:4px 9px 9px 4px;background:linear-gradient(90deg,var(--c2),var(--c1) 12%,var(--c1) 88%,var(--c2));border-bottom:3px solid rgba(0,0,0,.55);color:#e8cf8f;font:700 .95rem Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 2px #000;cursor:pointer;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.tomo:before{content:"";position:absolute;inset:0;opacity:.55;background:linear-gradient(90deg,transparent 0 5%,#c9a45c 5% 6%,transparent 6% 9%,#c9a45c 9% 10%,transparent 10% 90%,#c9a45c 90% 91%,transparent 91% 94%,#c9a45c 94% 95%,transparent 95%)}
+.tomo:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.3) 50%,transparent 60%);transform:translateX(-130%)}
+.tomo:hover,.tomo:focus-visible{transform:translate(12px,-3px);box-shadow:0 0 20px rgba(232,207,143,.5);outline:none}
+.tomo:hover:after,.tomo:focus-visible:after{transform:translateX(130%);transition:transform .8s}
+.tomo span{position:relative;z-index:1}
+.costado{display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+.nota{padding:16px 18px;text-align:center;color:#46301a;background:radial-gradient(#f0e2bf,#d9c597);border:6px double #8a6a35;border-radius:14px;box-shadow:inset 0 0 28px rgba(90,50,10,.45),0 6px 14px #000}
+.nota b{font-family:Cinzel,serif;color:#5a1f28}.nota p{margin:.4em 0}
+.velas{display:flex;justify-content:space-around;align-items:flex-end;min-height:120px}
+.llama{transform-box:fill-box;transform-origin:50% 100%;animation:parpadea 1.4s ease-in-out infinite}
+.brillo{animation:brilla 2.2s ease-in-out infinite}
+@keyframes parpadea{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(.9,1.1) rotate(2deg)}65%{transform:scale(1.06,.94) rotate(-1deg)}}
+@keyframes brilla{0%,100%{opacity:.55}50%{opacity:.9}}
+.base{height:26px;margin:0 -6px;background:linear-gradient(#4a2c1e,#2a170e);border-radius:0 0 18px 18px;box-shadow:0 14px 30px #000}
+@media (max-width:720px){.arco{height:290px}.estante{grid-template-columns:1fr;padding:14px 10px}.tomo{width:100%!important;margin-left:0!important}.polilla{display:none}}
+@media (prefers-reduced-motion:reduce){.mano,.llama,.brillo,.polilla,.polilla g,#polvo i,.abre{animation:none!important}.tomo{transition:none!important}#polvo{display:none}}
+.nota .mute{color:#7a5a3a}.nota .chip.on{background:#5a1f28;color:#f0e4c8;border-color:#5a1f28}
 </style>
 </head>
 <body>
+<div id="polvo" aria-hidden="true"></div>
 <header><div class="orn">✦ ❖ ✦</div><h1 id="title"></h1><p id="sub"></p><div class="div">⚜</div></header>
 <nav id="nav"></nav>
 <main id="view"></main>
@@ -244,7 +296,6 @@ const MUNDO = {
     {id:"Hendery", grupo:"NCT", nombre:"Hendery", universo:"principal", rol:"Hécate", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Sion", grupo:"NCT", nombre:"Sion", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Yuta", grupo:"NCT", nombre:"Yuta", universo:"principal", rol:"Apolo", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Dios griego", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
-
     /*Aimers*/
     {id:"Yoel", grupo:"Aimers", nombre:"Yoel", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*RIIZE*/
@@ -309,6 +360,7 @@ const MUNDO = {
     {id:"Jooheon", grupo:"Monsta x", nombre:"Jooheon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*EPEX*/
     {id:"Baekseung", grupo:"EPEX", nombre:"Baekseung", universo:"nicholas", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"MU", grupo:"EPEX", nombre:"MU", universo:"principal", rol:"Trillizo 2", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*EXO*/
     {id:"Chanyeol", grupo:"EXO", nombre:"Chanyeol", universo:"principal", rol:"Hypnos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Sehun", grupo:"EXO", nombre:"Sehun", universo:"principal", rol:"Thanatos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
@@ -355,6 +407,7 @@ const MUNDO = {
     /*TWS*/
     {id:"Dohoon", grupo:"TWS", nombre:"Dohoon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Youngjae tws", grupo:"TWS", nombre:"Youngjae", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Shinyu", grupo:"TWS", nombre:"Shinyu", universo:"principal", rol:"Trillizo 3", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*CYE*/
     {id:"Yeojun", grupo:"CYE", nombre:"Yeojun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Kenshin", grupo:"CYE", nombre:"Kenshin", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
@@ -365,6 +418,7 @@ const MUNDO = {
     {id:"Sooman", grupo:"Otro", nombre:"Sooman", universo:"principal", rol:"Cronos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Dios griego", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Hansol", grupo:"Otro", nombre:"Hansol", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Junwon", grupo:"Otro", nombre:"Junwon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Atsushi", grupo:"Otro", nombre:"Atsushi", universo:"principal", rol:"Papá elfo", trabajo:"", edad:"", estado:"Muerto", signo:"", estatura:"", cumple:"", especie:"Elfo", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*AHOF*/
     {id:"Steven", grupo:"AHOF", nombre:"Steven", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Licántropo", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*Kingdom*/
@@ -386,6 +440,13 @@ const MUNDO = {
     {id:"Ren", grupo:"Nu'est", nombre:"Ren", universo:"principal", rol:"Frigg", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Dios nórdico", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*idntt*/
     {id:"Jiwoon", grupo:"idntt", nombre:"Jiwoon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Sirena", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*DKB*/
+    {id:"Changmin", grupo:"DKB", nombre:"Changmin", universo:"principal", rol:"Trillizo 1", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*LUN8*/
+    {id:"Chael", grupo:"LUN8", nombre:"Chael", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    /*Ekator*/
+    {id:"Lukas", grupo:"Ekator", nombre:"Lukas", universo:"principal", rol:"Gemelo 1", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Matthew e", grupo:"Ekator", nombre:"Matthew", universo:"principal", rol:"Gemelo 2", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
 
 
 
@@ -432,15 +493,16 @@ const MUNDO = {
     {a:"Johnny", b:"Taeyong", tipo:"novios"},
     {a:"Taeyong", b:"Ten", tipo:"hijos", hijos:["Jaemin", "Yangyang", "Changkyun", "Mark", "Sungchan"]},
     // --- Hongjoong y Seonghwa ---
-    {a:"Hongjoong", b:"seonghwa", hijos:["Maverick", "Taesan", "Sungho", "Jungmin", "Mujin", "Momo"]},
+    {a:"Hongjoong", b:"seonghwa", hijos:["Maverick", "Taesan", "Sungho", "Jungmin", "Mujin", "Momo", "Jiseok", "Hanse"], adoptados:["Jiseok", "Hanse"]},
     {a:"Hongjoong", b:null, hijos:["Mingi"]},
     {a:"Hongjoong", b:"Soohyuk", tipo:"hijos", hijos:["EJ"]},
     {a:"Hongjoong", b:"Loquito (Astrophel)", tipo:"amante"},
     // --- Mingi y Yunho ---
-    {a:"Mingi", b:"Yunho", hijos:["Keeho", "Yechan", "Steven"]},
+    {a:"Mingi", b:"Yunho", hijos:["Keeho", "Yechan", "Steven", "Minji", "James"], adoptados:["James"]},
     // --- Yoel y el loquito ---
-    {a:"Loquito (Astrophel)", b:"Yoel", hijos:["Soul", "Jongseob", "Theo", "Siyeon", "Hyunsuk"]},
+    {a:"Loquito (Astrophel)", b:"Yoel", hijos:["Soul", "Jongseob", "Theo", "Siyeon", "Hyunsuk", "Changmin", "Chael", "MU", "Matthew e", "Lukas", "Shinyu"]},
     {a:"Yechan", b:"Jongseob"},
+    {a:"Yoel", b:"Changkyun", tipo:"ex", hijos:["Jooyeon"]},
     // --- Maverick y los colados ---
     {a:"Maverick", b:"Keeho"},
     {a:"Maverick", b:"Nicholas", tipo:"hijos"},
@@ -470,6 +532,9 @@ const MUNDO = {
     // --- Seth y Yunho actor ---
     {a:"Yunho actor", b:"Seth", tipo:"", hijos:[]},
     {a:"Yunho actor", b:"Lobo", tipo:"ex", hijos:[]},
+    // --- Cheol y Jeonghan ---
+    {a:"Seungcheol", b:"Jeonghan", tipo:"", hijos:["Dino", "Mingyu", "Wonwoo", "Hoshi", "Woozi", "Joshua", "Minghao", "Jun", "Seungkwan", "Seokmin"], adoptados:["Mingyu", "Wonwoo", "Hoshi", "Woozi", "Joshua", "Minghao", "Jun", "Seungkwan", "Seokmin"]},
+
 
 
     
@@ -478,9 +543,9 @@ const MUNDO = {
   familias: [
     {raiz:"Sooman", nombre:"Familia del Olimpo", universo:"principal", niveles:2},
     {raiz:"Jaehyun", nombre:"Familia de Jaehyun y Doyoung", universo:"principal", niveles:1},
-    {raiz:"Hongjoong", nombre:"Familia de Hongjoong y Seonghwa", universo:"principal"},
+    {raiz:"Hongjoong", nombre:"Familia de Hongjoong y Seonghwa", universo:"principal", niveles:1},
     {raiz:"Mingi", nombre:"Familia de Mingi y Yunho", universo:"principal"},
-    {raiz:"Loquito (Astrophel)", nombre:"Familia del loquito y Yoel", universo:"principal"},
+    {raiz:"Yoel", nombre:"Familia del loquito y Yoel", universo:"principal"},
     {raiz:"Maverick", nombre:"Familia de Maverick y Keeho (y los colados)", universo:"principal"},
     {raiz:"Jeno", nombre:"Familia de Jeno y Sungchan", universo:"principal", niveles:1},
     {raiz:"Taeyong", nombre:"Familia de Taeyong", universo:"principal", niveles:1},
@@ -490,7 +555,7 @@ const MUNDO = {
     {raiz:"Kai", nombre:"Familia de Kyungsoo y Kai", universo:"principal"},
     {raiz:"San", nombre:"Familia de San y sus viejas", universo:"principal"},
     {raiz:"Seth", nombre:"Familia de Seth y el Yunho actor", universo:["principal", "actores"]},
-
+    {raiz:"Jeonghan", nombre:"Familia de Cheol y Jeonghan", universo:"principal"},
 
   ]
 };
@@ -516,7 +581,7 @@ const U1 = id => (MUNDO.universos.find(u => u.id === id) || {nombre:""}).nombre;
 const U = id => [].concat(id).map(U1).join(" ");
 const UT = id => [].concat(id).map(i => `<span class="tag">${esc(U1(i))}</span>`).join("");
 const P = id => MUNDO.personajes.find(p => p.id === id) || MUNDO.personajes.find(p => String(p.id).trim().toLowerCase() === String(id||"").trim().toLowerCase());
-const TABS = [["inicio","Inicio"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"],["historial","Historial"]];
+const TABS = [["inicio","❦ Librero"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"],["historial","Historial"]];
 let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null, editando:false, vista:"todo", qfam:"", dpag:0, hf:"todos", hn:50};
 
 /* ---- Navegación: el botón ← (y el "atrás" del navegador o del celular) regresa a la pantalla anterior ---- */
@@ -554,17 +619,33 @@ function setF(v){ st.filtro = v; render(); }
 function render(){
   $("#title").textContent = MUNDO.titulo; $("#sub").textContent = MUNDO.subtitulo;
   $("#nav").innerHTML = TABS.map(t => `<button class="${t[0]===st.tab?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
+  document.body.classList.toggle("en-inicio", st.tab === "inicio");
   const v = {inicio, universos, mapa, personajes, historias, calendario, familias, historial}[st.tab];
   $("#view").innerHTML = v();
+  if(ultimaTab !== null && ultimaTab !== st.tab && st.tab !== "inicio"){ const w = $("#view"); w.classList.remove("abre"); void w.offsetWidth; w.classList.add("abre"); }
+  ultimaTab = st.tab;
 }
+let ultimaTab = null;
 const uOpts = () => [["todos","Todos"]].concat(MUNDO.universos.map(u => [u.id,u.nombre]));
 const byU = arr => st.filtro === "todos" ? arr : arr.filter(x => [].concat(x.universo).includes(st.filtro));
 
 const pl = (n,s,p) => n + " " + (n===1 ? s : p);
-function inicio(){
-  return `<div class="card"><h3>Bienvenido</h3><p>Este es el archivo de nuestro mundo de rol: ${pl(MUNDO.universos.length,'universo','universos')}, ${pl(MUNDO.personajes.length,'personaje','personajes')} y ${pl(MUNDO.historias.length,'historia','historias')}.</p>${BD && MUNDO.nube ? `<p class="mute" style="margin:10px 0 6px">${estadoRespaldo()}</p><div class="row"><button class="chip ${pendientes() ? "on" : ""}" onclick="respaldo()">⬇ Descargar respaldo</button><button class="chip" onclick="go('historial')">📜 Ver historial</button><span id="rmsg" class="mute"></span></div>` : ""}</div><br>
-  <div class="grid">${MUNDO.universos.map(u => `<div class="card click" onclick="go('universos','${u.id}')"><h3>${esc(u.nombre)}</h3><p class="mute">${esc(u.resumen)}</p></div>`).join("")}</div>`;
+const TOMOS = [["universos","Universos","◈","#6b1f2a","#3a0d16",.94,"0px"],["mapa","Mapa","✥","#2f4a36","#1a2d20",.88,"20px"],["personajes","Personajes","❦","#2a3558","#151c36",.97,"6px"],["historias","Historias","✎","#7a4a2a","#47270f",.9,"26px"],["calendario","Calendario","☾","#4b2b5c","#2b1637",.95,"4px"],["familias","Árbol genealógico","⚘","#74601f","#473a0e",.92,"16px"],["historial","Historial","⌛","#3d4a52","#20292f",.86,"30px"]];
+const RELOJ = `<svg class="reloj" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#1b100a" stroke="#c9a45c" stroke-width="4"/><circle cx="60" cy="60" r="47" fill="#ead9b3" stroke="#7a5a2a" stroke-width="2"/><g stroke="#4a2c1e" stroke-width="2.4">${Array.from({length:12}, (_,i) => `<line x1="60" y1="${i%3?17:15}" x2="60" y2="${i%3?21:23}" transform="rotate(${i*30} 60 60)"/>`).join("")}</g>
+<g class="mano" id="rh" style="--t:43200s"><line x1="60" y1="60" x2="60" y2="35" stroke="#2a170e" stroke-width="4" stroke-linecap="round"/></g><g class="mano" id="rm" style="--t:3600s"><line x1="60" y1="60" x2="60" y2="24" stroke="#2a170e" stroke-width="2.6" stroke-linecap="round"/></g><g class="mano seg" id="rs" style="--t:60s"><line x1="60" y1="66" x2="60" y2="20" stroke="#8a1f2e" stroke-width="1.2"/></g><circle cx="60" cy="60" r="3.5" fill="#c9a45c"/></svg>`;
+const POLILLA = `<svg class="polilla" viewBox="0 0 40 30" aria-hidden="true"><g fill="#cdb98a"><ellipse cx="10" cy="12" rx="10" ry="7"/><ellipse cx="30" cy="12" rx="10" ry="7"/><ellipse cx="12" cy="21" rx="6" ry="4"/><ellipse cx="28" cy="21" rx="6" ry="4"/></g><rect x="19" y="6" width="2" height="20" fill="#6b5a3a"/></svg>`;
+const VELAS = [0,1].map(k => `<svg width="64" height="${k?110:130}" viewBox="0 0 64 130"><defs><radialGradient id="vg${k}"><stop offset="0" stop-color="#ffcf70" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient></defs><circle class="brillo" cx="32" cy="34" r="30" fill="url(#vg${k})" style="animation-delay:${k*.7}s"/><rect x="22" y="${k?52:44}" width="20" height="${k?58:86}" rx="3" fill="#e9dcc0"/><rect x="21" y="${k?106:128}" width="22" height="4" fill="#8a6a35"/><rect x="31" y="${k?44:36}" width="2" height="9" fill="#2a170e"/><path class="llama" style="animation-delay:${k*.5}s" d="M32 ${k?18:10} C40 ${k?30:22} 40 ${k?38:30} 32 ${k?44:36} C24 ${k?38:30} 24 ${k?30:22} 32 ${k?18:10}Z" fill="#ffb347"/></svg>`).join("");
+function iniciarReloj(){
+  const n = new Date(), s = n.getHours()*3600 + n.getMinutes()*60 + n.getSeconds();
+  [["rh",43200],["rm",3600],["rs",60]].forEach(([id,per]) => { const e = $("#"+id); if(!e) return; e.style.transform = `rotate(${(s%per)/per*360}deg)`; e.style.setProperty("--dl", `-${s%per}s`); });
 }
+function inicio(){
+  setTimeout(iniciarReloj, 0);
+  return `<div class="mueble"><div class="arco">${POLILLA}${RELOJ}<div class="cartel"><h1>${esc(MUNDO.titulo)}</h1></div><p class="lema">✦ ${esc(MUNDO.subtitulo)} ✦</p></div>
+  <section class="estante"><div class="pila" role="navigation" aria-label="Secciones">${TOMOS.map(l => `<button class="tomo" onclick="go('${l[0]}')" style="--c1:${l[3]};--c2:${l[4]};--w:${l[5]*100}%;--o:${l[6]}"><span>${l[2]}</span><span>${l[1]}</span></button>`).join("")}</div>
+  <aside class="costado"><div class="nota"><b>Bienvenido</b><p>Este es el archivo de nuestro mundo de rol: ${pl(MUNDO.universos.length,'universo','universos')}, ${pl(MUNDO.personajes.length,'personaje','personajes')} y ${pl(MUNDO.historias.length,'historia','historias')}.</p><p><i>Elige un libro del estante para entrar.</i></p>${BD && MUNDO.nube ? `<p class="mute" style="margin:10px 0 6px">${estadoRespaldo()}</p><div class="row" style="justify-content:center"><button class="chip ${pendientes() ? "on" : ""}" onclick="respaldo()">⬇ Descargar respaldo</button><span id="rmsg" class="mute"></span></div>` : ""}</div><div class="velas" aria-hidden="true">${VELAS}</div></aside></section><div class="base"></div></div>`;
+}
+(function(){ const p = document.querySelector("#polvo"); if(p) p.innerHTML = Array.from({length:22}, () => `<i style="left:${Math.random()*100}%;top:${30+Math.random()*70}%;--x:${(Math.random()*80-40).toFixed(0)}px;--d:${(7+Math.random()*8).toFixed(1)}s;--r:${(Math.random()*8).toFixed(1)}s"></i>`).join(""); })();
 function universos(){
   if(st.editando) return formUniv(st.sel ? MUNDO.universos.find(x => x.id === st.sel) : null);
   const u = st.sel ? MUNDO.universos.find(x => x.id === st.sel) : null;
