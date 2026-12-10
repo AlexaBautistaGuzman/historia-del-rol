@@ -22,6 +22,7 @@ main{max-width:980px;margin:0 auto;padding:8px 16px 48px}
 .card h3{margin:0 0 4px}
 .tag{display:inline-block;font-size:.75rem;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 8px;margin:0 4px 4px 0}
 .mute{color:var(--mute);font-size:.9rem}
+.pcard .phead{display:flex;align-items:center;gap:12px;margin-bottom:8px}.pcard .pnom{flex:1;min-width:0}.pcard .pnom h3{margin:0;font-size:.95rem;line-height:1.2;overflow-wrap:anywhere}.pcard .pnom .rol{font-size:.8rem;line-height:1.2;overflow-wrap:anywhere}.av{position:relative;flex:0 0 56px;width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid var(--acc);background:#e8d9bd;display:flex;align-items:center;justify-content:center}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.avi{font-weight:700;color:var(--acc)}.ok{display:inline-flex;flex:0 0 auto;width:22px;height:22px;vertical-align:middle;border-radius:50%;background:#3f7a4a;color:#fff;font-size:.8rem;align-items:center;justify-content:center}
 .card.click{cursor:pointer}.card.click:hover{border-color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}dt{color:var(--mute)}dd{margin:0}
@@ -805,13 +806,15 @@ const todasEsp = () => { const def = MUNDO.especies||[], ex = []; MUNDO.personaj
 const todosGrupos = () => [...new Set(MUNDO.personajes.map(p => p.grupo).filter(Boolean))].sort((x,y) => x.localeCompare(y,"es"));
 function listaP(){
   const q = norm(st.q).trim();
-  let L = byU(MUNDO.personajes).filter(p => (st.grupo==="todos" || p.grupo===st.grupo) && (st.esp==="todas" || espDe(p).some(e => norm(e)===norm(st.esp))) && (!q || norm([p.nombre,p.rol,p.trabajo,p.grupo,espDe(p).join(" "),p.resumen,U(p.universo)].join(" ")).includes(q)));
+  let L = byU(MUNDO.personajes).filter(p => (st.grupo==="todos" || p.grupo===st.grupo) && (st.esp==="todas" || espDe(p).some(e => norm(e)===norm(st.esp))) && (!q || norm([p.nombre,p.rol,p.trabajo,p.grupo,espDe(p).join(" "),resP(p),U(p.universo)].join(" ")).includes(q)));
   if(!L.length) return '<p class="mute">No se encontró ningún personaje.</p>';
-  L = L.slice().sort((x,y) => String(x.nombre).localeCompare(String(y.nombre),"es",{sensitivity:"base"}));
+  L = L.slice().sort((x,y) => (q ? rangoNom(x.nombre, q) - rangoNom(y.nombre, q) : 0) || String(x.nombre).localeCompare(String(y.nombre),"es",{sensitivity:"base"}));
   const porGrupo = st.orden==="grupo", m = new Map();
   L.forEach(p => { const k = porGrupo ? (p.grupo || "Sin grupo") : ((norm(p.nombre).charAt(0) || "#").toUpperCase()); if(!m.has(k)) m.set(k,[]); m.get(k).push(p); });
   const keys = [...m.keys()].sort((x,y) => x==="Sin grupo" ? 1 : y==="Sin grupo" ? -1 : x.localeCompare(y,"es"));
-  const card = p => `<div class="card click" onclick="go('personajes','${p.id}')"><h3>${esc(p.nombre)}</h3>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}${espDe(p).map(e => `<span class="tag">${esc(e)}</span>`).join("")}${UT(p.universo)}<p class="mute">${esc(p.resumen)}</p></div>`;
+  const avat = p => { const u = fotoSrc(p); if(p.foto === "@db" && !u) setTimeout(() => cargarFoto(p.id), 0); return `<span class="av" data-pid="${esc(p.id)}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="avi">${esc((p.nombre || "?").trim().charAt(0).toUpperCase())}</span></span>`; };
+  const card = p => `<div class="card click pcard" onclick="go('personajes','${p.id}')"><div class="phead">${avat(p)}<div class="pnom"><h3>${esc(p.nombre)}</h3>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}</div></div>${espDe(p).map(e => `<span class="tag">${esc(e)}</span>`).join("")}${UT(p.universo)}<p class="mute">${esc(resP(p))}</p></div>`;
+  if(q) return `<p class="mute">${pl(L.length,"personaje","personajes")}</p><div class="grid">${L.map(card).join("")}</div>`;
   return `<p class="mute">${pl(L.length,"personaje","personajes")}</p>` + keys.map(k => `<h4 class="letra">${esc(k)} <small>(${m.get(k).length})</small></h4><div class="grid">${m.get(k).map(card).join("")}</div>`).join("");
 }
 function buscarP(v){ st.q = v; $("#plist").innerHTML = listaP(); }
@@ -883,7 +886,7 @@ function ficha(p){
   const ne = norm(p.estado), cls = ne.startsWith("viv") ? "vivo" : /^(muert|fallec)/.test(ne) ? "muerto" : "otro";
   const est = p.estado ? `<span class="est ${cls}">${esc(p.estado)}</span>` : "—";
   const esp = espDe(p).map(e => `<span class="tag">${esc(e)}</span>`).join("") || "—";
-  const frase = p.frase || (p.resumen && p.resumen !== "Ficha pendiente de completar." ? p.resumen : "");
+  const frase = p.frase || (resP(p) !== RES_VACIO ? resP(p) : "");
   const tabs = [["perfil","✦ Perfil"],["historia","❦ Historia"],["extra","❖ Extra"]];
   let cuerpo;
   if(st.ptab === "historia"){
@@ -1090,7 +1093,7 @@ function calAnio(v){ const y = Math.round(+v); if(y>=1 && y<=9999){ st.cy = y; s
 function calHoy(){ const h = new Date(); st.cy = h.getFullYear(); st.cm = h.getMonth(); st.cd = h.getDate(); render(); }
 function irA(y,m,d){ st.cy = y; st.cm = m-1; st.cd = d; render(); window.scrollTo(0,0); }
 
-const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["civil","Estado civil (si lo dejas vacío, se toma de las uniones del árbol)"],["instagram","Instagram (@usuario)"],["foto","…o pega el enlace de una imagen"],["frase","Frase"],["resumen","Resumen"],["apariencia","Apariencia",1],["personalidad","Personalidad",1],["historia","Historia",1]];
+const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["civil","Estado civil (si lo dejas vacío, se toma de las uniones del árbol)"],["instagram","Instagram (@usuario)"],["foto","…o pega el enlace de una imagen"],["frase","Frase"],["resumen","Resumen (si lo dejas vacío, se arma solo con la personalidad, la historia o la apariencia)"],["apariencia","Apariencia",1],["personalidad","Personalidad",1],["historia","Historia",1]];
 const PLANTILLA = {grupo:"",universo:"principal",rol:"",trabajo:"",edad:"",estado:"",signo:"",estatura:"",cumple:"",especie:"",foto:"",instagram:"",resumen:"",apariencia:"",personalidad:"",historia:""};
 /* ---- Foto: se puede subir una imagen. Se reduce sola y se guarda aparte ("fotos"), así las fichas siguen ligeras. ---- */
 let FOTOS = {}, FOTO_ED = null;
@@ -1132,7 +1135,7 @@ async function cargarFoto(id){
   if(!BD || !BD.get || FOTOS[id]) return;
   try{
     const o = await BD.get("fotos", llave(id));
-    if(o && o.d){ FOTOS[id] = o.d; const im = $("#fimg"); if(im && st.sel === id){ im.src = o.d; im.style.display = ""; } }
+    if(o && o.d){ FOTOS[id] = o.d; document.querySelectorAll('.av[data-pid]').forEach(a => { if(a.dataset.pid === id && !a.querySelector("img")){ const i = new Image(); i.alt = ""; i.src = o.d; a.insertBefore(i, a.firstChild); } }); const im = $("#fimg"); if(im && st.sel === id){ im.src = o.d; im.style.display = ""; } }
   }catch(e){}
 }
 const vacio = v => v==null || v==="" || v==="Ficha pendiente de completar." || (Array.isArray(v) && !v.length);
@@ -1434,12 +1437,13 @@ function fichasPend(){
   const nom = k => REQ_F.find(c => c[0] === k)[1], pf = st.pf || "todos";
   const L = MUNDO.personajes.map(p => ({p, f:faltas(p)})).filter(x => x.f.length && (st.filtro === "todos" || [].concat(x.p.universo).includes(st.filtro)));
   const n = k => L.filter(x => x.f.includes(k)).length;
-  const ver = L.filter(x => pf === "todos" || x.f.includes(pf)).sort((a, b) => b.f.length - a.f.length || String(a.p.nombre).localeCompare(String(b.p.nombre), "es"));
+  const C = MUNDO.personajes.filter(p => !faltas(p).length && (st.filtro === "todos" || [].concat(p.universo).includes(st.filtro)));
+  const ver = (pf === "completas" ? C.map(p => ({p, f:[]})) : L.filter(x => pf === "todos" || x.f.includes(pf))).sort((a, b) => b.f.length - a.f.length || String(a.p.nombre).localeCompare(String(b.p.nombre), "es"));
   const comp = MUNDO.personajes.filter(p => !faltas(p).length).length;
   return `<div class="card"><h3>Fichas pendientes</h3><p>${pl(comp, "ficha completa", "fichas completas")} de ${MUNDO.personajes.length}. Falta algo en ${pl(L.length, "ficha", "fichas")}${st.filtro === "todos" ? "" : " de este universo"}.</p><p class="mute">Se revisa: ${REQ_F.map(c => c[1]).join(", ")}. La historia solo se avisa en cada ficha, no cuenta como pendiente. Toca una ficha para abrirla y completarla.</p></div>`
-    + chips(uOpts(), st.filtro, "setF") + chips([["todos", "Todo (" + L.length + ")"]].concat(REQ_F.map(c => [c[0], "Sin " + c[1] + " (" + n(c[0]) + ")"])), pf, "setPF")
-    + `<div class="grid">${ver.map(({p, f}) => `<div class="card click" onclick="go('personajes','${jsq(p.id)}')"><h3>${esc(p.nombre)}</h3><p class="mute">${esc(p.grupo || "")} · ${REQ_F.length - f.length} de ${REQ_F.length} datos</p><div>${f.map(k => `<span class="tag">${nom(k)}</span>`).join("")}${vacio(p.historia) ? '<span class="tag" style="opacity:.55">sin historia aún</span>' : ""}</div></div>`).join("")}</div>`
-    + (ver.length ? "" : '<p class="mute">¡Todo completo por aquí! ✓</p>');
+    + chips(uOpts(), st.filtro, "setF") + chips([["todos", "Todo (" + L.length + ")"]].concat(REQ_F.map(c => [c[0], "Sin " + c[1] + " (" + n(c[0]) + ")"])).concat([["completas", "✓ Completas (" + C.length + ")"]]), pf, "setPF")
+    + `<div class="grid">${ver.map(({p, f}) => `<div class="card click" onclick="go('personajes','${jsq(p.id)}')"><h3>${esc(p.nombre)}${f.length ? "" : " <span class=\"ok\" title=\"Ficha completa\">✓</span>"}</h3><p class="mute">${esc(p.grupo || "")} · ${REQ_F.length - f.length} de ${REQ_F.length} datos</p><div>${f.map(k => `<span class="tag">${nom(k)}</span>`).join("")}${vacio(p.historia) ? '<span class="tag" style="opacity:.55">sin historia aún</span>' : ""}</div></div>`).join("")}</div>`
+    + (ver.length ? "" : pf === "completas" ? '<p class="mute">Aún no hay fichas completas.</p>' : '<p class="mute">¡Todo completo por aquí! ✓</p>');
 }
 
 /* ---- Buscador general: personajes, universos, historias, capítulos, diarios, recuerdos y eventos ---- */
@@ -1465,7 +1469,7 @@ function busquedaGen(){
   const S = [], add = (t, L) => { if(L.length) S.push([t, L]); };
   const it = (titulo, sub, texto, ir) => ({titulo, sub, s:snip(texto, q), ir});
   const campo = (o, ks) => { for(const k of ks){ const v = [].concat(o[k] || []).join(", "); if(norm(v).includes(q)) return v; } return ""; };
-  add("Personajes", MUNDO.personajes.map(p => { const v = campo(p, ["nombre","grupo","rol","trabajo","especie","frase","resumen","apariencia","personalidad","historia"]); return v && it(p.nombre, p.grupo, v === p.nombre ? "" : v, `go('personajes','${jsq(p.id)}')`); }).filter(Boolean));
+  add("Personajes", MUNDO.personajes.map(p => { const v = campo(p, ["nombre","grupo","rol","trabajo","especie","frase","resumen","apariencia","personalidad","historia"]); return v && {...it(p.nombre, p.grupo, v === p.nombre ? "" : v, `go('personajes','${jsq(p.id)}')`), r:rangoNom(p.nombre, q)}; }).filter(Boolean).sort((a, b) => a.r - b.r));
   add("Universos", MUNDO.universos.map(u => { const v = campo(u, ["nombre","resumen","info"]); return v && it(u.nombre, "", v === u.nombre ? "" : v, `go('universos','${jsq(u.id)}')`); }).filter(Boolean));
   add("Historias", MUNDO.historias.map(h => { const v = campo(h, ["titulo","resumen"]); return v && it(h.titulo, "", v === h.titulo ? "" : v, `go('historias','${jsq(h.id)}')`); }).filter(Boolean));
   const B = BUSQ || {}, caps = [], dia = [], rec = [];
@@ -1500,6 +1504,9 @@ function hoyRol(){
 }
 
 /* ---- Resumen automático de las historias: si no escribes resumen, se arma con el comienzo del primer capítulo ---- */
+const RES_VACIO = "Ficha pendiente de completar.";
+const rangoNom = (n, q) => { const x = norm(n); return x === q ? 0 : x.startsWith(q) ? 1 : x.split(/\s+/).some(w => w.startsWith(q)) ? 2 : x.includes(q) ? 3 : 4; };
+function resP(p){ const r = String(p.resumen || "").trim(); if(r && r !== RES_VACIO) return r; const t = [p.personalidad, p.historia, p.apariencia].find(x => String(x || "").trim()); return t ? resumenDe(String(t)) : (r || RES_VACIO); }
 function resumenDe(t){
   t = String(t || "").replace(/\s+/g, " ").trim(); let r = "";
   for(const s of (t.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [])){ if(r && (r + s).length > 240) break; r += s; if(r.length >= 120) break; }
@@ -2071,6 +2078,7 @@ async function agregarRel(id){
   }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
 }
 async function quitarRel(rid){
+  st.relAbierta = true;
   if(st.delAsk !== "r:"+rid){ st.delAsk = "r:"+rid; render(); return; }
   st.delAsk = null;
   const r = todasRel().find(x => x.id === rid);
