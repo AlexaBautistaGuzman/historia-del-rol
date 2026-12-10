@@ -43,6 +43,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}dt{col
 .node{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 10px;cursor:pointer}
 .node:hover{border-color:var(--acc)}
 .node.hit{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.hrow{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:6px 8px;border-left:3px solid transparent;border-radius:6px}
+.hrow.nuevo{border-left-color:var(--acc);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.hrow>span{white-space:nowrap}
+.comp{color:var(--acc);font-size:.82rem;margin:2px 0 4px}
 .node small{color:var(--mute)}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;color:var(--acc)}
 h1{font-family:"Cinzel Decorative",Cinzel,Georgia,serif;font-size:clamp(1.6rem,6vw,2.8rem);text-shadow:0 2px 0 color-mix(in srgb,var(--gold) 35%,transparent)}
@@ -239,7 +243,7 @@ const MUNDO = {
     {id:"Ten", grupo:"NCT", nombre:"Ten", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Hendery", grupo:"NCT", nombre:"Hendery", universo:"principal", rol:"Hécate", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"Dios griego", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Sion", grupo:"NCT", nombre:"Sion", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
-    {id:"Yuta", grupo:"NCT", nombre:"Yuta", universo:"", rol:"Apolo", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Dios griego", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Yuta", grupo:"NCT", nombre:"Yuta", universo:"principal", rol:"Apolo", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Dios griego", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
 
     /*Aimers*/
     {id:"Yoel", grupo:"Aimers", nombre:"Yoel", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
@@ -358,7 +362,7 @@ const MUNDO = {
     {id:"Kyoungbae", grupo:"CYE", nombre:"Kyoungbae", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*Otro*/
     {id:"Jungmin", grupo:"Otro", nombre:"Jungmin", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
-    {id:"Sooman", grupo:"Otro", nombre:"Sooman", universo:"princiapl", rol:"Cronos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Dios griego", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Sooman", grupo:"Otro", nombre:"Sooman", universo:"principal", rol:"Cronos", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"Dios griego", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Hansol", grupo:"Otro", nombre:"Hansol", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Junwon", grupo:"Otro", nombre:"Junwon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*AHOF*/
@@ -512,11 +516,11 @@ const U1 = id => (MUNDO.universos.find(u => u.id === id) || {nombre:""}).nombre;
 const U = id => [].concat(id).map(U1).join(" ");
 const UT = id => [].concat(id).map(i => `<span class="tag">${esc(U1(i))}</span>`).join("");
 const P = id => MUNDO.personajes.find(p => p.id === id) || MUNDO.personajes.find(p => String(p.id).trim().toLowerCase() === String(id||"").trim().toLowerCase());
-const TABS = [["inicio","Inicio"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"]];
-let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null, editando:false, vista:"todo", qfam:"", dpag:0};
+const TABS = [["inicio","Inicio"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"],["historial","Historial"]];
+let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null, editando:false, vista:"todo", qfam:"", dpag:0, hf:"todos", hn:50};
 
 /* ---- Navegación: el botón ← (y el "atrás" del navegador o del celular) regresa a la pantalla anterior ---- */
-const NAV = []; let HIST = false;
+const NAV = []; let HISTNAV = false;
 const snap = () => ({...st, y:window.scrollY});
 function aplicarSnap(s){
   const v = {...s}; delete v.y;
@@ -529,13 +533,13 @@ function aplicarSnap(s){
 function go(tab, sel){
   if(!(tab === st.tab && (sel || null) === st.sel)){
     NAV.push(snap());
-    try{ history.pushState({n:NAV.length}, ""); HIST = true; }catch(e){}
+    try{ history.pushState({n:NAV.length}, ""); HISTNAV = true; }catch(e){}
   }
   st.tab = tab; st.sel = sel || null; st.ptab = "perfil"; st.editando = false; st.dpag = 0; render(); window.scrollTo(0,0);
 }
 function volver(vacio){   /* vacio = sección a la que ir si no hay pantalla anterior */
   if(!NAV.length) return go(vacio);
-  if(!HIST) return aplicarSnap(NAV.pop());
+  if(!HISTNAV) return aplicarSnap(NAV.pop());
   const antes = NAV.length; history.back();
   setTimeout(() => { if(NAV.length === antes) aplicarSnap(NAV.pop()); }, 150);
 }
@@ -550,7 +554,7 @@ function setF(v){ st.filtro = v; render(); }
 function render(){
   $("#title").textContent = MUNDO.titulo; $("#sub").textContent = MUNDO.subtitulo;
   $("#nav").innerHTML = TABS.map(t => `<button class="${t[0]===st.tab?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
-  const v = {inicio, universos, mapa, personajes, historias, calendario, familias}[st.tab];
+  const v = {inicio, universos, mapa, personajes, historias, calendario, familias, historial}[st.tab];
   $("#view").innerHTML = v();
 }
 const uOpts = () => [["todos","Todos"]].concat(MUNDO.universos.map(u => [u.id,u.nombre]));
@@ -558,7 +562,7 @@ const byU = arr => st.filtro === "todos" ? arr : arr.filter(x => [].concat(x.uni
 
 const pl = (n,s,p) => n + " " + (n===1 ? s : p);
 function inicio(){
-  return `<div class="card"><h3>Bienvenido</h3><p>Este es el archivo de nuestro mundo de rol: ${pl(MUNDO.universos.length,'universo','universos')}, ${pl(MUNDO.personajes.length,'personaje','personajes')} y ${pl(MUNDO.historias.length,'historia','historias')}.</p>${BD && MUNDO.nube ? '<button class="chip" onclick="respaldo()">⬇ Descargar respaldo</button>' : ""}</div><br>
+  return `<div class="card"><h3>Bienvenido</h3><p>Este es el archivo de nuestro mundo de rol: ${pl(MUNDO.universos.length,'universo','universos')}, ${pl(MUNDO.personajes.length,'personaje','personajes')} y ${pl(MUNDO.historias.length,'historia','historias')}.</p>${BD && MUNDO.nube ? `<p class="mute" style="margin:10px 0 6px">${estadoRespaldo()}</p><div class="row"><button class="chip ${pendientes() ? "on" : ""}" onclick="respaldo()">⬇ Descargar respaldo</button><button class="chip" onclick="go('historial')">📜 Ver historial</button><span id="rmsg" class="mute"></span></div>` : ""}</div><br>
   <div class="grid">${MUNDO.universos.map(u => `<div class="card click" onclick="go('universos','${u.id}')"><h3>${esc(u.nombre)}</h3><p class="mute">${esc(u.resumen)}</p></div>`).join("")}</div>`;
 }
 function universos(){
@@ -854,6 +858,7 @@ async function agregarEv(){
   if(d) data.desc = d;
   try{
     await BD.add("eventos", data);
+    await logCambio("evento", `Agregó el evento «${titulo}» (${data.dia}/${data.mes}${data.anio != null ? "/" + data.anio : ""})`);
     if(BD.alCambiar) await BD.alCambiar();
     st.cy = data.anio ?? st.cy; st.cm = data.mes-1; st.cd = data.dia; render(); msg("Agregado ✦");
   }catch(e){ msg("No se pudo guardar. Revisa tu conexión (y la configuración de la nube, si la usas)."); }
@@ -861,7 +866,8 @@ async function agregarEv(){
 async function borrarEv(id){
   if(st.delAsk !== id){ st.delAsk = id; refrescarCal(); return; }
   st.delAsk = null;
-  try{ await BD.del("eventos", id); if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
+  const ev = EVDB.find(x => x.id === id);
+  try{ await BD.del("eventos", id); await logCambio("evento", `Eliminó el evento «${ev ? ev.titulo : "?"}»`); if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
   refrescarCal();
 }
 
@@ -904,7 +910,7 @@ async function guardarFicha(id){
   const fe = FOTO_ED && FOTO_ED.id === (id || "nuevo") ? FOTO_ED : null, conFoto = !!(fe && fe.data), tenia = !!cur && cur.foto === "@db";
   if(conFoto) d.foto = "@db";
   else if(!d.foto && tenia && !(fe && fe.quitar)) d.foto = "@db";   /* conserva la foto ya subida */
-  let idFinal = id;
+  let idFinal = id, datos = d;
   try{
     if(conFoto && id) await BD.set("fotos", llave(id), {d:fe.data});
     if(base){ await BD.set("fichas", llave(id), d); }
@@ -912,12 +918,15 @@ async function guardarFicha(id){
       const nombre = g("nombre"), uni = [...document.querySelectorAll('input[name="ed_uni"]:checked')].map(x => x.value);
       if(!nombre) return msg("Escribe el nombre.");
       if(!uni.length) return msg("Elige al menos un universo.");
-      const full = {nombre, grupo:g("grupo"), universo:uni, ...d};
+      const full = {nombre, grupo:g("grupo"), universo:uni, ...d}; datos = full;
       if(cur) await BD.set("nuevos", id, full);
       else { const r = await BD.add("nuevos", full); idFinal = r && (r.name || r.id); if(conFoto && idFinal) await BD.set("fotos", llave(idFinal), {d:fe.data}); }
     }
     if(conFoto && idFinal) FOTOS[idFinal] = fe.data;
     if(id && tenia && d.foto !== "@db"){ delete FOTOS[id]; try{ await BD.del("fotos", llave(id)); }catch(e){} }
+    const nomLog = cur ? cur.nombre : datos.nombre;
+    if(!cur) await logCambio("personaje", `Agregó el personaje «${nomLog}»`, {tab:"personajes", sel:idFinal});
+    else { const tc = textoCambios(cur, datos, conFoto); if(tc) await logCambio("ficha", `Actualizó la ficha de ${nomLog}: ${tc}`, {tab:"personajes", sel:id}); }
     FOTO_ED = null;
     if(BD.alCambiar) await BD.alCambiar();
     st.editando = false; st.delAsk = null; if(!cur) st.sel = null; render();
@@ -925,7 +934,8 @@ async function guardarFicha(id){
 }
 async function borrarPJ(id){
   if(st.delAsk !== id){ st.delAsk = id; render(); return; }
-  try{ await BD.del("nuevos", id); try{ await BD.del("fotos", llave(id)); }catch(e){} if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
+  const nom = (P(id) || {nombre:id}).nombre;
+  try{ await BD.del("nuevos", id); try{ await BD.del("fotos", llave(id)); }catch(e){} await logCambio("personaje", `Eliminó el personaje «${nom}»`); if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
   st.delAsk = null; st.editando = false; st.sel = null; st.tab = "personajes"; render();
 }
 
@@ -946,9 +956,13 @@ async function guardarUniv(id){
   const g = k => { const el = $("#eu_"+k); return el && !el.disabled ? el.value.trim() : ""; };
   const cur = id ? MUNDO.universos.find(x => x.id === id) : null, base = cur && !cur.nuevo, d = {};
   ["resumen","info"].forEach(k => { const v = g(k); if(v) d[k] = v; });
+  let nomU = cur ? cur.nombre : "";
   try{
     if(base) await BD.set("ufichas", llave(id), d);
-    else { const nombre = g("nombre"); if(!nombre) return msg("Escribe el nombre."); const full = {nombre, ...d}; if(cur) await BD.set("universos", id, full); else await BD.add("universos", full); }
+    else { const nombre = g("nombre"); if(!nombre) return msg("Escribe el nombre."); nomU = nombre; const full = {nombre, ...d}; if(cur) await BD.set("universos", id, full); else await BD.add("universos", full); }
+    const chU = ["resumen","info"].filter(k => (d[k] || "") !== (cur && !vacioU(cur[k]) ? cur[k] : "")).map(k => k === "info" ? "información" : "resumen");
+    if(!cur) await logCambio("universo", `Agregó el universo «${nomU}»`);
+    else if(chU.length) await logCambio("universo", `Actualizó el universo «${nomU}»: ${chU.join(", ")}`, {tab:"universos", sel:id});
     if(BD.alCambiar) await BD.alCambiar();
     st.editando = false; render();
   }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
@@ -957,17 +971,88 @@ async function borrarUniv(id){
   if(st.delAsk !== id){ st.delAsk = id; render(); return; }
   st.delAsk = null;
   if(MUNDO.personajes.some(p => [].concat(p.universo).includes(id))){ render(); const el = $("#edmsg"); if(el) el.textContent = "Hay personajes en este universo; muévelos antes de eliminarlo."; return; }
-  try{ await BD.del("universos", id); if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
+  const nomU = (MUNDO.universos.find(x => x.id === id) || {nombre:id}).nombre;
+  try{ await BD.del("universos", id); await logCambio("universo", `Eliminó el universo «${nomU}»`); if(BD.alCambiar) await BD.alCambiar(); }catch(e){}
   st.editando = false; st.sel = null; render();
+}
+
+/* ---- Historial: apunta cada cambio hecho desde la página, para saber cuándo conviene descargar el respaldo ---- */
+let HIST = [], HIST_OK = false, META = {resp:0, ult:0};
+const ICONO_H = {personaje:"👤", ficha:"✎", universo:"🌍", evento:"📅", diario:"📖", recuerdo:"💞", respaldo:"⬇"};
+const GRUPOS_H = [["todos","Todo"],["pj","Personajes"],["univ","Universos"],["cal","Calendario"],["diario","Diario"],["resp","Respaldos"]];
+const grupoH = e => ({personaje:"pj", ficha:"pj", universo:"univ", evento:"cal", diario:"diario", recuerdo:"diario", respaldo:"resp"})[e.tipo] || "pj";
+const ETQ = {rol:"rol", trabajo:"trabajo", edad:"edad", estado:"estado", estatura:"estatura", instagram:"Instagram", foto:"foto", frase:"frase", resumen:"resumen", apariencia:"apariencia", personalidad:"personalidad", historia:"historia", cumple:"cumpleaños", especie:"especie", nombre:"nombre", grupo:"grupo", universo:"universo"};
+const nz = (k, v) => ["universo","especie"].includes(k) ? JSON.stringify([].concat(v == null || v === "" ? [] : v)) : String(v == null ? "" : v);
+/* Qué campos de una ficha cambiaron (para el historial) */
+function textoCambios(prev, datos, conFoto){
+  const cambiados = Object.keys(datos).filter(k => nz(k, datos[k]) !== nz(k, prev[k]));
+  if(conFoto && !cambiados.includes("foto")) cambiados.push("foto");
+  const quitados = CAMPOS.map(c => c[0]).filter(k => !vacio(prev[k]) && datos[k] === undefined && (el => el && !el.disabled)($("#ed_"+k)));
+  const e = k => ETQ[k] || k;
+  return [cambiados.length ? cambiados.map(e).join(", ") : "", quitados.length ? "quitó " + quitados.map(e).join(", ") : ""].filter(Boolean).join(" · ");
+}
+async function logCambio(tipo, texto, ref){
+  if(!BD) return;
+  const t = Date.now(), e = {t, tipo, texto}; if(ref && ref.sel) e.ref = ref;
+  try{
+    const r = await BD.add("historial", e);
+    if(!BD.vivo) HIST.push({...e, id:(r && (r.name || r.id)) || "h"+t});
+    META.ult = t;
+    await BD.set("meta", "estado", {resp:META.resp || 0, ult:t});
+  }catch(err){ console.warn(err); }
+}
+async function cargarHist(){
+  if(!BD || !BD.recientes) return;
+  try{ HIST = (await BD.recientes("historial", 300)).sort((a,b) => (a.t||0)-(b.t||0)); HIST_OK = true; }catch(e){ return; }
+  if(st.tab === "historial" || st.tab === "inicio") refrescarVista();
+}
+const pendientes = () => HIST.filter(e => e.tipo !== "respaldo" && (e.t||0) > (META.resp||0)).length;
+const hace = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? "hoy" : d === 1 ? "ayer" : "hace " + d + " días"; };
+const fmtF = t => new Date(t).toLocaleDateString("es-MX", {day:"numeric", month:"long", year:"numeric"});
+const fmtH = t => new Date(t).toLocaleTimeString("es-MX", {hour:"2-digit", minute:"2-digit"});
+const diaKey = t => { const d = new Date(t); return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(); };
+const diaLabel = t => { const k = diaKey(t); return k === diaKey(Date.now()) ? "Hoy" : k === diaKey(Date.now() - 864e5) ? "Ayer" : fmtF(t); };
+function estadoRespaldo(){
+  if(!HIST_OK) return "";
+  const n = pendientes();
+  if(!META.resp) return n ? `${pl(n,"cambio","cambios")} registrados · todavía no has descargado ningún respaldo` : "Todavía no has descargado ningún respaldo.";
+  return n ? `${pl(n,"cambio","cambios")} sin respaldar · último respaldo ${hace(META.resp)}` : `Todo respaldado ✓ · último respaldo ${hace(META.resp)}`;
+}
+const irOk = r => r.tab === "personajes" ? !!P(r.sel) : r.tab === "universos" ? MUNDO.universos.some(u => u.id === r.sel) : false;
+function setHF(v){ st.hf = v; st.hn = 50; render(); }
+function masHist(){ st.hn += 50; render(); }
+function historial(){
+  if(!BD) return '<div class="card"><h3>Historial</h3><p class="mute">Para ver el historial hace falta conectar la nube (mira <code>nube</code> y <code>nubeRuta</code> en el archivo).</p></div>';
+  if(!HIST_OK){ setTimeout(cargarHist, 0); return '<div class="card"><p class="mute">Cargando historial…</p></div>'; }
+  const resp = META.resp || 0, n = pendientes();
+  const L = HIST.slice().reverse().filter(e => st.hf === "todos" || grupoH(e) === st.hf), ver = L.slice(0, st.hn);
+  let dia = "", filas = "";
+  ver.forEach(e => {
+    const k = diaKey(e.t); if(k !== dia){ dia = k; filas += `<h4 style="margin:14px 0 4px">${diaLabel(e.t)}</h4>`; }
+    const ir = e.ref && irOk(e.ref) ? `<button class="chip" onclick="go('${jsq(e.ref.tab)}','${jsq(e.ref.sel)}')">Ir</button>` : "";
+    filas += `<div class="hrow ${e.tipo !== "respaldo" && (e.t||0) > resp ? "nuevo" : ""}"><div>${ICONO_H[e.tipo] || "•"} ${esc(e.texto)}</div><span><small class="mute">${fmtH(e.t)}</small> ${ir}</span></div>`;
+  });
+  const cardResp = MUNDO.nube ? `<div class="card"><h3>Respaldo</h3><p>${resp ? `Último respaldo: ${fmtF(resp)} (${hace(resp)}).` : "Todavía no has descargado ningún respaldo desde aquí."}</p>
+    <p class="${n ? "" : "mute"}"><b>${n}</b> ${n === 1 ? "cambio" : "cambios"} desde entonces${n ? " · conviene descargar uno." : " · todo está respaldado ✓"}</p>
+    <div class="row"><button class="chip ${n ? "on" : ""}" onclick="respaldo()">⬇ Descargar respaldo</button><span id="rmsg" class="mute"></span></div></div><br>` : "";
+  return cardResp + `<div class="card"><h3>Cambios recientes</h3><p class="mute">Lo que se ha agregado o cambiado desde la página. Lo marcado con la barra de color es posterior al último respaldo. Lo que edites directo en el archivo no aparece aquí.</p>${chips(GRUPOS_H, st.hf, "setHF")}${filas || '<p class="mute">Aún no hay cambios registrados.</p>'}${L.length > st.hn ? '<div class="row"><button class="chip" onclick="masHist()">Mostrar más</button></div>' : ""}</div>`;
 }
 
 /* ---- Respaldo: baja un archivo con todo lo que se guardó en la nube ---- */
 async function respaldo(){
+  const msg = t => document.querySelectorAll("#rmsg").forEach(el => el.textContent = t);
+  msg("Preparando…");
   try{
-    const base = String(MUNDO.nube).trim().replace(/\/+$/,""), r = await fetch(`${base}/${encodeURIComponent(String(MUNDO.nubeRuta).trim())}.json`), t = await r.text(), h = new Date();
+    const t0 = Date.now(), base = String(MUNDO.nube).trim().replace(/\/+$/,""), r = await fetch(`${base}/${encodeURIComponent(String(MUNDO.nubeRuta).trim())}.json`);
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const t = await r.text(), h = new Date();
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], {type:"application/json"}));
     a.download = "respaldo-historia-del-rol-" + fechaISO(h.getFullYear(), h.getMonth(), h.getDate()) + ".json"; a.click();
-  }catch(e){ console.warn(e); }
+    META.resp = t0;
+    await logCambio("respaldo", "Descargó un respaldo");
+    if(st.tab === "historial" || st.tab === "inicio") refrescarVista();
+    msg("Respaldo descargado ✓");
+  }catch(e){ console.warn(e); msg("No se pudo descargar. Revisa tu conexión."); }
 }
 
 /* ---- Diario de cada personaje: un libro con hojas que se voltean. Cada entrada puede llevar una foto. ---- */
@@ -975,9 +1060,21 @@ let DIARIO = {}, DFOTO = null, volteando = false;
 const anchoDoble = () => (window.innerWidth || 1000) >= 760;
 const dcol = id => "diario_" + llave(id);
 const pagVacia = '<div class="pg vacia"></div>', interior = '<div class="pg interior"></div>';
+/* Un recuerdo compartido se guarda UNA vez en "recuerdos"; en el diario de cada participante solo queda un aviso {ref}. */
+let RECS = {};
+async function leerDiario(id){
+  const L = await BD.lista(dcol(id)), out = [];
+  await Promise.all(L.map(async e => {
+    if(!e.ref){ out.push(e); return; }
+    let r = RECS[e.ref];
+    if(!r){ try{ const o = await BD.get("recuerdos", e.ref); if(o) r = RECS[e.ref] = {...o, id:e.ref}; }catch(err){} }
+    if(r) out.push({...r, compartido:true, ptr:e.id});
+  }));
+  return out;
+}
 async function cargarDiario(id){
   if(!BD || !BD.lista) return;
-  try{ DIARIO[id] = await BD.lista(dcol(id)); }catch(e){ DIARIO[id] = []; }
+  try{ DIARIO[id] = await leerDiario(id); }catch(e){ DIARIO[id] = []; }
   const a = document.activeElement;
   if(st.sel === id && st.ptab === "extra" && !st.editando && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) render();
 }
@@ -994,7 +1091,7 @@ function paginasDiario(p){
 function hojaHTML(pg, p, i){
   if(pg.tipo === "portada") return `<div class="pg portada"><div class="orn">✦ ❖ ✦</div><h2>Diario de<br>${esc(p.nombre)}</h2><div class="orn">⚜</div><small>${pl((DIARIO[p.id]||[]).length,"entrada","entradas")}</small></div>`;
   const e = pg.e;
-  return `<div class="pg">${pg.primera ? `<h4>${esc(e.titulo||"Sin título")}</h4>${e.fecha ? `<small class="mute">${esc(e.fecha)}</small>` : ""}${e.foto ? `<img class="dfoto" src="${esc(e.foto)}" alt="">` : ""}` : '<small class="mute">…continúa</small>'}<p class="dtxt">${esc(pg.t)}</p><span class="pnum">${i}</span></div>`;
+  return `<div class="pg">${pg.primera ? `<h4>${esc(e.titulo||"Sin título")}</h4>${e.fecha ? `<small class="mute">${esc(e.fecha)}</small>` : ""}${e.compartido ? `<div class="comp">💞 Recuerdo compartido con ${esc((e.pjs||[]).filter(q => q !== p.id).map(q => (P(q)||{nombre:q}).nombre).join(", ") || "—")}</div>` : ""}${e.foto ? `<img class="dfoto" src="${esc(e.foto)}" alt="">` : ""}` : '<small class="mute">…continúa</small>'}<p class="dtxt">${esc(pg.t)}</p><span class="pnum">${i}</span></div>`;
 }
 const totalSpreads = pgs => anchoDoble() ? Math.ceil((pgs.length+1)/2) : pgs.length;
 function libroHTML(p){
@@ -1040,14 +1137,22 @@ function cuerpoDiario(p){
 }
 function formDiario(p){
   const pgs = paginasDiario(p), E = (DIARIO[p.id]||[]).slice().sort((x,y) => (x.t||0)-(y.t||0));
+  const otros = MUNDO.personajes.filter(x => x.id !== p.id).sort((x,y) => String(x.nombre).localeCompare(String(y.nombre), "es"));
+  const btn = (e, modo, txt, txt2) => `<button class="del" onclick="borrarEntrada('${jsq(p.id)}','${jsq(e.id)}'${modo ? `,'${modo}'` : ""})">${st.delAsk === e.id + (modo||"") ? txt2 : txt}</button>`;
   return `<div class="card"><h3>Escribir en el diario</h3>
   <div class="filtros"><input id="dt" class="search" placeholder="Título" maxlength="100"><input id="df" class="search" placeholder="Fecha (como quieras: 12 de marzo, año 312…)" maxlength="60"></div>
   <label class="ef"><span>Texto</span><textarea id="dx" rows="6"></textarea></label>
   <div class="filtros" style="align-items:center"><img id="dprev" alt="" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--gold)">
     <label class="chip">📷 Agregar foto<input type="file" accept="image/*" hidden onchange="elegirFotoDiario(this)"></label><button class="chip" type="button" onclick="quitarFotoDiario()">Quitar foto</button></div>
+  <details class="ef" style="margin:10px 0"><summary>💞 Compartir este recuerdo con otros personajes <small class="mute" id="dcount"></small></summary>
+    <p class="mute" style="margin:6px 0">Se guarda una sola vez y aparece en el diario de cada personaje que elijas.</p>
+    <input id="dsq" class="search" placeholder="Buscar personaje…" oninput="filtrarComp(this.value)" style="margin:4px 0 8px">
+    <div id="dsl" style="max-height:210px;overflow:auto;margin-bottom:12px">${otros.map(x => `<label class="chk" data-n="${esc(norm(x.nombre + " " + x.id))}"><input type="checkbox" name="dshare" value="${esc(x.id)}" onchange="contarComp()"> ${esc(x.nombre)}${x.grupo ? ` <small class="mute">${esc(x.grupo)}</small>` : ""}</label>`).join("")}</div></details>
   <div class="row"><button class="chip on" onclick="guardarEntrada('${jsq(p.id)}')">Agregar al diario</button><span id="dmsg" class="mute"></span></div>
-  ${E.length ? `<h4>Entradas</h4>${E.map(e => { const i = pgs.findIndex(g => g.e && g.e.id === e.id && g.primera); return `<div class="evi"><div><b>${esc(e.titulo||"Sin título")}</b> <small class="mute">${esc(e.fecha||"")}</small></div> <button class="chip" onclick="irPagina(${i})">Ir</button><button class="del" onclick="borrarEntrada('${jsq(p.id)}','${jsq(e.id)}')">${st.delAsk===e.id ? "¿Seguro? Eliminar" : "Eliminar"}</button></div>`; }).join("")}` : ""}</div>`;
+  ${E.length ? `<h4>Entradas</h4>${E.map(e => { const i = pgs.findIndex(g => g.e && g.e.id === e.id && g.primera); return `<div class="evi"><div><b>${esc(e.titulo||"Sin título")}</b> <small class="mute">${esc(e.fecha||"")}</small>${e.compartido ? ` <small class="comp">💞 con ${esc((e.pjs||[]).filter(q => q !== p.id).map(q => (P(q)||{nombre:q}).nombre).join(", "))}</small>` : ""}</div> <button class="chip" onclick="irPagina(${i})">Ir</button>${e.compartido ? btn(e, "quitar", "Quitar de este diario", "¿Seguro? Quitar") + btn(e, "todos", "Eliminar para todos", "¿Seguro? Eliminar") : btn(e, "", "Eliminar", "¿Seguro? Eliminar")}</div>`; }).join("")}` : ""}</div>`;
 }
+function filtrarComp(v){ const q = norm(v).trim(); document.querySelectorAll("#dsl label").forEach(l => { l.style.display = q && !l.dataset.n.includes(q) ? "none" : ""; }); }
+function contarComp(){ const n = document.querySelectorAll('input[name="dshare"]:checked').length, el = $("#dcount"); if(el) el.textContent = n ? "· " + pl(n, "elegido", "elegidos") : ""; }
 async function elegirFotoDiario(inp){
   const f = inp.files && inp.files[0]; if(!f) return;
   try{ DFOTO = await comprimirImg(f, 600); const im = $("#dprev"); if(im){ im.src = DFOTO; im.style.display = ""; } }
@@ -1058,16 +1163,48 @@ function quitarFotoDiario(){ DFOTO = null; const im = $("#dprev"); if(im){ im.re
 async function guardarEntrada(id){
   const msg = t => { const el = $("#dmsg"); if(el) el.textContent = t; };
   const titulo = $("#dt").value.trim(), fecha = $("#df").value.trim(), texto = $("#dx").value.trim();
+  const otros = [...document.querySelectorAll('input[name="dshare"]:checked')].map(x => x.value);
   if(!titulo && !texto && !DFOTO) return msg("Escribe algo o agrega una foto.");
   const p = P(id), i0 = paginasDiario(p).length, d = {titulo: titulo || "Sin título", fecha, texto, t: Date.now()};
   if(DFOTO) d.foto = DFOTO;
-  try{ await BD.add(dcol(id), d); DIARIO[id] = await BD.lista(dcol(id)); DFOTO = null; st.dpag = anchoDoble() ? Math.ceil(i0/2) : i0; render(); }
-  catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
+  try{
+    if(otros.length){
+      const pjs = [id, ...otros], r = await BD.add("recuerdos", {...d, pjs, autor:id}), rid = r && (r.name || r.id);
+      if(!rid) throw new Error("sin id");
+      for(const q of pjs){ await BD.add(dcol(q), {ref:rid, t:d.t}); if(q !== id) delete DIARIO[q]; }
+      RECS[rid] = {...d, pjs, autor:id, id:rid};
+      await logCambio("recuerdo", `Agregó el recuerdo compartido «${d.titulo}» (${pjs.map(q => (P(q)||{nombre:q}).nombre).join(", ")})`, {tab:"personajes", sel:id});
+    } else {
+      await BD.add(dcol(id), d);
+      await logCambio("diario", `Escribió «${d.titulo}» en el diario de ${p.nombre}`, {tab:"personajes", sel:id});
+    }
+    DIARIO[id] = await leerDiario(id); DFOTO = null; st.dpag = anchoDoble() ? Math.ceil(i0/2) : i0; render();
+  }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
 }
-async function borrarEntrada(id, eid){
-  if(st.delAsk !== eid){ st.delAsk = eid; render(); return; }
+async function borrarEntrada(id, eid, modo){
+  const k = eid + (modo || "");
+  if(st.delAsk !== k){ st.delAsk = k; render(); return; }
   st.delAsk = null;
-  try{ await BD.del(dcol(id), eid); DIARIO[id] = await BD.lista(dcol(id)); }catch(e){}
+  const e = (DIARIO[id]||[]).find(x => x.id === eid), nom = (P(id) || {nombre:id}).nombre, tit = e ? e.titulo : "?";
+  try{
+    if(e && e.compartido){
+      if(modo === "todos"){
+        for(const q of (e.pjs && e.pjs.length ? e.pjs : [id])){ const L = await BD.lista(dcol(q)); for(const x of L.filter(x => x.ref === eid)) await BD.del(dcol(q), x.id); delete DIARIO[q]; }
+        await BD.del("recuerdos", eid); delete RECS[eid];
+        await logCambio("recuerdo", `Eliminó para todos el recuerdo compartido «${tit}»`, {tab:"personajes", sel:id});
+      } else {
+        await BD.del(dcol(id), e.ptr);
+        const resto = (e.pjs || []).filter(q => q !== id);
+        if(resto.length){ const cuerpo = {...e}; delete cuerpo.id; delete cuerpo.compartido; delete cuerpo.ptr; cuerpo.pjs = resto; await BD.set("recuerdos", eid, cuerpo); RECS[eid] = {...cuerpo, id:eid}; }
+        else { await BD.del("recuerdos", eid); delete RECS[eid]; }
+        await logCambio("recuerdo", `Quitó el recuerdo compartido «${tit}» del diario de ${nom}`, {tab:"personajes", sel:id});
+      }
+    } else {
+      await BD.del(dcol(id), eid);
+      await logCambio("diario", `Eliminó la entrada «${tit}» del diario de ${nom}`, {tab:"personajes", sel:id});
+    }
+    DIARIO[id] = await leerDiario(id);
+  }catch(err){}
   st.dpag = 0; render();
 }
 
@@ -1081,13 +1218,16 @@ function nubeAdapter(){
     set: (col,id,d) => fetch(url(col,id), {method:"PUT", body:JSON.stringify(d)}).then(J),
     del: (col,id) => fetch(url(col,id), {method:"DELETE"}).then(J),
     get: (col,id) => fetch(url(col,id)).then(J),
-    lista: col => fetch(url(col)).then(J).then(lista)
+    lista: col => fetch(url(col)).then(J).then(lista),
+    recientes: (col,n) => fetch(url(col) + "?orderBy=" + encodeURIComponent('"$key"') + "&limitToLast=" + n).then(J).then(lista)
   };
   n.alCambiar = async () => {
     try{
-      const [e,f,nu,un,uf] = await Promise.all(["eventos","fichas","nuevos","universos","ufichas"].map(c => fetch(url(c)).then(J)));
-      const firma = JSON.stringify([e,f,nu,un,uf]); if(firma === ultimaFirma) return; ultimaFirma = firma;
-      EVDB = lista(e).map(x => ({...x, src:"db"})); FICHAS = f || {}; NUEVOS = lista(nu); UNUEVOS = lista(un); UFICHAS = uf || {}; cambio();
+      const [e,f,nu,un,uf,m] = await Promise.all([...["eventos","fichas","nuevos","universos","ufichas"].map(c => fetch(url(c)).then(J)), fetch(url("meta","estado")).then(J)]);
+      const firma = JSON.stringify([e,f,nu,un,uf,m]); if(firma === ultimaFirma) return; ultimaFirma = firma;
+      EVDB = lista(e).map(x => ({...x, src:"db"})); FICHAS = f || {}; NUEVOS = lista(nu); UNUEVOS = lista(un); UFICHAS = uf || {};
+      const ant = META.ult; META = {resp:0, ult:0, ...(m || {})}; if(HIST_OK && META.ult !== ant) cargarHist();
+      cambio();
     }catch(err){ console.warn(err); }
   };
   return n;
@@ -1099,17 +1239,21 @@ async function initDB(){
     if(db){
       BD = {add:(col,d) => db.collection(col).add(d), set:(col,id,d) => db.collection(col).doc(id).set(d), del:(col,id) => db.collection(col).doc(id).delete(),
         get:async (col,id) => { const x = await db.collection(col).doc(id).get(); const ok = typeof x.exists === "function" ? x.exists() : x.exists; return ok ? x.data() : null; },
-        lista: async col => (await db.collection(col).get()).docs.map(x => ({...x.data(), id:x.id}))};
+        lista: async col => (await db.collection(col).get()).docs.map(x => ({...x.data(), id:x.id})),
+        vivo:true};
+      BD.recientes = BD.lista;
       const sub = (col,fn) => db.collection(col).onSnapshot(snap => { fn(snap.docs.map(x => ({...x.data(), id:x.id}))); cambio(); }, err => console.warn(err));
       sub("eventos", L => { EVDB = L.map(x => ({...x, src:"db"})); });
       sub("fichas", L => { FICHAS = Object.fromEntries(L.map(x => [x.id, x])); });
       sub("nuevos", L => { NUEVOS = L; });
       sub("universos", L => { UNUEVOS = L; });
       sub("ufichas", L => { UFICHAS = Object.fromEntries(L.map(x => [x.id, x])); });
+      sub("historial", L => { HIST = L.sort((a,b) => (a.t||0)-(b.t||0)).slice(-300); HIST_OK = true; });
+      sub("meta", L => { const x = L.find(y => y.id === "estado") || {}; META = {resp:x.resp||0, ult:x.ult||0}; });
       DBESTADO = "ok";
     } else if(MUNDO.nube && MUNDO.nubeRuta){
       BD = nubeAdapter(); DBESTADO = "ok";
-      await BD.alCambiar();
+      await BD.alCambiar(); cargarHist();
       setInterval(BD.alCambiar, 20000);
     } else DBESTADO = "no";
   }catch(e){ DBESTADO = "no"; }
