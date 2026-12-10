@@ -1426,7 +1426,7 @@ async function restaurar(){
 }
 
 /* ---- Fichas pendientes: qué le falta a cada personaje. Para cambiar qué se revisa, edita esta lista [campo, nombre] ---- */
-const REQ_F = [["foto","foto"],["cumple","cumpleaños"],["rol","rol"],["especie","especie"],["resumen","resumen"],["apariencia","apariencia"],["personalidad","personalidad"],["historia","historia"]];
+const REQ_F = [["foto","foto"],["cumple","cumpleaños"],["especie","especie"],["historia","historia"]];
 const faltas = p => REQ_F.filter(c => vacio(p[c[0]])).map(c => c[0]);
 function setPF(v){ st.pf = v; render(); }
 function fichasPend(){
