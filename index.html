@@ -1228,10 +1228,27 @@ function formFicha(p){
   <div class="ef"><span>Cumpleaños${nota("cumple")}</span><div class="filtros"><input id="ed_cd" class="sel" type="number" min="1" max="31" placeholder="Día" value="${cx.d||""}" ${dc}>
     <select id="ed_cm" class="sel" ${dc}><option value="">Mes</option>${MESES.map((n,i) => `<option value="${i+1}" ${cx.m===i+1 ? "selected" : ""}>${n}</option>`).join("")}</select>
     <input id="ed_cy" class="sel" type="number" min="1" max="9999" placeholder="Año (opcional)" value="${cx.y||""}" ${dc}></div></div>
-  <div class="ef"><span>Especie${nota("especie")}</span><div>${todasEsp().map(e => `<label class="chk"><input type="checkbox" name="ed_esp" value="${esc(e)}" ${esps.includes(e) ? "checked" : ""} ${dis("especie")}> ${esc(e)}</label>`).join("")}</div></div>
+  <div class="ef"><span>Especie${nota("especie")}</span><div>${todasEsp().map(e => `<span class="espw"><label class="chk"><input type="checkbox" name="ed_esp" value="${esc(e)}" ${esps.includes(e) ? "checked" : ""} ${dis("especie")}> ${esc(e)}</label>${espBorrable(e) ? `<button type="button" class="chip" style="padding:0 8px;margin:0 10px 0 -4px" title="Eliminar esta especie de todos los personajes" aria-label="Eliminar la especie ${esc(e)}" onclick="borrarEsp('${jsq(e)}', this)">✕</button>` : ""}</span>`).join("")}<input id="ed_esp_otra" placeholder="¿Otra especie? Escríbela aquí (varias, separadas por coma)" ${dis("especie")} style="margin-top:8px"></div></div>
   ${CAMPOS.map(c => (c[0] === "foto" ? fotoUI() : "") + campo(c)).join("")}
   <div class="row"><button class="chip on" onclick="guardarFicha('${p ? esc(p.id) : ""}')">Guardar</button><button class="chip" onclick="cancelarEd()">Cancelar</button>
   ${p && p.nuevo ? `<button class="del" onclick="borrarPJ('${esc(p.id)}')">${st.delAsk===p.id ? "¿Seguro? Eliminar personaje" : "Eliminar personaje"}</button>` : ""}<span id="edmsg" class="mute"></span></div></div>`;
+}
+/* ---- Borrar una especie agregada desde la página (no toca las que están escritas en el archivo) ---- */
+const espBorrable = e => !(MUNDO.especies || []).some(d => norm(d) === norm(e)) && !BASE_PERS.some(b => espDe(b).some(x => norm(x) === norm(e)));
+async function borrarEsp(n, b){
+  if(!b.dataset.ask){ b.dataset.ask = "1"; b.textContent = "¿Seguro?"; setTimeout(() => { if(b.isConnected){ delete b.dataset.ask; b.textContent = "✕"; } }, 4000); return; }
+  const msg = t => { const el = $("#edmsg"); if(el) el.textContent = t; }, tiene = x => espDe(x).some(e => norm(e) === norm(n));
+  const docs = NUEVOS.filter(tiene).map(x => ["nuevos", x]).concat(Object.values(FICHAS).filter(tiene).map(x => ["fichas", x]));
+  try{
+    for(const [col, x] of docs){
+      const {id, ...d} = x, r = espDe(x).filter(e => norm(e) !== norm(n));
+      if(r.length) d.especie = r; else delete d.especie;
+      await BD.set(col, id, d); x.especie = r;
+    }
+    aplicarDatos(); if(b.parentNode) b.parentNode.remove();
+    await logCambio("ficha", `Eliminó la especie «${n}»`);
+    msg(`Especie «${n}» eliminada (${pl(docs.length, "personaje", "personajes")}).`);
+  }catch(e){ console.warn(e); msg("No se pudo eliminar la especie. Revisa tu conexión e inténtalo otra vez."); b.textContent = "✕"; delete b.dataset.ask; }
 }
 function cancelarEd(){ st.editando = false; st.delAsk = null; FOTO_ED = null; render(); }
 async function guardarFicha(id){
@@ -1242,6 +1259,8 @@ async function guardarFicha(id){
   const dd = $("#ed_cd"), mm = $("#ed_cm"), yy = $("#ed_cy");
   if(dd && !dd.disabled && dd.value && mm.value){ d.cumple = (yy.value ? pad(+yy.value,4)+"-" : "") + pad(+mm.value) + "-" + pad(+dd.value); }
   const esp = [...document.querySelectorAll('input[name="ed_esp"]:checked')].filter(x => !x.disabled).map(x => x.value);
+  const oe = $("#ed_esp_otra"), conocidas = todasEsp();
+  if(oe && !oe.disabled) oe.value.split(",").map(x => x.trim()).filter(Boolean).forEach(x => { const c = conocidas.find(k => norm(k) === norm(x)) || x.charAt(0).toUpperCase() + x.slice(1); if(!esp.some(k => norm(k) === norm(c))) esp.push(c); });
   if(esp.length) d.especie = esp;
   const fe = FOTO_ED && FOTO_ED.id === (id || "nuevo") ? FOTO_ED : null, conFoto = !!(fe && fe.data), tenia = !!cur && cur.foto === "@db";
   if(conFoto) d.foto = "@db";
