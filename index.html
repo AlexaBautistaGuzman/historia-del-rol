@@ -1871,13 +1871,14 @@ function formVin(v){
   return `<button class="back" onclick="cancelarEd()">← Cancelar</button><div class="card"><h3>${v ? "Editar vinilo" : "Agregar vinilo"}</h3>
   <label class="ef"><span>Personaje</span><select class="sel" id="ev_pj">${ops}</select></label>
   <label class="ef"><span>Título de la colección</span><input id="ev_titulo" value="${esc(cur.titulo || "")}"></label>
-  <label class="ef"><span>Canciones (una por línea)</span><textarea id="ev_canc" rows="8" placeholder="Nombre — Artista | https://youtu.be/…">${esc(vcanc(cur).join("\n"))}</textarea><small class="mute">Para escucharlas aquí agrega «| enlace» al final: YouTube, Spotify o un archivo de audio (.mp3, .ogg, .m4a…). Sin enlace, la canción solo aparece en la lista.</small></label>
+  <label class="ef"><span>Canciones (una por línea)</span><textarea id="ev_canc" rows="8" placeholder="Nombre — Artista | https://youtu.be/…">${esc(vcanc(cur).join("\n"))}</textarea><small class="mute">Para escucharlas aquí agrega «| enlace» al final: YouTube, Spotify o un archivo de audio (.mp3, .ogg, .m4a…). Sin enlace, la canción solo aparece en la lista. Si solo pegas el enlace, el nombre se busca solo.</small><span><button type="button" class="chip" onclick="completarNombres()">✎ Completar nombres desde los enlaces</button></span></label>
   <label class="ef"><span>Nota (opcional)</span><input id="ev_nota" value="${esc(cur.nota || "")}"></label>
   <label class="ef"><span>Color de la etiqueta</span><select class="sel" id="ev_color">${VCOLN.map((n, i) => `<option value="${i}" ${(+cur.color || 0) === i ? "selected" : ""}>${n}</option>`).join("")}</select></label>
   <div class="row"><button class="chip on" onclick="guardarVin('${v ? jsq(v.id) : ""}')">Guardar</button><button class="chip" onclick="cancelarEd()">Cancelar</button>${v ? `<button class="del" onclick="borrarVin('${jsq(v.id)}',this)">Eliminar vinilo</button>` : ""}<span id="edmsg" class="mute"></span></div></div>`;
 }
 async function guardarVin(id){
   const msg = t => { const el = $("#edmsg"); if(el) el.textContent = t; };
+  await completarNombres(true);
   const pj = $("#ev_pj").value, titulo = $("#ev_titulo").value.trim(), nota = $("#ev_nota").value.trim(), color = +$("#ev_color").value || 0;
   const canciones = $("#ev_canc").value.split("\n").map(x => x.trim()).filter(Boolean);
   if(!titulo) return msg("Escribe el título de la colección.");
@@ -1930,13 +1931,48 @@ function sonLibro(){
   rafaga(.5, 400, 2200, .35);
 }
 
+/* ---- Nombres automáticos: con solo el enlace, busca el título de la canción ---- */
+const limpiaTit = t => String(t).replace(/\s*[\(\[][^\)\]]*(official|oficial|video|vídeo|audio|lyric|letra|visuali[sz]er|hd|4k|mv)[^\)\]]*[\)\]]/gi, "").replace(/\s+/g, " ").trim();
+function nombreYT(tit, autor){
+  tit = limpiaTit(tit); autor = String(autor || "").replace(/\s*-\s*Topic$/i, "").replace(/VEVO$/i, "").trim();
+  const m = tit.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if(m) return m[2].trim() + " — " + m[1].trim();   /* «Artista - Canción» pasa a «Canción — Artista» */
+  return autor && autor.toLowerCase() !== tit.toLowerCase() ? tit + " — " + autor : tit;
+}
+async function nombreDeEnlace(url){
+  const p = pistaDe("x | " + url);
+  if(p.tipo === "au"){ const f = decodeURIComponent(url.split(/[?#]/)[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "").replace(/[_]+/g, " ").trim(); return f; }
+  const api = p.tipo === "yt" ? "https://www.youtube.com/oembed?format=json&url=" : p.tipo === "sp" ? "https://open.spotify.com/oembed?url=" : "";
+  if(!api) return "";
+  const r = await fetch(api + encodeURIComponent(url)); if(!r.ok) throw new Error("HTTP " + r.status);
+  const d = await r.json();
+  return p.tipo === "yt" ? nombreYT(d.title, d.author_name) : String(d.title || "").trim();
+}
+async function completarNombres(silencio){
+  const ta = $("#ev_canc"), msg = t => { const el = $("#edmsg"); if(el && !(silencio && !t)) el.textContent = t; };
+  if(!ta) return;
+  const L = ta.value.split("\n"), pend = [];
+  L.forEach((ln, i) => {
+    const [a, ...r] = ln.split("|"), url = r.length ? r.join("|").trim() : (/^https?:\/\/\S+$/i.test(a.trim()) ? a.trim() : "");
+    if(url && (!r.length || !a.trim())) pend.push([i, url]);
+  });
+  if(!pend.length){ if(!silencio) msg("Todas las canciones con enlace ya tienen nombre."); return; }
+  msg("Buscando nombres…"); let ok = 0, mal = 0;
+  await Promise.all(pend.map(async ([i, url]) => {
+    try{ const n = await nombreDeEnlace(url); if(n){ L[i] = n + " | " + url; ok++; } else mal++; }catch(e){ mal++; }
+  }));
+  ta.value = L.join("\n");
+  msg(ok ? `Listo: ${pl(ok, "nombre agregado", "nombres agregados")}${mal ? `; ${pl(mal, "enlace no se pudo leer", "enlaces no se pudieron leer")} (escribe el nombre a mano)` : ""}.` : "No se pudieron leer los nombres (¿sin conexión o el sitio bloquea la consulta?). Escríbelos a mano.");
+}
 /* ---- Reproductor de los vinilos: como una playlist. Cada canción puede llevar «| enlace» (YouTube, Spotify o archivo de audio) ---- */
 const REP = {pistas:[], i:-1, vid:null, suena:false, yt:null, aud:null, cola:[], api:false, err:""};
 const RE_YT = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i;
 const RE_SP = /open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|episode)\/([A-Za-z0-9]+)/i;
 const RE_AU = /^https?:\/\/[^\s]+\.(?:mp3|ogg|oga|m4a|aac|wav|flac|opus)(?:[?#]\S*)?$/i;
 function pistaDe(c){
-  const [a, ...r] = String(c).split("|"), url = r.join("|").trim(), m = a.trim().split(/\s+[—–-]\s+/), o = {titulo:m[0].trim(), artista:m.slice(1).join(" — ").trim(), url, tipo:null, ref:""};
+  const [a0, ...r] = String(c).split("|"); let a = a0, url = r.join("|").trim();
+  if(!r.length && /^https?:\/\/\S+$/i.test(a.trim())){ url = a.trim(); a = ""; }
+  const m = a.trim().split(/\s+[—–-]\s+/), o = {titulo:m[0].trim() || "Canción sin nombre", artista:m.slice(1).join(" — ").trim(), url, tipo:null, ref:""};
   let x;
   if((x = url.match(RE_YT))){ o.tipo = "yt"; o.ref = x[1]; }
   else if((x = url.match(RE_SP))){ o.tipo = "sp"; o.ref = x[1] + "/" + x[2]; }
