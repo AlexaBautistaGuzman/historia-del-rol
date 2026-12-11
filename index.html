@@ -1148,11 +1148,17 @@ function mezcla(p){
   if(vacio(r.cumple)){ const e = [...(MUNDO.eventos||[]), ...EVDB].find(x => x.tipo==="cumple" && x.pj===p.id); if(e){ r.cumple = (e.anio!=null ? pad(e.anio,4)+"-" : "")+pad(e.mes)+"-"+pad(e.dia); r._cdev = true; } }
   return r;
 }
+let FOTO_KEYS = new Set();
+async function cargarClavesFotos(){   /* si hay una foto guardada pero la ficha perdió su marca «@db», la liga de nuevo sin escribir nada */
+  if(!MUNDO.nube || !MUNDO.nubeRuta) return;
+  try{ const r = await fetch(`${String(MUNDO.nube).trim().replace(/\/+$/, "")}/${encodeURIComponent(String(MUNDO.nubeRuta).trim())}/fotos.json?shallow=true`); const o = r.ok ? await r.json() : null; if(o && typeof o === "object"){ FOTO_KEYS = new Set(Object.keys(o)); cambio(); } }catch(e){ console.warn(e); }
+}
 function aplicarDatos(){
   MUNDO.universos = BASE_UNIV.map(mezclaU).concat(UNUEVOS.map(u => ({resumen:"", info:"", ...u, nuevo:true})));
   MUNDO.personajes = BASE_PERS.map(mezcla).concat(NUEVOS.map(n => mezcla({...PLANTILLA, ...n, nuevo:true})));
   MUNDO.familias = BASE_FAM.concat(FAM_DB.map(f => ({...f, nube:true})));
   MUNDO.historias = BASE_HIST.map(h => h.resumen || !h.texto ? h : {...h, resumen:resumenDe(h.texto)}).concat(HIS_DB.map(h => ({universo:["principal"], personajes:[], resumen:"", ...h, nube:true})));
+  MUNDO.personajes.forEach(p => { if(vacio(p.foto) && FOTO_KEYS.has(llave(p.id))) p.foto = "@db"; });
   aplicarTipos();
 }
 function refrescarVista(){
@@ -1419,6 +1425,7 @@ function elegirResp(inp){
   const r = new FileReader();
   r.onload = () => {
     let d = null; try{ d = JSON.parse(r.result); }catch(e){}
+    if(d && d[MUNDO.nubeRuta] && typeof d[MUNDO.nubeRuta] === "object") d = d[MUNDO.nubeRuta];   /* también acepta lo exportado desde la consola de Firebase */
     const cols = d && typeof d === "object" && !Array.isArray(d) ? Object.entries(d).filter(([k,v]) => k !== "meta" && v && typeof v === "object").map(([k,v]) => [k, Object.keys(v).length]) : [];
     RESTP = cols.length ? {d, cols, nombre:f.name} : {error:"Ese archivo no parece un respaldo de esta página (o está vacío)."};
     if(st.tab === "historial") render(); else go("historial");
@@ -1439,9 +1446,10 @@ async function restaurar(){
   msg("Restaurando…");
   try{
     const base = String(MUNDO.nube).trim().replace(/\/+$/, ""), ruta = encodeURIComponent(String(MUNDO.nubeRuta).trim());
+    const put = async (path, v, m) => { const r = await fetch(`${base}/${ruta}/${path}.json`, {method:m, body:JSON.stringify(v)}); if(!r.ok) throw new Error(path + " HTTP " + r.status); };
     for(const [col] of RESTP.cols){
-      const r = await fetch(`${base}/${ruta}/${encodeURIComponent(col)}.json`, {method:"PATCH", body:JSON.stringify(RESTP.d[col])});
-      if(!r.ok) throw new Error(col + " HTTP " + r.status);
+      if(col === "fotos"){ const ks = Object.keys(RESTP.d[col]); let i = 0; for(const k of ks){ msg(`Restaurando fotos ${++i}/${ks.length}…`); await put("fotos/" + encodeURIComponent(k), RESTP.d[col][k], "PUT"); } }
+      else await put(encodeURIComponent(col), RESTP.d[col], "PATCH");
     }
     await logCambio("respaldo", "Restauró un respaldo (" + RESTP.nombre + ")");
     msg("Listo ✓ Recargando…"); setTimeout(() => location.reload(), 900);
@@ -1747,7 +1755,7 @@ async function initDB(){
       DBESTADO = "ok";
     } else if(MUNDO.nube && MUNDO.nubeRuta){
       BD = nubeAdapter(); DBESTADO = "ok";
-      await BD.alCambiar(); cargarHist();
+      await BD.alCambiar(); cargarHist(); cargarClavesFotos();
       setInterval(BD.alCambiar, 20000);
     } else DBESTADO = "no";
   }catch(e){ DBESTADO = "no"; }
