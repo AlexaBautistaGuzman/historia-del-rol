@@ -346,6 +346,22 @@ body.con-rep main{padding-bottom:96px}
 @media (hover:none){.tomo:hover,.tomo:focus-visible{transform:none;box-shadow:none}.tomo:hover:after{transform:translateX(-130%)}.tomo:hover:before,.tomo:focus-visible:before{filter:none}.tomo:active{transform:scale(.985);filter:brightness(1.15)}}
 @media (max-width:720px){.estante,.pila{overflow:hidden;max-width:100%}.tomo{min-width:0;max-width:100%;overflow:hidden}.tomo span:not(.rn){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:380px){.tomo{letter-spacing:.08em;font-size:.82rem;padding:0 14px}}
+/* formulario por secciones y encuadre de foto */
+.edsec[hidden]{display:none}
+.edtabs{margin:6px 0 14px;border-radius:12px}
+.fajuste{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.fmarco{width:150px;flex:0 0 150px;touch-action:none;cursor:grab;user-select:none}
+.fmarco:active{cursor:grabbing}
+.fmarco img{-webkit-user-drag:none;user-select:none}
+.fctl{flex:1 1 220px}
+.foto.fcont{background:#1d130d}
+.foto.fcont svg{display:none}
+@media (max-width:720px){.cinta{width:30px;height:104px;padding-top:8px}.cinta small{font-size:.5rem;letter-spacing:.1em}.marca{right:8px}body:not(.en-inicio) header{padding-left:42px;padding-right:42px}body:not(.en-inicio) nav{padding-left:44px;padding-right:44px}}
+/* menciones y etiquetas del diario */
+.men{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.pg .men{color:#7a1f2b}
+.dtags{margin:2px 0 4px}
+#dsug:empty{display:none}
 </style>
 </head>
 <body>
@@ -536,6 +552,7 @@ const MUNDO = {
     {id:"Seunghyun", grupo:"BIG BANG", nombre:"Seunghyun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*BLOCK B*/
     {id:"Zico", grupo:"BLOCK B", nombre:"Zico", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jaehyo", grupo:"", nombre:"Jaehyo", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*ENHYPEN*/
     {id:"Heeseung", grupo:"ENHYPEN", nombre:"Heeseung", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Jake", grupo:"ENHYPEN", nombre:"Jake", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
@@ -635,7 +652,7 @@ const MUNDO = {
     {a:"Johnny", b:"Taeyong", tipo:"novios"},
     {a:"Taeyong", b:"Ten", tipo:"hijos", hijos:["Jaemin", "Yangyang", "Changkyun", "Mark", "Sungchan"]},
     // --- Hongjoong y Seonghwa ---
-    {a:"Hongjoong", b:"seonghwa", hijos:["Maverick", "Taesan", "Sungho", "Jungmin", "Mujin", "Momo", "Jiseok", "Hanse"], adoptados:["Jiseok", "Hanse"]},
+    {a:"Hongjoong", b:"seonghwa", hijos:["Maverick", "Taesan", "Sungho", "Jungmin", "Mujin", "Momo", "Jiseok", "Hanse (el gato)"], adoptados:["Jiseok", "Hanse (el gato)"]},
     {a:"Hongjoong", b:null, hijos:["Mingi"]},
     {a:"Hongjoong", b:"Soohyuk", tipo:"hijos", hijos:["EJ"]},
     {a:"Hongjoong", b:"Loquito (Astrophel)", tipo:"amante"},
@@ -741,7 +758,7 @@ function aplicarSnap(s){
   if(v.tab === "historias" && v.sel && !MUNDO.historias.some(h => h.id === v.sel)) v.sel = null;
   if(v.tab === "universos" && v.sel && !MUNDO.universos.some(u => u.id === v.sel)) v.sel = null;
   if(v.tab === "vinilos" && v.sel && !VINS().some(x => x.id === v.sel)) v.sel = null;
-  Object.assign(st, v, {editando:false, delAsk:null});
+  Object.assign(st, v, {editando:false, delAsk:null, dedit:null});
   ANIMAR = true; render(); window.scrollTo(0, s.y || 0);
 }
 function go(tab, sel){
@@ -749,7 +766,7 @@ function go(tab, sel){
     NAV.push(snap());
     try{ history.pushState({n:NAV.length}, ""); HISTNAV = true; }catch(e){}
   }
-  st.tab = tab; st.sel = sel || null; st.ptab = "perfil"; st.editando = false; st.dpag = 0; ANIMAR = true; render(); window.scrollTo(0,0);
+  st.tab = tab; st.sel = sel || null; st.ptab = "perfil"; st.editando = false; st.dpag = 0; st.dtag = ""; st.dedit = null; DFOTO = null; DFQUITAR = false; ANIMAR = true; render(); window.scrollTo(0,0);
 }
 function volver(vacio){   /* vacio = sección a la que ir si no hay pantalla anterior */
   if(!NAV.length) return go(vacio);
@@ -818,7 +835,7 @@ function listaP(){
   const porGrupo = st.orden==="grupo", m = new Map();
   L.forEach(p => { const k = porGrupo ? (p.grupo || "Sin grupo") : ((norm(p.nombre).charAt(0) || "#").toUpperCase()); if(!m.has(k)) m.set(k,[]); m.get(k).push(p); });
   const keys = [...m.keys()].sort((x,y) => x==="Sin grupo" ? 1 : y==="Sin grupo" ? -1 : x.localeCompare(y,"es"));
-  const avat = p => { const u = fotoSrc(p); if(p.foto === "@db" && !u) setTimeout(() => cargarFoto(p.id), 0); return `<span class="av" data-pid="${esc(p.id)}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="avi">${esc((p.nombre || "?").trim().charAt(0).toUpperCase())}</span></span>`; };
+  const avat = p => { const u = fotoSrc(p); if(p.foto === "@db" && !u) setTimeout(() => cargarFoto(p.id), 0); return `<span class="av" data-pid="${esc(p.id)}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" style="${posEstilo(p)}" onerror="this.remove()">` : ""}<span class="avi">${esc((p.nombre || "?").trim().charAt(0).toUpperCase())}</span></span>`; };
   const card = p => `<div class="card click pcard" onclick="go('personajes','${p.id}')"><div class="phead">${avat(p)}<div class="pnom"><h3>${esc(p.nombre)}</h3>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}</div></div>${espDe(p).map(e => `<span class="tag">${esc(e)}</span>`).join("")}${UT(p.universo)}<p class="mute">${esc(resP(p))}</p></div>`;
   if(q) return `<p class="mute">${pl(L.length,"personaje","personajes")}</p><div class="grid">${L.map(card).join("")}</div>`;
   return `<p class="mute">${pl(L.length,"personaje","personajes")}</p>` + keys.map(k => `<h4 class="letra">${esc(k)} <small>(${m.get(k).length})</small></h4><div class="grid">${m.get(k).map(card).join("")}</div>`).join("");
@@ -878,12 +895,35 @@ function civil(p){
   return [...out].join(" · ");
 }
 const FOTO_VACIA = `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#f4fbff"/></linearGradient></defs><rect width="200" height="200" fill="url(#sk)"/><g fill="#fff"><circle cx="62" cy="48" r="14"/><circle cx="82" cy="45" r="18"/><circle cx="102" cy="52" r="12"/><rect x="50" y="52" width="64" height="12" rx="6"/></g><path d="M0 150C40 136 80 140 120 152C150 160 180 150 200 148V200H0Z" fill="#c5df86"/><path d="M0 170C50 150 110 150 200 166V200H0Z" fill="#8aa400"/></svg>`;
-function igLink(v){
-  v = String(v||"").trim(); if(!v) return "—";
-  const m = v.match(/instagram\.com\/([A-Za-z0-9._]+)/i), user = (m ? m[1] : v).replace(/^@/,"");
-  if(!/^[A-Za-z0-9._]{1,30}$/.test(user)) return esc(v);
-  return `<a class="lnk" href="https://www.instagram.com/${user}/" target="_blank" rel="noopener noreferrer">@${esc(user)}</a>`;
+/* ---- Redes y enlaces: lee @usuarios y links de Instagram, Twitter/X y de cualquier otro sitio ---- */
+const RESERV_IG = /^(p|reel|reels|tv|explore|stories|accounts|direct)$/i, RESERV_X = /^(home|i|intent|search|hashtag|share|explore|messages|notifications|settings|compose)$/i;
+function leerRedes(...campos){   /* campos: [[texto, "ig" | "tw"], ...]; el segundo dato dice de qué red es un @usuario suelto */
+  const R = {ig:[], tw:[], otros:[], texto:[]}, add = (k, v) => { if(!R[k].includes(v)) R[k].push(v); };
+  campos.forEach(([v, def]) => String(v || "").split(/[\s,;]+/).filter(Boolean).forEach(tok => {
+    const u = tok.replace(/^<|>$/g, "");
+    let m;
+    if((m = u.match(/^(?:https?:\/\/)?(?:www\.|m\.|mobile\.)?instagram\.com\/([A-Za-z0-9._]+)\/?(?:[?#].*)?$/i)) && !RESERV_IG.test(m[1])) add("ig", m[1]);
+    else if((m = u.match(/^(?:https?:\/\/)?(?:www\.|m\.|mobile\.)?(?:twitter|x)\.com\/@?([A-Za-z0-9_]{1,15})\/?(?:[?#].*)?$/i)) && !RESERV_X.test(m[1])) add("tw", m[1]);
+    else if(/^https?:\/\/\S+$/i.test(u) || /^www\.\S+\.\S+/i.test(u) || /^(?:[\w-]+\.)+[a-z]{2,}\/\S*$/i.test(u)) add("otros", /^https?:\/\//i.test(u) ? u : "https://" + u);
+    else if(def === "tw" ? /^@?[A-Za-z0-9_]{1,15}$/.test(u) : /^@?[A-Za-z0-9._]{1,30}$/.test(u)) add(def === "tw" ? "tw" : "ig", u.replace(/^@/, ""));
+    else add("texto", tok);
+  }));
+  return R;
 }
+const esLink = u => { try{ return /^https?:$/.test(new URL(u).protocol); }catch(e){ return false; } };
+const hostDe = u => { try{ return new URL(u).hostname.replace(/^www\./, ""); }catch(e){ return u; } };
+function redesFilas(p, fila){
+  const R = leerRedes([p.instagram, "ig"], [p.twitter, "tw"]);
+  const a = (href, txt) => `<a class="lnk" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`;
+  const otros = R.otros.filter(esLink).map(u => a(u, hostDe(u))).concat(R.texto.map(esc));
+  return (R.ig.length ? fila("Instagram", R.ig.map(u => a(`https://www.instagram.com/${u}/`, "@" + u)).join(" "), true) : "")
+    + (R.tw.length ? fila("Twitter / X", R.tw.map(u => a(`https://x.com/${u}`, "@" + u)).join(" "), true) : "")
+    + (otros.length ? fila("Enlaces", otros.join(" "), true) : "");
+}
+/* ---- Encuadre de la foto: se guarda como object-position (fotoPos) y object-fit (fotoModo: "cover" rellena, "contain" muestra completa) ---- */
+const posOk = v => /^\d{1,3}% \d{1,3}%$/.test(String(v || "")) ? v : "50% 50%";
+const posEstilo = p => "object-position:" + posOk(p.fotoPos);
+const fotoEstilo = p => "object-fit:" + (p.fotoModo === "contain" ? "contain" : "cover") + ";" + posEstilo(p);
 function ficha(p){
   if(st.editando) return formFicha(p);
   const fams = famsDe(p.id);
@@ -896,10 +936,9 @@ function ficha(p){
   const tabs = [["perfil","✦ Perfil"],["historia","❦ Historia"],["extra","❖ Extra"]];
   let cuerpo;
   if(st.ptab === "historia"){
-    const h = String(p.historia || "").trim(), ap = String(p.apariencia || "").trim(), pe = String(p.personalidad || "").trim(), par = parentescoHTML(p), rel = relacionesHTML(p);
+    const h = String(p.historia || "").trim(), pe = String(p.personalidad || "").trim(), par = parentescoHTML(p), rel = relacionesHTML(p);
     const hist = MUNDO.historias.filter(x => x.personajes.includes(p.id));
     cuerpo = `<div class="texto">${h ? h.split("\n\n").map(t => `<p>${esc(t)}</p>`).join("") : '<p class="mute">Aún no hay historia escrita.</p>'}</div>`
-      + (ap ? `<h3>Apariencia</h3><p>${esc(ap)}</p>` : "")
       + (pe ? `<h3>Personalidad</h3><p>${esc(pe)}</p>` : "")
       + (par ? `<h3>Parentesco</h3>${par}` : "")
       + (rel || BD ? `<h3>Relaciones</h3>${rel || '<p class="mute">Aún no hay amistades, rivalidades ni pareja actual registradas.</p>'}${BD ? formRel(p) : ""}` : "")
@@ -908,9 +947,9 @@ function ficha(p){
   } else if(st.ptab === "extra"){
     cuerpo = cuerpoDiario(p);
   } else {
-    cuerpo = `<div class="pgrid"><div class="pizq"><div class="foto">${FOTO_VACIA}${p.foto ? `<img id="fimg" ${fotoSrc(p) ? `src="${esc(fotoSrc(p))}"` : 'style="display:none"'} alt="${esc(p.nombre)}" onerror="this.style.display='none'">` : ""}</div>${frase ? `<div class="frase">${esc(frase)}</div>` : ""}</div>
+    cuerpo = `<div class="pgrid"><div class="pizq"><div class="foto${p.fotoModo === "contain" ? " fcont" : ""}">${FOTO_VACIA}${p.foto ? `<img id="fimg" ${fotoSrc(p) ? `src="${esc(fotoSrc(p))}"` : ""} style="${fotoSrc(p) ? "" : "display:none;"}${fotoEstilo(p)}" alt="${esc(p.nombre)}" onerror="this.style.display='none'">` : ""}</div>${frase ? `<div class="frase">${esc(frase)}</div>` : ""}</div>
     <div class="pder"><h2 class="pnom"><span>${esc(p.nombre)}</span></h2>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}<div class="ondas"></div>
-    ${fila("Especie", esp, true)}${String(p.estado||"").trim() ? fila("Estado", est, true) : ""}${fila("Edad", p.edad || edadDe(p.cumple))}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${String(p.instagram||"").trim() ? fila("Instagram", igLink(p.instagram), true) : ""}${vinsDe(p.id).length ? fila("Vinilos", vinsDe(p.id).map(v => `<a class="lnk" href="#" onclick="go('vinilos','${jsq(v.id)}');return false">◉ ${esc(v.titulo)}</a>`).join(" "), true) : ""}</div></div>`;
+    ${fila("Especie", esp, true)}${String(p.estado||"").trim() ? fila("Estado", est, true) : ""}${fila("Edad", p.edad || edadDe(p.cumple))}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${String(p.apariencia||"").trim() ? fila("Apariencia", p.apariencia) : ""}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${redesFilas(p, fila)}${vinsDe(p.id).length ? fila("Vinilos", vinsDe(p.id).map(v => `<a class="lnk" href="#" onclick="go('vinilos','${jsq(v.id)}');return false">◉ ${esc(v.titulo)}</a>`).join(" "), true) : ""}</div></div>`;
   }
   return `<button class="back" onclick="volver('personajes')">← Volver</button>${BD ? ` <button class="chip" onclick="st.editando=true;render()">✎ Completar datos</button>` : ""}<div class="perfil">
   <div class="ptabs">${tabs.map(t => `<button class="ptab ${t[0]===st.ptab ? "on" : ""}" onclick="setPT('${t[0]}')">${t[1]}</button>`).join("")}</div>
@@ -1099,8 +1138,9 @@ function calAnio(v){ const y = Math.round(+v); if(y>=1 && y<=9999){ st.cy = y; s
 function calHoy(){ const h = new Date(); st.cy = h.getFullYear(); st.cm = h.getMonth(); st.cd = h.getDate(); render(); }
 function irA(y,m,d){ st.cy = y; st.cm = m-1; st.cd = d; render(); window.scrollTo(0,0); }
 
-const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["civil","Estado civil (si lo dejas vacío, se toma de las uniones del árbol)"],["instagram","Instagram (@usuario)"],["foto","…o pega el enlace de una imagen"],["frase","Frase"],["resumen","Resumen (si lo dejas vacío, se arma solo con la personalidad, la historia o la apariencia)"],["apariencia","Apariencia",1],["personalidad","Personalidad",1],["historia","Historia",1]];
-const PLANTILLA = {grupo:"",universo:"principal",rol:"",trabajo:"",edad:"",estado:"",signo:"",estatura:"",cumple:"",especie:"",foto:"",instagram:"",resumen:"",apariencia:"",personalidad:"",historia:""};
+const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["apariencia","Apariencia (algo corto, ej. Tiene el cabello rojo)"],["civil","Estado civil (si lo dejas vacío, se toma de las uniones del árbol)"],["frase","Frase"],["foto","…o pega el enlace de una imagen"],["instagram","Instagram (@usuario o link)"],["twitter","Twitter / X (@usuario o link)"],["resumen","Resumen (si lo dejas vacío, se arma solo con la personalidad o la historia)",1],["personalidad","Personalidad",1],["historia","Historia",1]];
+const CAMPOS_HIST = ["resumen","personalidad","historia"];   /* van en la sección «Historia» del formulario; el resto en «Ficha» */
+const PLANTILLA = {grupo:"",universo:"principal",rol:"",trabajo:"",edad:"",estado:"",signo:"",estatura:"",cumple:"",especie:"",foto:"",fotoPos:"",fotoModo:"",instagram:"",twitter:"",resumen:"",apariencia:"",personalidad:"",historia:""};
 /* ---- Foto: se puede subir una imagen. Se reduce sola y se guarda aparte ("fotos"), así las fichas siguen ligeras. ---- */
 let FOTOS = {}, FOTO_ED = null;
 const fotoSrc = p => p.foto === "@db" ? (FOTOS[p.id] || "") : (p.foto || "");
@@ -1127,7 +1167,7 @@ async function elegirFoto(inp, clave){
   try{
     const d = await comprimirImg(f);
     FOTO_ED = {id:clave, data:d, quitar:false};
-    const im = $("#ed_prev"); if(im){ im.src = d; im.style.display = ""; }
+    const im = $("#ed_prev"); if(im){ im.src = d; im.style.display = ""; fotoPos(50, 50); }
     msg("");
   }catch(e){ msg("No pude leer esa imagen. Prueba con un JPG o PNG."); }
   inp.value = "";
@@ -1150,7 +1190,7 @@ function edadDe(c){ const x = parseCumple(c); if(!x || !x.y) return ""; const h 
 let VIN_DB = [], BD = null, FICHAS = {}, NUEVOS = [], UNUEVOS = [], UFICHAS = {}, ultimaFirma = "", UNI_DB = [], FAM_DB = [], REL_DB = [], TREL_DB = [], HIS_DB = [], HCAPS = {}, HCAPS_T = {}, HSEL = [];
 function mezcla(p){
   const o = FICHAS[llave(p.id)], r = {...p};
-  if(o) [...CAMPOS.map(c => c[0]), "cumple", "especie"].forEach(k => { if(vacio(p[k]) && !vacio(o[k])) r[k] = o[k]; });
+  if(o) [...CAMPOS.map(c => c[0]), "cumple", "especie", "fotoPos", "fotoModo"].forEach(k => { if(vacio(p[k]) && !vacio(o[k])) r[k] = o[k]; });
   if(o && sinUni(p) && !vacio(o.universo)) r.universo = o.universo;
   if(vacio(r.cumple)){ const e = [...(MUNDO.eventos||[]), ...EVDB].find(x => x.tipo==="cumple" && x.pj===p.id); if(e){ r.cumple = (e.anio!=null ? pad(e.anio,4)+"-" : "")+pad(e.mes)+"-"+pad(e.dia); r._cdev = true; } }
   return r;
@@ -1225,28 +1265,69 @@ function formFicha(p){
   const dis = k => base && !vacio(base[k]) ? "disabled" : "", nota = k => dis(k) ? ' <small class="mute">· ya definido</small>' : "";
   const val = k => vacio(cur[k]) || cur[k] === "@db" ? "" : cur[k];
   const clave = p ? p.id : "nuevo", fe = FOTO_ED && FOTO_ED.id === clave ? FOTO_ED : null, prev = fe ? (fe.quitar ? "" : fe.data) : (p ? fotoSrc(p) : "");
-  const fotoUI = () => `<div class="ef"><span>Foto${nota("foto")}</span><div class="filtros" style="align-items:center;margin:0">
-    <img id="ed_prev" alt="" ${prev ? `src="${esc(prev)}"` : ""} style="width:96px;height:96px;object-fit:cover;border-radius:12px;border:2px solid var(--gold);${prev ? "" : "display:none"}">
-    <label class="chip" style="${dis("foto") ? "opacity:.55;pointer-events:none" : ""}">📷 Subir imagen<input id="ed_file" type="file" accept="image/*" hidden ${dis("foto")} onchange="elegirFoto(this,'${jsq(clave)}')"></label>
-    ${dis("foto") ? "" : `<button class="chip" type="button" onclick="quitarFoto('${jsq(clave)}')">Quitar foto</button>`}</div>
-    <small class="mute">La imagen se reduce sola antes de guardarse.</small></div>`;
-  const campo = ([k,l,area]) => `<label class="ef"><span>${l}${nota(k)}</span>${area ? `<textarea id="ed_${k}" rows="4" ${dis(k)}>${esc(val(k))}</textarea>` : `<input id="ed_${k}" value="${esc(val(k))}" ${dis(k)}>`}</label>`;
+  const pos = posOk(cur.fotoPos), modo = cur.fotoModo === "contain" ? "contain" : "cover";
+  const fotoUI = () => `<div class="ef"><span>Foto${nota("foto")}</span>
+    <div class="fajuste"><div class="foto fmarco${modo === "contain" ? " fcont" : ""}" id="ed_marco">${FOTO_VACIA}<img id="ed_prev" alt="" ${prev ? `src="${esc(prev)}"` : ""} style="${prev ? "" : "display:none;"}object-fit:${modo};object-position:${pos}"></div>
+      <div class="fctl"><div class="row" style="margin:0 0 8px"><label class="chip" style="${dis("foto") ? "opacity:.55;pointer-events:none" : ""}">📷 Subir imagen<input id="ed_file" type="file" accept="image/*" hidden ${dis("foto")} onchange="elegirFoto(this,'${jsq(clave)}')"></label>
+        ${dis("foto") ? "" : `<button class="chip" type="button" onclick="quitarFoto('${jsq(clave)}')">Quitar foto</button>`}</div>
+        <div class="row" style="margin:0 0 8px"><button type="button" id="fm_cover" class="chip ${modo === "cover" ? "on" : ""}" onclick="fotoModo('cover')">Rellenar</button><button type="button" id="fm_contain" class="chip ${modo === "contain" ? "on" : ""}" onclick="fotoModo('contain')">Completa</button><button type="button" class="chip" onclick="fotoCentrar()">Centrar</button></div>
+        <small class="mute">Arrastra la imagen para encuadrarla. «Rellenar» llena el cuadro; «Completa» muestra toda la imagen sin recortar. La imagen se reduce sola antes de guardarse.</small></div></div>
+    <input type="hidden" id="ed_fotoPos" value="${esc(pos)}"><input type="hidden" id="ed_fotoModo" value="${modo}"></div>`;
+  const campo = ([k,l,area]) => `<label class="ef"><span>${l}${nota(k)}</span>${area ? `<textarea id="ed_${k}" rows="${k === "historia" ? 9 : 4}" ${dis(k)}>${esc(val(k))}</textarea>` : `<input id="ed_${k}" value="${esc(val(k))}" ${dis(k)}>`}</label>`;
   const cx = parseCumple(cur.cumple) || {}, dc = dis("cumple"), esps = [].concat(cur.especie||[]), unis = [].concat(cur.universo||[]);
   const uniExtra = base && sinUni(base) ? `<div class="ef"><span>Universo(s) <small class="mute">· este personaje aún no tiene universo</small></span><div>${MUNDO.universos.map(u => `<label class="chk"><input type="checkbox" name="ed_uni" value="${esc(u.id)}" ${unis.includes(u.id) ? "checked" : ""}> ${esc(u.nombre)}</label>`).join("")}</div></div>` : "";
   const cabeza = base ? "" : `<label class="ef"><span>Nombre</span><input id="ed_nombre" value="${esc(cur.nombre||"")}"></label>
     <label class="ef"><span>Grupo (elige uno o escribe uno nuevo)</span><input id="ed_grupo" list="dl_grupos" placeholder="Ej. Ateez, o un grupo nuevo…" value="${esc(cur.grupo||"")}"><datalist id="dl_grupos">${todosGrupos().map(g => `<option value="${esc(g)}">`).join("")}</datalist></label>
     <div class="ef"><span>Universo(s)</span><div>${MUNDO.universos.map(u => `<label class="chk"><input type="checkbox" name="ed_uni" value="${esc(u.id)}" ${unis.includes(u.id) ? "checked" : ""}> ${esc(u.nombre)}</label>`).join("")}</div></div>`;
+  const t = st.edT === "historia" ? "historia" : "ficha";
   return `<button class="back" onclick="cancelarEd()">← Cancelar</button><div class="card"><h3>${p ? "Completar datos de "+esc(p.nombre) : "Agregar personaje"}</h3>
   ${base ? '<p class="mute">Solo se llenan los datos que todavía están vacíos. Los que ya tienen valor están bloqueados.</p>' : ""}
+  <div class="ptabs edtabs"><button type="button" class="ptab ${t === "ficha" ? "on" : ""}" data-t="ficha" onclick="edTab('ficha')">✦ Ficha</button><button type="button" class="ptab ${t === "historia" ? "on" : ""}" data-t="historia" onclick="edTab('historia')">❦ Historia</button></div>
+  <div class="edsec" data-sec="ficha" ${t === "ficha" ? "" : "hidden"}>
   ${cabeza}${uniExtra}
   <div class="ef"><span>Cumpleaños${nota("cumple")}</span><div class="filtros"><input id="ed_cd" class="sel" type="number" min="1" max="31" placeholder="Día" value="${cx.d||""}" ${dc}>
     <select id="ed_cm" class="sel" ${dc}><option value="">Mes</option>${MESES.map((n,i) => `<option value="${i+1}" ${cx.m===i+1 ? "selected" : ""}>${n}</option>`).join("")}</select>
     <input id="ed_cy" class="sel" type="number" min="1" max="9999" placeholder="Año (opcional)" value="${cx.y||""}" ${dc}></div></div>
   <div class="ef"><span>Especie${nota("especie")}</span><div>${todasEsp().map(e => `<span class="espw"><label class="chk"><input type="checkbox" name="ed_esp" value="${esc(e)}" ${esps.includes(e) ? "checked" : ""} ${dis("especie")}> ${esc(e)}</label>${espBorrable(e) ? `<button type="button" class="chip" style="padding:0 8px;margin:0 10px 0 -4px" title="Eliminar esta especie de todos los personajes" aria-label="Eliminar la especie ${esc(e)}" onclick="borrarEsp('${jsq(e)}', this)">✕</button>` : ""}</span>`).join("")}<input id="ed_esp_otra" placeholder="¿Otra especie? Escríbela aquí (varias, separadas por coma)" ${dis("especie")} style="margin-top:8px"></div></div>
-  ${CAMPOS.map(c => (c[0] === "foto" ? fotoUI() : "") + campo(c)).join("")}
+  ${CAMPOS.filter(c => !CAMPOS_HIST.includes(c[0])).map(c => (c[0] === "foto" ? fotoUI() : "") + campo(c)).join("")}
+  </div>
+  <div class="edsec" data-sec="historia" ${t === "historia" ? "" : "hidden"}>
+  <p class="mute">Aquí van los textos largos: el resumen, la personalidad y la historia.</p>
+  ${CAMPOS.filter(c => CAMPOS_HIST.includes(c[0])).map(campo).join("")}
+  </div>
   <div class="row"><button class="chip on" onclick="guardarFicha('${p ? esc(p.id) : ""}')">Guardar</button><button class="chip" onclick="cancelarEd()">Cancelar</button>
   ${p && p.nuevo ? `<button class="del" onclick="borrarPJ('${esc(p.id)}')">${st.delAsk===p.id ? "¿Seguro? Eliminar personaje" : "Eliminar personaje"}</button>` : ""}<span id="edmsg" class="mute"></span></div></div>`;
 }
+function edTab(t){
+  st.edT = t;
+  document.querySelectorAll(".edsec").forEach(e => { e.hidden = e.dataset.sec !== t; });
+  document.querySelectorAll(".edtabs .ptab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+}
+/* ---- Encuadre de la foto: arrastra para moverla; «Rellenar» recorta, «Completa» muestra toda la imagen ---- */
+const posDe = v => { const m = String(v || "").match(/^(\d{1,3})% (\d{1,3})%$/); return m ? [Math.min(100, +m[1]), Math.min(100, +m[2])] : [50, 50]; };
+function fotoPos(x, y){
+  x = Math.round(Math.max(0, Math.min(100, x))); y = Math.round(Math.max(0, Math.min(100, y)));
+  const im = $("#ed_prev"), h = $("#ed_fotoPos"); if(im) im.style.objectPosition = x + "% " + y + "%"; if(h) h.value = x + "% " + y + "%";
+}
+function fotoCentrar(){ fotoPos(50, 50); }
+function fotoModo(m){
+  const im = $("#ed_prev"), h = $("#ed_fotoModo"), mc = $("#ed_marco");
+  if(h) h.value = m; if(im) im.style.objectFit = m; if(mc) mc.classList.toggle("fcont", m === "contain");
+  ["cover","contain"].forEach(k => { const b = $("#fm_" + k); if(b) b.classList.toggle("on", k === m); });
+}
+let FDRAG = null;
+document.addEventListener("pointerdown", e => {
+  const mc = e.target.closest && e.target.closest("#ed_marco"), im = $("#ed_prev"), h = $("#ed_fotoModo");
+  if(!mc || !im || !im.getAttribute("src") || (h && h.value === "contain")) return;
+  const [x, y] = posDe($("#ed_fotoPos").value); FDRAG = {px:e.clientX, py:e.clientY, x, y}; e.preventDefault();
+});
+document.addEventListener("pointermove", e => {
+  if(!FDRAG) return;
+  const mc = $("#ed_marco"), im = $("#ed_prev"); if(!mc || !im || !im.naturalWidth) return;
+  const bw = mc.clientWidth, bh = mc.clientHeight, k = Math.max(bw / im.naturalWidth, bh / im.naturalHeight), ox = im.naturalWidth*k - bw, oy = im.naturalHeight*k - bh;
+  fotoPos(ox > 1 ? FDRAG.x - (e.clientX - FDRAG.px) / ox * 100 : FDRAG.x, oy > 1 ? FDRAG.y - (e.clientY - FDRAG.py) / oy * 100 : FDRAG.y);
+});
+["pointerup","pointercancel"].forEach(t => document.addEventListener(t, () => { FDRAG = null; }));
 /* ---- Borrar una especie agregada desde la página (no toca las que están escritas en el archivo) ---- */
 const espBorrable = e => !(MUNDO.especies || []).some(d => norm(d) === norm(e)) && !BASE_PERS.some(b => espDe(b).some(x => norm(x) === norm(e)));
 async function borrarEsp(n, b){
@@ -1264,7 +1345,7 @@ async function borrarEsp(n, b){
     msg(`Especie «${n}» eliminada (${pl(docs.length, "personaje", "personajes")}).`);
   }catch(e){ console.warn(e); msg("No se pudo eliminar la especie. Revisa tu conexión e inténtalo otra vez."); b.textContent = "✕"; delete b.dataset.ask; }
 }
-function cancelarEd(){ st.editando = false; st.delAsk = null; FOTO_ED = null; render(); }
+function cancelarEd(){ st.editando = false; st.delAsk = null; st.edT = "ficha"; FOTO_ED = null; render(); }
 async function guardarFicha(id){
   const msg = t => { const el = $("#edmsg"); if(el) el.textContent = t; };
   const cur = id ? P(id) : null, base = cur && !cur.nuevo, d = {};
@@ -1279,6 +1360,8 @@ async function guardarFicha(id){
   const fe = FOTO_ED && FOTO_ED.id === (id || "nuevo") ? FOTO_ED : null, conFoto = !!(fe && fe.data), tenia = !!cur && cur.foto === "@db";
   if(conFoto) d.foto = "@db";
   else if(!d.foto && tenia && !(fe && fe.quitar)) d.foto = "@db";   /* conserva la foto ya subida */
+  { const fp = $("#ed_fotoPos"), fm = $("#ed_fotoModo");   /* encuadre de la foto */
+    if(!(fe && fe.quitar)){ if(fp && fp.value && fp.value !== "50% 50%") d.fotoPos = fp.value; if(fm && fm.value === "contain") d.fotoModo = "contain"; } }
   { const bp = id ? BASE_PERS.find(b => b.id === id) : null;
     if(bp && sinUni(bp)){ const u = [...document.querySelectorAll('input[name="ed_uni"]:checked')].map(x => x.value); if(u.length) d.universo = u; } }
   let idFinal = id, datos = d;
@@ -1287,8 +1370,8 @@ async function guardarFicha(id){
     if(base){ await BD.set("fichas", llave(id), d); }
     else {
       const nombre = g("nombre"), uni = [...document.querySelectorAll('input[name="ed_uni"]:checked')].map(x => x.value);
-      if(!nombre) return msg("Escribe el nombre.");
-      if(!uni.length) return msg("Elige al menos un universo.");
+      if(!nombre){ edTab("ficha"); return msg("Escribe el nombre."); }
+      if(!uni.length){ edTab("ficha"); return msg("Elige al menos un universo."); }
       const full = {nombre, grupo:g("grupo"), universo:uni, ...d}; datos = full;
       if(cur) await BD.set("nuevos", id, full);
       else { const r = await BD.add("nuevos", full); idFinal = r && (r.name || r.id); if(conFoto && idFinal) await BD.set("fotos", llave(idFinal), {d:fe.data}); }
@@ -1300,7 +1383,7 @@ async function guardarFicha(id){
     else { const tc = textoCambios(cur, datos, conFoto); if(tc) await logCambio("ficha", `Actualizó la ficha de ${nomLog}: ${tc}`, {tab:"personajes", sel:id}, detCambios(cur, datos)); }
     FOTO_ED = null;
     if(BD.alCambiar) await BD.alCambiar();
-    st.editando = false; st.delAsk = null; if(!cur) st.sel = null; render();
+    st.editando = false; st.delAsk = null; st.edT = "ficha"; if(!cur) st.sel = null; render();
   }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
 }
 async function borrarPJ(id){
@@ -1353,13 +1436,13 @@ const ICO_REC = "🔮";   /* emoji de los recuerdos compartidos: cámbialo aquí
 const ICONO_H = {personaje:"👤", ficha:"✎", universo:"🌍", evento:"📅", diario:"📖", recuerdo:ICO_REC, arbol:"🌳", relacion:"🤝", respaldo:"⬇", vinilo:"💿", historia:"📜"};
 const GRUPOS_H = [["todos","Todo"],["pj","Personajes"],["univ","Universos"],["cal","Calendario"],["diario","Diario"],["rel","Árbol y relaciones"],["hist","Historias"],["vin","Vinilos"],["resp","Respaldos"]];
 const grupoH = e => ({personaje:"pj", ficha:"pj", universo:"univ", evento:"cal", diario:"diario", recuerdo:"diario", arbol:"rel", relacion:"rel", vinilo:"vin", historia:"hist", respaldo:"resp"})[e.tipo] || "pj";
-const ETQ = {universo:"universo", rol:"rol", trabajo:"trabajo", edad:"edad", estado:"estado", estatura:"estatura", civil:"estado civil", instagram:"Instagram", foto:"foto", frase:"frase", resumen:"resumen", apariencia:"apariencia", personalidad:"personalidad", historia:"historia", cumple:"cumpleaños", especie:"especie", nombre:"nombre", grupo:"grupo", universo:"universo"};
+const ETQ = {titulo:"título", texto:"texto", fecha:"fecha", tags:"etiquetas", fotoPos:"encuadre de la foto", fotoModo:"encuadre de la foto", twitter:"Twitter / X", universo:"universo", rol:"rol", trabajo:"trabajo", edad:"edad", estado:"estado", estatura:"estatura", civil:"estado civil", instagram:"Instagram", foto:"foto", frase:"frase", resumen:"resumen", apariencia:"apariencia", personalidad:"personalidad", historia:"historia", cumple:"cumpleaños", especie:"especie", nombre:"nombre", grupo:"grupo", universo:"universo"};
 const nz = (k, v) => ["universo","especie"].includes(k) ? JSON.stringify([].concat(v == null || v === "" ? [] : v)) : String(v == null ? "" : v);
 /* Qué campos de una ficha cambiaron (para el historial) */
 /* Qué se escribió en cada campo (para el Historial). Las fotos no se guardan aquí. */
 function detCambios(prev, datos){
   const o = {};
-  Object.keys(datos).forEach(k => { if(k === "foto" || nz(k, datos[k]) === nz(k, prev[k])) return; o[k] = [].concat(datos[k]).join(", ").slice(0, 3000); });
+  Object.keys(datos).forEach(k => { if(k === "foto" || k === "fotoPos" || k === "fotoModo" || nz(k, datos[k]) === nz(k, prev[k])) return; o[k] = [].concat(datos[k]).join(", ").slice(0, 3000); });
   return o;
 }
 function textoCambios(prev, datos, conFoto){
@@ -1367,7 +1450,7 @@ function textoCambios(prev, datos, conFoto){
   if(conFoto && !cambiados.includes("foto")) cambiados.push("foto");
   const quitados = CAMPOS.map(c => c[0]).filter(k => !vacio(prev[k]) && datos[k] === undefined && (el => el && !el.disabled)($("#ed_"+k)));
   const e = k => ETQ[k] || k;
-  return [cambiados.length ? cambiados.map(e).join(", ") : "", quitados.length ? "quitó " + quitados.map(e).join(", ") : ""].filter(Boolean).join(" · ");
+  return [cambiados.length ? [...new Set(cambiados.map(e))].join(", ") : "", quitados.length ? "quitó " + quitados.map(e).join(", ") : ""].filter(Boolean).join(" · ");
 }
 async function logCambio(tipo, texto, ref, det){
   if(!BD) return;
@@ -1483,7 +1566,7 @@ function fichasPend(){
   const C = MUNDO.personajes.filter(p => !faltas(p).length && (st.filtro === "todos" || [].concat(p.universo).includes(st.filtro)));
   const ver = (pf === "completas" ? C.map(p => ({p, f:[]})) : L.filter(x => pf === "todos" || x.f.includes(pf))).sort((a, b) => b.f.length - a.f.length || String(a.p.nombre).localeCompare(String(b.p.nombre), "es"));
   const comp = MUNDO.personajes.filter(p => !faltas(p).length).length;
-  return `<div class="card"><h3>Fichas pendientes</h3><p>${pl(comp, "ficha completa", "fichas completas")} de ${MUNDO.personajes.length}. Falta algo en ${pl(L.length, "ficha", "fichas")}${st.filtro === "todos" ? "" : " de este universo"}.</p><p class="mute">Se revisa: ${REQ_F.map(c => c[1]).join(", ")}. La historia solo se avisa en cada ficha, no cuenta como pendiente. Toca una ficha para abrirla y completarla.</p></div>`
+  return `<div class="card" style="margin-bottom:16px"><h3>Fichas pendientes</h3><p>${pl(comp, "ficha completa", "fichas completas")} de ${MUNDO.personajes.length}. Falta algo en ${pl(L.length, "ficha", "fichas")}${st.filtro === "todos" ? "" : " de este universo"}.</p><p class="mute">Se revisa: ${REQ_F.map(c => c[1]).join(", ")}. La historia solo se avisa en cada ficha, no cuenta como pendiente. Toca una ficha para abrirla y completarla.</p></div>`
     + chips(uOpts(), st.filtro, "setF") + chips([["todos", "Todo (" + L.length + ")"]].concat(REQ_F.map(c => [c[0], "Sin " + c[1] + " (" + n(c[0]) + ")"])).concat([["completas", "✓ Completas (" + C.length + ")"]]), pf, "setPF")
     + `<div class="grid">${ver.map(({p, f}) => `<div class="card click" onclick="go('personajes','${jsq(p.id)}')"><h3>${esc(p.nombre)}${f.length ? "" : " <span class=\"ok\" title=\"Ficha completa\">✓</span>"}</h3><p class="mute">${esc(p.grupo || "")} · ${REQ_F.length - f.length} de ${REQ_F.length} datos</p><div>${f.map(k => `<span class="tag">${nom(k)}</span>`).join("")}${vacio(p.historia) ? '<span class="tag" style="opacity:.55">sin historia aún</span>' : ""}</div></div>`).join("")}</div>`
     + (ver.length ? "" : pf === "completas" ? '<p class="mute">Aún no hay fichas completas.</p>' : '<p class="mute">¡Todo completo por aquí! ✓</p>');
@@ -1521,10 +1604,10 @@ function busquedaGen(){
     if(!docs || typeof docs !== "object") return;
     const h = HB[col], p = PB[col];
     if(h) Object.values(docs).forEach(c => { if(c && campo(c, ["titulo","texto"])) caps.push(it(h.titulo, c.titulo || ("Capítulo " + (c.n || "")), c.texto, `go('historias','${jsq(h.id)}')`)); });
-    if(p) Object.values(docs).forEach(e => { if(e && !e.ref && campo(e, ["titulo","texto"])) dia.push(it(p.nombre, e.titulo || "", e.texto, `verPJ('${jsq(p.id)}')`)); });
+    if(p) Object.values(docs).forEach(e => { if(e && !e.ref && campo(e, ["titulo","texto","tags"])) dia.push(it(p.nombre, e.titulo || "", e.texto, `verPJ('${jsq(p.id)}')`)); });
   });
   Object.values(B.recuerdos || {}).forEach(r => {
-    if(!r || !campo(r, ["titulo","texto"])) return;
+    if(!r || !campo(r, ["titulo","texto","tags"])) return;
     const pjs = [].concat(r.pjs || []).filter(id => P(id)), pj = pjs[0];
     rec.push(it(ICO_REC + " " + (r.titulo || "Recuerdo"), pjs.map(id => P(id).nombre).join(", "), r.texto, pj ? `verPJ('${jsq(P(pj).id)}')` : ""));
   });
@@ -1549,7 +1632,7 @@ function hoyRol(){
 /* ---- Resumen automático de las historias: si no escribes resumen, se arma con el comienzo del primer capítulo ---- */
 const RES_VACIO = "Ficha pendiente de completar.";
 const rangoNom = (n, q) => { const x = norm(n); return x === q ? 0 : x.startsWith(q) ? 1 : x.split(/\s+/).some(w => w.startsWith(q)) ? 2 : x.includes(q) ? 3 : 4; };
-function resP(p){ const r = String(p.resumen || "").trim(); if(r && r !== RES_VACIO) return r; const t = [p.personalidad, p.historia, p.apariencia].find(x => String(x || "").trim()); return t ? resumenDe(String(t)) : (r || RES_VACIO); }
+function resP(p){ const r = String(p.resumen || "").trim(); if(r && r !== RES_VACIO) return r; const t = [p.personalidad, p.historia].find(x => String(x || "").trim()); return t ? resumenDe(String(t)) : (r || RES_VACIO); }
 function resumenDe(t){
   t = String(t || "").replace(/\s+/g, " ").trim(); let r = "";
   for(const s of (t.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [])){ if(r && (r + s).length > 240) break; r += s; if(r.length >= 120) break; }
@@ -1567,7 +1650,7 @@ async function autoResumen(hid){
 }
 
 /* ---- Diario de cada personaje: un libro con hojas que se voltean. Cada entrada puede llevar una foto. ---- */
-let DIARIO = {}, DFOTO = null, volteando = false;
+let DIARIO = {}, DFOTO = null, DFQUITAR = false, volteando = false, MENC = {};
 const anchoDoble = () => (window.innerWidth || 1000) >= 760;
 const dcol = id => "diario_" + llave(id);
 const pagVacia = '<div class="pg vacia"></div>', interior = '<div class="pg interior"></div>';
@@ -1577,9 +1660,16 @@ async function leerDiario(id){
   const L = await BD.lista(dcol(id)), out = [];
   await Promise.all(L.map(async e => {
     if(!e.ref){ out.push(e); return; }
-    let r = RECS[e.ref];
+    let r;
+    if(e.men && !e.rec){   /* mención en una entrada del diario de otro personaje: se lee desde allá */
+      const k = e.de + "/" + e.ref; r = MENC[k];
+      if(!r){ try{ const o = await BD.get(dcol(e.de), e.ref); if(o) r = MENC[k] = {...o, id:e.ref}; }catch(err){} }
+      if(r) out.push({...r, mencion:true, de:e.de, ptr:e.id});
+      return;
+    }
+    r = RECS[e.ref];
     if(!r){ try{ const o = await BD.get("recuerdos", e.ref); if(o) r = RECS[e.ref] = {...o, id:e.ref}; }catch(err){} }
-    if(r) out.push({...r, compartido:true, ptr:e.id});
+    if(r) out.push(e.men ? {...r, compartido:true, mencion:true, de:e.de, ptr:e.id} : {...r, compartido:true, ptr:e.id});
   }));
   return out;
 }
@@ -1591,18 +1681,76 @@ async function cargarDiario(id){
 }
 function partir(txt, primero, resto){
   txt = String(txt||"").trim(); const out = []; let max = primero;
-  while(txt.length > max){ let c = txt.lastIndexOf(" ", max); if(c < max*0.5) c = max; out.push(txt.slice(0,c).trim()); txt = txt.slice(c).trim(); max = resto; }
+  while(txt.length > max){ let c = txt.lastIndexOf(" ", max); if(c < max*0.5) c = max;
+    const m = leerMenciones(txt).find(x => x.ini < c && c < x.fin); if(m && m.ini > max*0.3) c = m.ini;   /* no cortar una @mención entre dos hojas */
+    out.push(txt.slice(0,c).trim()); txt = txt.slice(c).trim(); max = resto; }
   out.push(txt); return out;
+}
+/* ---- Etiquetas y ánimo de cada entrada ---- */
+const ETIQ_D = [["alegre","😊"],["triste","😢"],["enojo","😠"],["miedo","😨"],["amor","💗"],["nostalgia","🕰️"],["secreto","🤫"],["misterio","🌙"],["aventura","⚔️"],["calma","🌿"]];
+const etqTxt = t => { const x = ETIQ_D.find(k => k[0] === t); return (x ? x[1] + " " : "") + t; };
+const tagsDe = e => Array.isArray(e.tags) ? e.tags : (e.tags && typeof e.tags === "object" ? Object.values(e.tags) : []);
+const entradasDe = p => (DIARIO[p.id]||[]).slice().sort((x,y) => (x.t||0)-(y.t||0));
+const entradasVis = p => entradasDe(p).filter(e => !st.dtag || tagsDe(e).includes(st.dtag));
+function leerTags(){
+  const a = [...document.querySelectorAll("#dtagsel .dtg.on")].map(b => b.dataset.tag), x = $("#dtx");
+  const c = (x ? x.value : "").split(",").map(t => t.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 24)).filter(Boolean);
+  return [...new Set(a.concat(c))].slice(0, 10);
+}
+/* ---- Menciones: @Nombre (o @id) se vuelve enlace a la ficha y la entrada aparece también en su diario ---- */
+const normL = t => Array.from(String(t||"")).map(c => { const n = norm(c); return n.length === c.length ? n : c.toLowerCase(); }).join("");
+const esLetra = c => /[\p{L}\p{N}_]/u.test(c || "");
+let MEN_IDX = null, MEN_REF = null;
+function menIndice(){   /* claves normalizadas -> id. Gana el id; el nombre solo sirve si es único. Las más largas primero. */
+  if(MEN_IDX && MEN_REF === MUNDO.personajes) return MEN_IDX;
+  const porNombre = {}, L = [];
+  MUNDO.personajes.forEach(p => { L.push([normL(p.id), p.id]); (porNombre[normL(p.nombre)] = porNombre[normL(p.nombre)] || []).push(p.id); });
+  Object.entries(porNombre).forEach(([k, ids]) => { if(ids.length === 1) L.push([k, ids[0]]); });
+  const vistos = new Set(); MEN_IDX = L.filter(([k]) => k && !vistos.has(k) && vistos.add(k)).sort((a, b) => b[0].length - a[0].length); MEN_REF = MUNDO.personajes;
+  return MEN_IDX;
+}
+const tokenDe = p => { const k = normL(p.nombre), r = menIndice().find(x => x[0] === k); return r && r[1] === p.id ? p.nombre : p.id; };
+function leerMenciones(texto){
+  const t = String(texto||""), nt = normL(t), idx = menIndice(), out = [];
+  for(let i = 0; i < t.length; i++){
+    if(t[i] !== "@" || (i > 0 && esLetra(t[i-1]))) continue;
+    for(const [k, id] of idx){
+      if(nt.startsWith(k, i+1) && !esLetra(t[i+1+k.length])){ out.push({ini:i, fin:i+1+k.length, id}); i += k.length; break; }
+    }
+  }
+  return out;
+}
+const mencionesIds = texto => [...new Set(leerMenciones(texto).map(m => m.id))];
+function conMenciones(texto){
+  const t = String(texto||""); let out = "", pos = 0;
+  leerMenciones(t).forEach(m => { out += esc(t.slice(pos, m.ini)) + `<a class="men" href="#" onclick="go('personajes','${jsq(m.id)}');return false">${esc(t.slice(m.ini, m.fin))}</a>`; pos = m.fin; });
+  return out + esc(t.slice(pos));
+}
+function sugerirMencion(){
+  const ta = $("#dx"), box = $("#dsug"); if(!ta || !box) return;
+  const m = ta.value.slice(0, ta.selectionStart).match(/(?:^|[^\p{L}\p{N}_])@([^\n@]{0,30})$/u);
+  if(!m){ box.innerHTML = ""; return; }
+  const q = normL(m[1]).trim();
+  if(!q){ box.innerHTML = '<small class="mute">Sigue escribiendo el nombre…</small>'; return; }
+  const L = MUNDO.personajes.filter(x => normL(x.nombre).includes(q) || normL(x.id).includes(q))
+    .sort((a, b) => (normL(a.nombre).startsWith(q) ? 0 : 1) - (normL(b.nombre).startsWith(q) ? 0 : 1) || String(a.nombre).localeCompare(String(b.nombre), "es")).slice(0, 8);
+  box.innerHTML = L.map(x => `<button type="button" class="chip" onmousedown="event.preventDefault()" onclick="insertarMencion('${jsq(x.id)}',${m[1].length + 1})">@${esc(tokenDe(x))}${x.grupo ? ` <small class="mute">${esc(x.grupo)}</small>` : ""}</button>`).join("") || '<small class="mute">Nadie con ese nombre.</small>';
+}
+function insertarMencion(id, largo){
+  const ta = $("#dx"), x = P(id); if(!ta || !x) return;
+  const pos = ta.selectionStart, ini = pos - largo, ins = "@" + tokenDe(x) + " ";
+  ta.value = ta.value.slice(0, ini) + ins + ta.value.slice(pos); ta.focus(); ta.setSelectionRange(ini + ins.length, ini + ins.length); sugerirMencion();
 }
 function paginasDiario(p){
   const out = [{tipo:"portada"}];
-  (DIARIO[p.id]||[]).slice().sort((x,y) => (x.t||0)-(y.t||0)).forEach(e => partir(e.texto, e.foto ? 480 : 900, 1000).forEach((t,i) => out.push({tipo:"hoja", e, t, primera:i===0})));
+  entradasVis(p).forEach(e => partir(e.texto, e.foto ? 480 : 900, 1000).forEach((t,i) => out.push({tipo:"hoja", e, t, primera:i===0})));
   return out;
 }
 function hojaHTML(pg, p, i){
-  if(pg.tipo === "portada") return `<div class="pg portada"><div class="orn">✦ ❖ ✦</div><h2>Diario de<br>${esc(p.nombre)}</h2><div class="orn">⚜</div><small>${pl((DIARIO[p.id]||[]).length,"entrada","entradas")}</small></div>`;
-  const e = pg.e;
-  return `<div class="pg">${pg.primera ? `<h4>${esc(e.titulo||"Sin título")}</h4>${e.fecha ? `<small class="mute">${esc(e.fecha)}</small>` : ""}${e.compartido ? `<div class="comp">${ICO_REC} Recuerdo compartido con ${esc((e.pjs||[]).filter(q => q !== p.id).map(q => (P(q)||{nombre:q}).nombre).join(", ") || "—")}</div>` : ""}${e.foto ? `<img class="dfoto" src="${esc(e.foto)}" alt="">` : ""}` : '<small class="mute">…continúa</small>'}<p class="dtxt${pg.primera ? " cap" : ""}">${esc(pg.t)}</p><span class="pnum">${i}</span></div>`;
+  if(pg.tipo === "portada"){ const n = entradasDe(p).length, v = entradasVis(p).length; return `<div class="pg portada"><div class="orn">✦ ❖ ✦</div><h2>Diario de<br>${esc(p.nombre)}</h2><div class="orn">⚜</div><small>${st.dtag ? `${esc(etqTxt(st.dtag))} · ${v} de ${pl(n,"entrada","entradas")}` : pl(n,"entrada","entradas")}</small></div>`; }
+  const e = pg.e, tg = tagsDe(e), nom = q => (P(q)||{nombre:q}).nombre;
+  const aviso = e.mencion ? `<div class="comp">📌 Te mencionan en el diario de ${esc(nom(e.de))}</div>` : e.compartido ? `<div class="comp">${ICO_REC} Recuerdo compartido con ${esc((e.pjs||[]).filter(q => q !== p.id).map(nom).join(", ") || "—")}</div>` : "";
+  return `<div class="pg">${pg.primera ? `<h4>${esc(e.titulo||"Sin título")}</h4>${e.fecha ? `<small class="mute">${esc(e.fecha)}</small>` : ""}${tg.length ? `<div class="dtags">${tg.map(t => `<span class="tag">${esc(etqTxt(t))}</span>`).join("")}</div>` : ""}${aviso}${e.foto ? `<img class="dfoto" src="${esc(e.foto)}" alt="">` : ""}` : ""}<p class="dtxt${pg.primera ? " cap" : ""}">${conMenciones(pg.t)}</p><span class="pnum">${i}</span></div>`;
 }
 const totalSpreads = pgs => anchoDoble() ? Math.ceil((pgs.length+1)/2) : pgs.length;
 function libroHTML(p){
@@ -1641,57 +1789,137 @@ function voltear(dir){
   setTimeout(fin, 950);
 }
 function irPagina(i){ st.dpag = anchoDoble() ? Math.ceil(i/2) : i; render(); window.scrollTo(0,0); }
+function filtroDiario(p){
+  const todas = entradasDe(p), cuenta = {};
+  todas.forEach(e => tagsDe(e).forEach(t => { cuenta[t] = (cuenta[t] || 0) + 1; }));
+  const tags = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a] || a.localeCompare(b, "es"));
+  if(st.dtag && !cuenta[st.dtag]) st.dtag = "";
+  if(!tags.length) return "";
+  return `<div class="row"><span class="mute" style="align-self:center">Ver:</span><button class="chip ${!st.dtag ? "on" : ""}" onclick="setDTag('')">Todas (${todas.length})</button>${tags.map(t => `<button class="chip ${st.dtag === t ? "on" : ""}" onclick="setDTag('${jsq(t)}')">${esc(etqTxt(t))} (${cuenta[t]})</button>`).join("")}</div>`;
+}
+function refrescarDiario(p){
+  const f = $("#dfiltro"), l = $("#libro"), nv = $("#libronav"), li = $("#dlista");
+  if(f) f.innerHTML = filtroDiario(p); if(l) l.innerHTML = libroHTML(p); if(nv) nv.innerHTML = navLibro(p); if(li) li.innerHTML = listaEntradas(p);
+}
+function setDTag(t){ st.dtag = t; st.dpag = 0; const p = P(st.sel); if(p) refrescarDiario(p); }
 function cuerpoDiario(p){
   if(BD && DIARIO[p.id] === undefined) setTimeout(() => cargarDiario(p.id), 0);
   const carga = BD && DIARIO[p.id] === undefined;
-  return `<div class="libro-wrap"><div id="libro">${carga ? '<p class="mute" style="text-align:center">Abriendo el diario…</p>' : libroHTML(p)}</div><div id="libronav" class="libro-nav">${carga ? "" : navLibro(p)}</div></div>`
+  return `<div id="dfiltro">${carga ? "" : filtroDiario(p)}</div><div class="libro-wrap"><div id="libro">${carga ? '<p class="mute" style="text-align:center">Abriendo el diario…</p>' : libroHTML(p)}</div><div id="libronav" class="libro-nav">${carga ? "" : navLibro(p)}</div></div>`
     + (BD ? formDiario(p) : '<p class="mute">Para escribir en el diario hace falta conectar la nube (mira <code>nube</code> y <code>nubeRuta</code> en el archivo).</p>');
 }
-function formDiario(p){
-  const pgs = paginasDiario(p), E = (DIARIO[p.id]||[]).slice().sort((x,y) => (x.t||0)-(y.t||0));
-  const otros = MUNDO.personajes.filter(x => x.id !== p.id).sort((x,y) => String(x.nombre).localeCompare(String(y.nombre), "es"));
+function listaEntradas(p){
+  const n = entradasDe(p).length; if(!n) return "";
+  const pgs = paginasDiario(p), E = entradasVis(p), nom = q => esc((P(q)||{nombre:q}).nombre);
   const btn = (e, modo, txt, txt2) => `<button class="del" onclick="borrarEntrada('${jsq(p.id)}','${jsq(e.id)}'${modo ? `,'${modo}'` : ""})">${st.delAsk === e.id + (modo||"") ? txt2 : txt}</button>`;
-  return `<div class="card"><h3>Escribir en el diario</h3>
-  <div class="filtros"><input id="dt" class="search" placeholder="Título" maxlength="100"><input id="df" class="search" placeholder="Fecha (como quieras: 12 de marzo, año 312…)" maxlength="60"></div>
-  <label class="ef"><span>Texto</span><textarea id="dx" rows="6"></textarea></label>
-  <div class="filtros" style="align-items:center"><img id="dprev" alt="" style="display:none;width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--gold)">
-    <label class="chip">📷 Agregar foto<input type="file" accept="image/*" hidden onchange="elegirFotoDiario(this)"></label><button class="chip" type="button" onclick="quitarFotoDiario()">Quitar foto</button></div>
-  <details class="ef" style="margin:10px 0"><summary>${ICO_REC} Compartir este recuerdo con otros personajes <small class="mute" id="dcount"></small></summary>
+  return `<h4>Entradas${st.dtag ? ` · ${esc(etqTxt(st.dtag))} (${E.length} de ${n})` : ""}</h4>${E.map(e => {
+    const i = pgs.findIndex(g => g.e && g.e.id === e.id && g.primera), tg = tagsDe(e);
+    const marca = e.mencion ? ` <small class="comp">📌 mencionado en el diario de ${nom(e.de)}</small>` : e.compartido ? ` <small class="comp">${ICO_REC} con ${(e.pjs||[]).filter(q => q !== p.id).map(nom).join(", ")}</small>` : "";
+    return `<div class="evi"><div><b>${esc(e.titulo||"Sin título")}</b> <small class="mute">${esc(e.fecha||"")}</small>${tg.length ? ` <small>${tg.map(t => esc(etqTxt(t))).join(" · ")}</small>` : ""}${marca}</div> <button class="chip" onclick="irPagina(${i})">Ir</button>${e.mencion ? "" : `<button class="chip" onclick="editarEntrada('${jsq(p.id)}','${jsq(e.id)}')">✎ Editar</button>`}${e.mencion ? btn(e, "quitar", "Quitar de este diario", "¿Seguro? Quitar") : e.compartido ? btn(e, "quitar", "Quitar de este diario", "¿Seguro? Quitar") + btn(e, "todos", "Eliminar para todos", "¿Seguro? Eliminar") : btn(e, "", "Eliminar", "¿Seguro? Eliminar")}</div>`; }).join("")}`;
+}
+function editarEntrada(id, eid){
+  st.dedit = eid; DFOTO = null; DFQUITAR = false; render();
+  setTimeout(() => { const f = $("#dform"); if(f) f.scrollIntoView({behavior:"smooth", block:"start"}); }, 60);
+}
+function cancelarEdEntrada(){ st.dedit = null; DFOTO = null; DFQUITAR = false; render(); }
+function formDiario(p){
+  const ed = st.dedit ? entradasDe(p).find(x => x.id === st.dedit && !x.mencion) : null;
+  const otros = MUNDO.personajes.filter(x => x.id !== p.id).sort((x,y) => String(x.nombre).localeCompare(String(y.nombre), "es"));
+  const prev = DFOTO || (!DFQUITAR && ed && ed.foto ? ed.foto : ""), act = ed ? tagsDe(ed) : [], extra = act.filter(t => !ETIQ_D.some(x => x[0] === t)).join(", ");
+  const compartir = `<details class="ef" style="margin:10px 0"><summary>${ICO_REC} Compartir este recuerdo con otros personajes <small class="mute" id="dcount"></small></summary>
     <p class="mute" style="margin:6px 0">Se guarda una sola vez y aparece en el diario de cada personaje que elijas.</p>
     <input id="dsq" class="search" placeholder="Buscar personaje…" oninput="filtrarComp(this.value)" style="margin:4px 0 8px">
-    <div id="dsl" style="max-height:210px;overflow:auto;margin-bottom:12px">${otros.map(x => `<label class="chk" data-n="${esc(norm(x.nombre + " " + x.id))}"><input type="checkbox" name="dshare" value="${esc(x.id)}" onchange="contarComp()"> ${esc(x.nombre)}${x.grupo ? ` <small class="mute">${esc(x.grupo)}</small>` : ""}</label>`).join("")}</div></details>
-  <div class="row"><button class="chip on" onclick="guardarEntrada('${jsq(p.id)}')">Agregar al diario</button><span id="dmsg" class="mute"></span></div>
-  ${E.length ? `<h4>Entradas</h4>${E.map(e => { const i = pgs.findIndex(g => g.e && g.e.id === e.id && g.primera); return `<div class="evi"><div><b>${esc(e.titulo||"Sin título")}</b> <small class="mute">${esc(e.fecha||"")}</small>${e.compartido ? ` <small class="comp">${ICO_REC} con ${esc((e.pjs||[]).filter(q => q !== p.id).map(q => (P(q)||{nombre:q}).nombre).join(", "))}</small>` : ""}</div> <button class="chip" onclick="irPagina(${i})">Ir</button>${e.compartido ? btn(e, "quitar", "Quitar de este diario", "¿Seguro? Quitar") + btn(e, "todos", "Eliminar para todos", "¿Seguro? Eliminar") : btn(e, "", "Eliminar", "¿Seguro? Eliminar")}</div>`; }).join("")}` : ""}</div>`;
+    <div id="dsl" style="max-height:210px;overflow:auto;margin-bottom:12px">${otros.map(x => `<label class="chk" data-n="${esc(norm(x.nombre + " " + x.id))}"><input type="checkbox" name="dshare" value="${esc(x.id)}" onchange="contarComp()"> ${esc(x.nombre)}${x.grupo ? ` <small class="mute">${esc(x.grupo)}</small>` : ""}</label>`).join("")}</div></details>`;
+  return `<div class="card" id="dform"><h3>${ed ? "Editando «" + esc(ed.titulo || "Sin título") + "»" : "Escribir en el diario"}</h3>
+  ${ed && ed.compartido ? `<p class="mute">${ICO_REC} Es un recuerdo compartido: los cambios se verán en el diario de todos los que lo comparten.</p>` : ""}
+  <div class="filtros"><input id="dt" class="search" placeholder="Título" maxlength="100" value="${esc(ed ? ed.titulo : "")}"><input id="df" class="search" placeholder="Fecha (como quieras: 12 de marzo, año 312…)" maxlength="60" value="${esc(ed ? ed.fecha || "" : "")}"></div>
+  <label class="ef"><span>Texto <small class="mute">· escribe @ y un nombre para mencionar a alguien</small></span><textarea id="dx" rows="6" oninput="sugerirMencion()" onkeyup="sugerirMencion()" onclick="sugerirMencion()">${esc(ed ? ed.texto || "" : "")}</textarea></label>
+  <div id="dsug" class="row" style="margin:-4px 0 10px"></div>
+  <div class="filtros" style="align-items:center"><img id="dprev" alt="" ${prev ? `src="${esc(prev)}"` : ""} style="${prev ? "" : "display:none;"}width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--gold)">
+    <label class="chip">📷 ${ed ? "Cambiar foto" : "Agregar foto"}<input type="file" accept="image/*" hidden onchange="elegirFotoDiario(this)"></label><button class="chip" type="button" onclick="quitarFotoDiario()">Quitar foto</button></div>
+  <div class="ef"><span>Etiquetas y ánimo</span><div class="row" id="dtagsel" style="margin:4px 0 8px">${ETIQ_D.map(([t, em]) => `<button type="button" class="chip dtg ${act.includes(t) ? "on" : ""}" data-tag="${t}" onclick="this.classList.toggle('on')">${em} ${t}</button>`).join("")}</div><input id="dtx" placeholder="Otras etiquetas (separadas por coma)" value="${esc(extra)}"></div>
+  ${ed ? "" : compartir}
+  <div class="row"><button class="chip on" onclick="guardarEntrada('${jsq(p.id)}')">${ed ? "Guardar cambios" : "Agregar al diario"}</button>${ed ? '<button class="chip" onclick="cancelarEdEntrada()">Cancelar</button>' : ""}<span id="dmsg" class="mute"></span></div>
+  <div id="dlista">${listaEntradas(p)}</div></div>`;
 }
 function filtrarComp(v){ const q = norm(v).trim(); document.querySelectorAll("#dsl label").forEach(l => { l.style.display = q && !l.dataset.n.includes(q) ? "none" : ""; }); }
 function contarComp(){ const n = document.querySelectorAll('input[name="dshare"]:checked').length, el = $("#dcount"); if(el) el.textContent = n ? "· " + pl(n, "elegido", "elegidos") : ""; }
 async function elegirFotoDiario(inp){
   const f = inp.files && inp.files[0]; if(!f) return;
-  try{ DFOTO = await comprimirImg(f, 600); const im = $("#dprev"); if(im){ im.src = DFOTO; im.style.display = ""; } }
+  try{ DFOTO = await comprimirImg(f, 600); DFQUITAR = false; const im = $("#dprev"); if(im){ im.src = DFOTO; im.style.display = ""; } }
   catch(e){ const m = $("#dmsg"); if(m) m.textContent = "No pude leer esa imagen. Prueba con un JPG o PNG."; }
   inp.value = "";
 }
-function quitarFotoDiario(){ DFOTO = null; const im = $("#dprev"); if(im){ im.removeAttribute("src"); im.style.display = "none"; } }
+function quitarFotoDiario(){ DFOTO = null; DFQUITAR = true; const im = $("#dprev"); if(im){ im.removeAttribute("src"); im.style.display = "none"; } }
+/* Mantiene los avisos de mención: cada persona mencionada recibe un aviso {ref, men, de} en su diario */
+async function quitarPunteroMen(q, eid){
+  const L = await BD.lista(dcol(q));
+  for(const x of L.filter(x => x.men && x.ref === eid)) await BD.del(dcol(q), x.id);
+  delete DIARIO[q];
+}
+async function syncMenciones(de, eid, rec, t, prev, next){
+  for(const q of next.filter(x => !prev.includes(x))){ const ptr = {ref:eid, t, men:1, de}; if(rec) ptr.rec = 1; await BD.add(dcol(q), ptr); delete DIARIO[q]; }
+  for(const q of prev.filter(x => !next.includes(x))) await quitarPunteroMen(q, eid);
+}
+const nomsP = ids => ids.map(q => (P(q)||{nombre:q}).nombre).join(", ");
 async function guardarEntrada(id){
   const msg = t => { const el = $("#dmsg"); if(el) el.textContent = t; };
-  const titulo = $("#dt").value.trim(), fecha = $("#df").value.trim(), texto = $("#dx").value.trim();
-  const otros = [...document.querySelectorAll('input[name="dshare"]:checked')].map(x => x.value);
-  if(!titulo && !texto && !DFOTO) return msg("Escribe algo o agrega una foto.");
-  const p = P(id), i0 = paginasDiario(p).length, d = {titulo: titulo || "Sin título", fecha, texto, t: Date.now()};
-  if(DFOTO) d.foto = DFOTO;
+  const titulo = $("#dt").value.trim(), fecha = $("#df").value.trim(), texto = $("#dx").value.trim(), tags = leerTags();
+  const ed = st.dedit ? (DIARIO[id]||[]).find(x => x.id === st.dedit && !x.mencion) : null;
+  const otros = ed ? [] : [...document.querySelectorAll('input[name="dshare"]:checked')].map(x => x.value);
+  const foto = DFOTO || (ed && !DFQUITAR ? ed.foto : null);
+  if(!titulo && !texto && !foto) return msg("Escribe algo o agrega una foto.");
+  const p = P(id), tit = titulo || "Sin título";
   try{
-    if(otros.length){
-      const pjs = [id, ...otros], r = await BD.add("recuerdos", {...d, pjs, autor:id}), rid = r && (r.name || r.id);
-      if(!rid) throw new Error("sin id");
-      for(const q of pjs){ await BD.add(dcol(q), {ref:rid, t:d.t}); if(q !== id) delete DIARIO[q]; }
-      RECS[rid] = {...d, pjs, autor:id, id:rid};
-      await logCambio("recuerdo", `Agregó el recuerdo compartido «${d.titulo}» (${pjs.map(q => (P(q)||{nombre:q}).nombre).join(", ")})`, {tab:"personajes", sel:id});
+    if(ed){
+      const cambios = {};
+      if((ed.titulo||"") !== tit) cambios.titulo = tit;
+      if((ed.fecha||"") !== fecha) cambios.fecha = fecha || "(vacía)";
+      if((ed.texto||"") !== texto) cambios.texto = texto;
+      if(JSON.stringify(tagsDe(ed)) !== JSON.stringify(tags)) cambios.tags = tags.join(", ") || "(sin etiquetas)";
+      const fotoCambio = (ed.foto||"") !== (foto||"");
+      if(!Object.keys(cambios).length && !fotoCambio){ st.dedit = null; DFOTO = null; DFQUITAR = false; return render(); }
+      const comp = !!ed.compartido, partes = comp ? (ed.pjs && ed.pjs.length ? ed.pjs : [id]) : [id], autor = comp ? (ed.autor || id) : id;
+      const doc = {...ed}; ["id","compartido","ptr","mencion","de"].forEach(k => delete doc[k]);
+      Object.assign(doc, {titulo:tit, fecha, texto, editado:Date.now()});
+      if(foto) doc.foto = foto; else delete doc.foto;
+      if(tags.length) doc.tags = tags; else delete doc.tags;
+      const menN = mencionesIds(texto).filter(q => !partes.includes(q));
+      if(menN.length) doc.men = menN; else delete doc.men;
+      if(comp){ await BD.set("recuerdos", ed.id, doc); RECS[ed.id] = {...doc, id:ed.id}; partes.forEach(q => { if(q !== id) delete DIARIO[q]; }); }
+      else { await BD.set(dcol(id), ed.id, doc); delete MENC[id + "/" + ed.id]; }
+      await syncMenciones(autor, ed.id, comp, doc.t, ed.men || [], menN);
+      if(fotoCambio) cambios.foto = foto ? "cambiada" : "quitada";
+      await logCambio(comp ? "recuerdo" : "diario", comp ? `Editó el recuerdo compartido «${tit}»` : `Editó «${tit}» en el diario de ${p.nombre}`, {tab:"personajes", sel:id}, cambios);
+      st.dtag = st.dtag && tags.includes(st.dtag) ? st.dtag : "";
+      DIARIO[id] = await leerDiario(id);
+      const i = paginasDiario(p).findIndex(g => g.e && g.e.id === ed.id && g.primera);
+      st.dpag = i < 0 ? 0 : (anchoDoble() ? Math.ceil(i/2) : i);
     } else {
-      await BD.add(dcol(id), d);
-      await logCambio("diario", `Escribió «${d.titulo}» en el diario de ${p.nombre}`, {tab:"personajes", sel:id});
+      st.dtag = "";
+      const i0 = paginasDiario(p).length, d = {titulo:tit, fecha, texto, t:Date.now()};
+      if(foto) d.foto = foto; if(tags.length) d.tags = tags;
+      if(otros.length){
+        const pjs = [id, ...otros], men = mencionesIds(texto).filter(q => !pjs.includes(q)), cuerpo = {...d, pjs, autor:id};
+        if(men.length) cuerpo.men = men;
+        const r = await BD.add("recuerdos", cuerpo), rid = r && (r.name || r.id);
+        if(!rid) throw new Error("sin id");
+        for(const q of pjs){ await BD.add(dcol(q), {ref:rid, t:d.t}); if(q !== id) delete DIARIO[q]; }
+        for(const q of men){ await BD.add(dcol(q), {ref:rid, t:d.t, men:1, de:id, rec:1}); delete DIARIO[q]; }
+        RECS[rid] = {...cuerpo, id:rid};
+        await logCambio("recuerdo", `Agregó el recuerdo compartido «${tit}» (${nomsP(pjs)})${men.length ? " · menciona a " + nomsP(men) : ""}`, {tab:"personajes", sel:id});
+      } else {
+        const men = mencionesIds(texto).filter(q => q !== id); if(men.length) d.men = men;
+        const r = await BD.add(dcol(id), d), eid = r && (r.name || r.id);
+        if(men.length && !eid) throw new Error("sin id");
+        for(const q of men){ await BD.add(dcol(q), {ref:eid, t:d.t, men:1, de:id}); delete DIARIO[q]; }
+        await logCambio("diario", `Escribió «${tit}» en el diario de ${p.nombre}${men.length ? " · menciona a " + nomsP(men) : ""}`, {tab:"personajes", sel:id});
+      }
+      DIARIO[id] = await leerDiario(id);
+      st.dpag = anchoDoble() ? Math.ceil(i0/2) : i0;
     }
-    DIARIO[id] = await leerDiario(id); DFOTO = null; st.dpag = anchoDoble() ? Math.ceil(i0/2) : i0; render();
-  }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
+    DFOTO = null; DFQUITAR = false; st.dedit = null; render();
+  }catch(e){ console.warn(e); msg("No se pudo guardar. Revisa tu conexión."); }
 }
 async function borrarEntrada(id, eid, modo){
   const k = eid + (modo || "");
@@ -1699,24 +1927,31 @@ async function borrarEntrada(id, eid, modo){
   st.delAsk = null;
   const e = (DIARIO[id]||[]).find(x => x.id === eid), nom = (P(id) || {nombre:id}).nombre, tit = e ? e.titulo : "?";
   try{
-    if(e && e.compartido){
+    if(e && e.mencion){
+      await BD.del(dcol(id), e.ptr);
+      await logCambio("diario", `Quitó «${tit}» (donde lo mencionan) del diario de ${nom}`, {tab:"personajes", sel:id});
+    } else if(e && e.compartido){
       if(modo === "todos"){
         for(const q of (e.pjs && e.pjs.length ? e.pjs : [id])){ const L = await BD.lista(dcol(q)); for(const x of L.filter(x => x.ref === eid)) await BD.del(dcol(q), x.id); delete DIARIO[q]; }
+        for(const q of (e.men || [])) await quitarPunteroMen(q, eid);
         await BD.del("recuerdos", eid); delete RECS[eid];
         await logCambio("recuerdo", `Eliminó para todos el recuerdo compartido «${tit}»`, {tab:"personajes", sel:id});
       } else {
         await BD.del(dcol(id), e.ptr);
         const resto = (e.pjs || []).filter(q => q !== id);
-        if(resto.length){ const cuerpo = {...e}; delete cuerpo.id; delete cuerpo.compartido; delete cuerpo.ptr; cuerpo.pjs = resto; await BD.set("recuerdos", eid, cuerpo); RECS[eid] = {...cuerpo, id:eid}; }
-        else { await BD.del("recuerdos", eid); delete RECS[eid]; }
+        if(resto.length){ const cuerpo = {...e}; ["id","compartido","ptr","mencion","de"].forEach(k => delete cuerpo[k]); cuerpo.pjs = resto; await BD.set("recuerdos", eid, cuerpo); RECS[eid] = {...cuerpo, id:eid}; }
+        else { for(const q of (e.men || [])) await quitarPunteroMen(q, eid); await BD.del("recuerdos", eid); delete RECS[eid]; }
         await logCambio("recuerdo", `Quitó el recuerdo compartido «${tit}» del diario de ${nom}`, {tab:"personajes", sel:id});
       }
     } else {
       await BD.del(dcol(id), eid);
+      for(const q of ((e && e.men) || [])) await quitarPunteroMen(q, eid);
+      delete MENC[id + "/" + eid];
       await logCambio("diario", `Eliminó la entrada «${tit}» del diario de ${nom}`, {tab:"personajes", sel:id});
     }
     DIARIO[id] = await leerDiario(id);
-  }catch(err){}
+  }catch(err){ console.warn(err); }
+  if(st.dedit === eid) st.dedit = null;
   st.dpag = 0; render();
 }
 
