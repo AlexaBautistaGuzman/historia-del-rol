@@ -226,6 +226,7 @@ main,header,nav{position:relative;z-index:2}
 @media (max-width:720px){.arco{height:290px}.estante{grid-template-columns:minmax(0,1fr);padding:14px 10px}.pila,.costado{min-width:0}.tomo{width:100%!important;margin-left:0!important;min-width:0;padding:0 14px;letter-spacing:.08em;font-size:.9rem}.tomo:hover,.tomo:focus-visible{transform:none}.polilla{display:none}}
 @media (prefers-reduced-motion:reduce){.mano,.llama,.brillo,.polilla,.polilla g,#polvo i,.abre{animation:none!important}.tomo{transition:none!important}#polvo{display:none}}
 .nota .mute{color:#7a5a3a}.nota .chip.on{background:#5a1f28;color:#f0e4c8;border-color:#5a1f28}
+.hdet{margin:4px 0 0 1.4em;font-size:.88rem}.hdet b{font-weight:600}
 .bq{display:flex;gap:6px;margin:10px 0 4px}.bq input{flex:1;min-width:0;font:inherit;padding:5px 12px;border:1px solid #8a6a35;border-radius:999px;background:#f7ecd0;color:#46301a}.bq .chip{padding:4px 12px}
 .hoy{text-align:left;margin-top:8px;padding-top:6px;border-top:1px dashed #8a6a35;font-size:.92rem}.hoy b{display:block;margin-top:6px}.hoy p{margin:.2em 0}.hoy small{color:#7a5a3a;font-style:italic;margin-right:5px}
 mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;border-radius:3px;padding:0 2px}
@@ -341,6 +342,10 @@ body.con-rep main{padding-bottom:96px}
 .pl:hover{background:var(--acc);color:var(--onacc)}
 .capt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 6px;border-bottom:1px dashed var(--line)}
 .capt h3{margin:0}.capb{display:flex;gap:6px}
+.tag.sinuni{opacity:.75;border-style:dashed}
+@media (hover:none){.tomo:hover,.tomo:focus-visible{transform:none;box-shadow:none}.tomo:hover:after{transform:translateX(-130%)}.tomo:hover:before,.tomo:focus-visible:before{filter:none}.tomo:active{transform:scale(.985);filter:brightness(1.15)}}
+@media (max-width:720px){.estante,.pila{overflow:hidden;max-width:100%}.tomo{min-width:0;max-width:100%;overflow:hidden}.tomo span:not(.rn){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:380px){.tomo{letter-spacing:.08em;font-size:.82rem;padding:0 14px}}
 </style>
 </head>
 <body>
@@ -532,9 +537,9 @@ const MUNDO = {
     /*BLOCK B*/
     {id:"Zico", grupo:"BLOCK B", nombre:"Zico", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*ENHYPEN*/
-    {id:"Heeseung", grupo:"ENHYPEN", nombre:"Heeseung", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
-    {id:"Jake", grupo:"ENHYPEN", nombre:"Jake", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
-    {id:"Sunghoon", grupo:"ENHYPEN", nombre:"Sunghoon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Heeseung", grupo:"ENHYPEN", nombre:"Heeseung", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jake", grupo:"ENHYPEN", nombre:"Jake", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Sunghoon", grupo:"ENHYPEN", nombre:"Sunghoon", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*TWS*/
     {id:"Dohoon", grupo:"TWS", nombre:"Dohoon", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Youngjae tws", grupo:"TWS", nombre:"Youngjae", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
@@ -721,7 +726,8 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 const U1 = id => (MUNDO.universos.find(u => u.id === id) || {nombre:""}).nombre;
 const U = id => [].concat(id).map(U1).join(" ");
-const UT = id => [].concat(id).map(i => `<span class="tag">${esc(U1(i))}</span>`).join("");
+const UT = id => { const L = [].concat(id).filter(i => i && U1(i)); return L.length ? L.map(i => `<span class="tag">${esc(U1(i))}</span>`).join("") : '<span class="tag sinuni">Sin universo</span>'; };
+const sinUni = p => ![].concat(p.universo || []).some(i => i && MUNDO.universos.some(u => u.id === i));
 const P = id => MUNDO.personajes.find(p => p.id === id) || MUNDO.personajes.find(p => String(p.id).trim().toLowerCase() === String(id||"").trim().toLowerCase());
 const TABS = [["inicio","❦ Librero"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"],["vinilos","Vinilos"],["historial","Historial"],["buscar","Buscar"],["fichas","Fichas pendientes"]];
 let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null, editando:false, vista:"todo", qfam:"", edArb:false, relAbierta:false, dpag:0, hf:"todos", hn:50};
@@ -770,7 +776,7 @@ function render(){
 }
 let ultimaTab = null, ANIMAR = false;
 const uOpts = () => [["todos","Todos"]].concat(MUNDO.universos.map(u => [u.id,u.nombre]));
-const byU = arr => st.filtro === "todos" ? arr : arr.filter(x => [].concat(x.universo).includes(st.filtro));
+const byU = arr => st.filtro === "todos" ? arr : st.filtro === "__sin" ? arr.filter(sinUni) : arr.filter(x => [].concat(x.universo).includes(st.filtro));
 
 const pl = (n,s,p) => n + " " + (n===1 ? s : p);
 const TOMOS = [["universos","Universos","◈","#6b1f2a","#3a0d16",.94,"0px"],["mapa","Mapa","✥","#2f4a36","#1a2d20",.88,"20px"],["personajes","Personajes","❦","#2a3558","#151c36",.97,"6px"],["historias","Historias","✎","#7a4a2a","#47270f",.9,"26px"],["calendario","Calendario","☾","#4b2b5c","#2b1637",.95,"4px"],["familias","Árbol genealógico","⚘","#74601f","#473a0e",.92,"16px"],["historial","Historial","⌛","#3d4a52","#20292f",.86,"30px"]];
@@ -914,7 +920,7 @@ function personajes(){
   if(st.editando==="nuevo" && !st.sel) return formFicha(null);
   if(st.sel) return ficha(P(st.sel));
   const opt = (v,t,cur) => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(t)}</option>`;
-  return (BD ? '<div class="row"><button class="chip on" onclick="st.editando=\'nuevo\';render()">＋ Agregar personaje</button></div>' : "") + chips(uOpts(), st.filtro, "setF") + `<div class="filtros"><input id="q" class="search" type="search" placeholder="Buscar personaje…" value="${esc(st.q)}" oninput="buscarP(this.value)" aria-label="Buscar personaje">
+  return (BD ? '<div class="row"><button class="chip on" onclick="st.editando=\'nuevo\';render()">＋ Agregar personaje</button></div>' : "") + chips(uOpts().concat(MUNDO.personajes.some(sinUni) ? [["__sin", "Sin universo (" + MUNDO.personajes.filter(sinUni).length + ")"]] : []), st.filtro, "setF") + `<div class="filtros"><input id="q" class="search" type="search" placeholder="Buscar personaje…" value="${esc(st.q)}" oninput="buscarP(this.value)" aria-label="Buscar personaje">
   <select class="sel" onchange="setG(this.value)" aria-label="Grupo">${opt("todos","Todos los grupos",st.grupo)}${todosGrupos().map(g => opt(g,g,st.grupo)).join("")}</select>
   <select class="sel" onchange="setE(this.value)" aria-label="Especie">${opt("todas","Todas las especies",st.esp)}${todasEsp().map(e => opt(e,e,st.esp)).join("")}</select>
   <select class="sel" onchange="setO(this.value)" aria-label="Ordenar">${opt("az","Orden A–Z",st.orden)}${opt("grupo","Agrupar por grupo",st.orden)}</select>
@@ -1145,6 +1151,7 @@ let VIN_DB = [], BD = null, FICHAS = {}, NUEVOS = [], UNUEVOS = [], UFICHAS = {}
 function mezcla(p){
   const o = FICHAS[llave(p.id)], r = {...p};
   if(o) [...CAMPOS.map(c => c[0]), "cumple", "especie"].forEach(k => { if(vacio(p[k]) && !vacio(o[k])) r[k] = o[k]; });
+  if(o && sinUni(p) && !vacio(o.universo)) r.universo = o.universo;
   if(vacio(r.cumple)){ const e = [...(MUNDO.eventos||[]), ...EVDB].find(x => x.tipo==="cumple" && x.pj===p.id); if(e){ r.cumple = (e.anio!=null ? pad(e.anio,4)+"-" : "")+pad(e.mes)+"-"+pad(e.dia); r._cdev = true; } }
   return r;
 }
@@ -1225,12 +1232,13 @@ function formFicha(p){
     <small class="mute">La imagen se reduce sola antes de guardarse.</small></div>`;
   const campo = ([k,l,area]) => `<label class="ef"><span>${l}${nota(k)}</span>${area ? `<textarea id="ed_${k}" rows="4" ${dis(k)}>${esc(val(k))}</textarea>` : `<input id="ed_${k}" value="${esc(val(k))}" ${dis(k)}>`}</label>`;
   const cx = parseCumple(cur.cumple) || {}, dc = dis("cumple"), esps = [].concat(cur.especie||[]), unis = [].concat(cur.universo||[]);
+  const uniExtra = base && sinUni(base) ? `<div class="ef"><span>Universo(s) <small class="mute">· este personaje aún no tiene universo</small></span><div>${MUNDO.universos.map(u => `<label class="chk"><input type="checkbox" name="ed_uni" value="${esc(u.id)}" ${unis.includes(u.id) ? "checked" : ""}> ${esc(u.nombre)}</label>`).join("")}</div></div>` : "";
   const cabeza = base ? "" : `<label class="ef"><span>Nombre</span><input id="ed_nombre" value="${esc(cur.nombre||"")}"></label>
     <label class="ef"><span>Grupo (elige uno o escribe uno nuevo)</span><input id="ed_grupo" list="dl_grupos" placeholder="Ej. Ateez, o un grupo nuevo…" value="${esc(cur.grupo||"")}"><datalist id="dl_grupos">${todosGrupos().map(g => `<option value="${esc(g)}">`).join("")}</datalist></label>
     <div class="ef"><span>Universo(s)</span><div>${MUNDO.universos.map(u => `<label class="chk"><input type="checkbox" name="ed_uni" value="${esc(u.id)}" ${unis.includes(u.id) ? "checked" : ""}> ${esc(u.nombre)}</label>`).join("")}</div></div>`;
   return `<button class="back" onclick="cancelarEd()">← Cancelar</button><div class="card"><h3>${p ? "Completar datos de "+esc(p.nombre) : "Agregar personaje"}</h3>
   ${base ? '<p class="mute">Solo se llenan los datos que todavía están vacíos. Los que ya tienen valor están bloqueados.</p>' : ""}
-  ${cabeza}
+  ${cabeza}${uniExtra}
   <div class="ef"><span>Cumpleaños${nota("cumple")}</span><div class="filtros"><input id="ed_cd" class="sel" type="number" min="1" max="31" placeholder="Día" value="${cx.d||""}" ${dc}>
     <select id="ed_cm" class="sel" ${dc}><option value="">Mes</option>${MESES.map((n,i) => `<option value="${i+1}" ${cx.m===i+1 ? "selected" : ""}>${n}</option>`).join("")}</select>
     <input id="ed_cy" class="sel" type="number" min="1" max="9999" placeholder="Año (opcional)" value="${cx.y||""}" ${dc}></div></div>
@@ -1271,6 +1279,8 @@ async function guardarFicha(id){
   const fe = FOTO_ED && FOTO_ED.id === (id || "nuevo") ? FOTO_ED : null, conFoto = !!(fe && fe.data), tenia = !!cur && cur.foto === "@db";
   if(conFoto) d.foto = "@db";
   else if(!d.foto && tenia && !(fe && fe.quitar)) d.foto = "@db";   /* conserva la foto ya subida */
+  { const bp = id ? BASE_PERS.find(b => b.id === id) : null;
+    if(bp && sinUni(bp)){ const u = [...document.querySelectorAll('input[name="ed_uni"]:checked')].map(x => x.value); if(u.length) d.universo = u; } }
   let idFinal = id, datos = d;
   try{
     if(conFoto && id) await BD.set("fotos", llave(id), {d:fe.data});
@@ -1286,8 +1296,8 @@ async function guardarFicha(id){
     if(conFoto && idFinal) FOTOS[idFinal] = fe.data;
     if(id && tenia && d.foto !== "@db"){ delete FOTOS[id]; try{ await BD.del("fotos", llave(id)); }catch(e){} }
     const nomLog = cur ? cur.nombre : datos.nombre;
-    if(!cur) await logCambio("personaje", `Agregó el personaje «${nomLog}»`, {tab:"personajes", sel:idFinal});
-    else { const tc = textoCambios(cur, datos, conFoto); if(tc) await logCambio("ficha", `Actualizó la ficha de ${nomLog}: ${tc}`, {tab:"personajes", sel:id}); }
+    if(!cur) await logCambio("personaje", `Agregó el personaje «${nomLog}»`, {tab:"personajes", sel:idFinal}, detCambios({}, datos));
+    else { const tc = textoCambios(cur, datos, conFoto); if(tc) await logCambio("ficha", `Actualizó la ficha de ${nomLog}: ${tc}`, {tab:"personajes", sel:id}, detCambios(cur, datos)); }
     FOTO_ED = null;
     if(BD.alCambiar) await BD.alCambiar();
     st.editando = false; st.delAsk = null; if(!cur) st.sel = null; render();
@@ -1343,9 +1353,15 @@ const ICO_REC = "🔮";   /* emoji de los recuerdos compartidos: cámbialo aquí
 const ICONO_H = {personaje:"👤", ficha:"✎", universo:"🌍", evento:"📅", diario:"📖", recuerdo:ICO_REC, arbol:"🌳", relacion:"🤝", respaldo:"⬇", vinilo:"💿", historia:"📜"};
 const GRUPOS_H = [["todos","Todo"],["pj","Personajes"],["univ","Universos"],["cal","Calendario"],["diario","Diario"],["rel","Árbol y relaciones"],["hist","Historias"],["vin","Vinilos"],["resp","Respaldos"]];
 const grupoH = e => ({personaje:"pj", ficha:"pj", universo:"univ", evento:"cal", diario:"diario", recuerdo:"diario", arbol:"rel", relacion:"rel", vinilo:"vin", historia:"hist", respaldo:"resp"})[e.tipo] || "pj";
-const ETQ = {rol:"rol", trabajo:"trabajo", edad:"edad", estado:"estado", estatura:"estatura", civil:"estado civil", instagram:"Instagram", foto:"foto", frase:"frase", resumen:"resumen", apariencia:"apariencia", personalidad:"personalidad", historia:"historia", cumple:"cumpleaños", especie:"especie", nombre:"nombre", grupo:"grupo", universo:"universo"};
+const ETQ = {universo:"universo", rol:"rol", trabajo:"trabajo", edad:"edad", estado:"estado", estatura:"estatura", civil:"estado civil", instagram:"Instagram", foto:"foto", frase:"frase", resumen:"resumen", apariencia:"apariencia", personalidad:"personalidad", historia:"historia", cumple:"cumpleaños", especie:"especie", nombre:"nombre", grupo:"grupo", universo:"universo"};
 const nz = (k, v) => ["universo","especie"].includes(k) ? JSON.stringify([].concat(v == null || v === "" ? [] : v)) : String(v == null ? "" : v);
 /* Qué campos de una ficha cambiaron (para el historial) */
+/* Qué se escribió en cada campo (para el Historial). Las fotos no se guardan aquí. */
+function detCambios(prev, datos){
+  const o = {};
+  Object.keys(datos).forEach(k => { if(k === "foto" || nz(k, datos[k]) === nz(k, prev[k])) return; o[k] = [].concat(datos[k]).join(", ").slice(0, 3000); });
+  return o;
+}
 function textoCambios(prev, datos, conFoto){
   const cambiados = Object.keys(datos).filter(k => nz(k, datos[k]) !== nz(k, prev[k]));
   if(conFoto && !cambiados.includes("foto")) cambiados.push("foto");
@@ -1353,9 +1369,9 @@ function textoCambios(prev, datos, conFoto){
   const e = k => ETQ[k] || k;
   return [cambiados.length ? cambiados.map(e).join(", ") : "", quitados.length ? "quitó " + quitados.map(e).join(", ") : ""].filter(Boolean).join(" · ");
 }
-async function logCambio(tipo, texto, ref){
+async function logCambio(tipo, texto, ref, det){
   if(!BD) return;
-  const t = Date.now(), e = {t, tipo, texto}; if(ref && ref.sel) e.ref = ref;
+  const t = Date.now(), e = {t, tipo, texto}; if(ref && ref.sel) e.ref = ref; if(det && Object.keys(det).length) e.det = det;
   try{
     const r = await BD.add("historial", e);
     if(!BD.vivo) HIST.push({...e, id:(r && (r.name || r.id)) || "h"+t});
@@ -1392,7 +1408,7 @@ function historial(){
   ver.forEach(e => {
     const k = diaKey(e.t); if(k !== dia){ dia = k; filas += `<h4 style="margin:14px 0 4px">${diaLabel(e.t)}</h4>`; }
     const ir = e.ref && irOk(e.ref) ? `<button class="chip" onclick="go('${jsq(e.ref.tab)}','${jsq(e.ref.sel)}')">Ir</button>` : "";
-    filas += `<div class="hrow ${e.tipo !== "respaldo" && (e.t||0) > resp ? "nuevo" : ""}"><div>${ICONO_H[e.tipo] || "•"} ${esc(e.texto)}</div><span><small class="mute">${fmtH(e.t)}</small> ${ir}</span></div>`;
+    filas += `<div class="hrow ${e.tipo !== "respaldo" && (e.t||0) > resp ? "nuevo" : ""}"><div>${ICONO_H[e.tipo] || "•"} ${esc(e.texto)}${e.det ? `<div class="hdet mute">${Object.entries(e.det).map(([k, v]) => `<div><b>${esc(ETQ[k] || k)}:</b> ${esc(String(v).length > 160 ? String(v).slice(0, 160) + "…" : v)}</div>`).join("")}</div>` : ""}</div><span><small class="mute">${fmtH(e.t)}</small> ${ir}</span></div>`;
   });
   const cardResp = MUNDO.nube ? `<div class="card"><h3>Respaldo</h3><p>${resp ? `Último respaldo: ${fmtF(resp)} (${hace(resp)}).` : "Todavía no has descargado ningún respaldo desde aquí."}</p>
     <p class="${n ? "" : "mute"}"><b>${n}</b> ${n === 1 ? "cambio" : "cambios"} desde entonces${n ? " · conviene descargar uno." : " · todo está respaldado ✓"}</p>
@@ -1457,7 +1473,7 @@ async function restaurar(){
 }
 
 /* ---- Fichas pendientes: qué le falta a cada personaje. Para cambiar qué se revisa, edita esta lista [campo, nombre] ---- */
-const REQ_F = [["foto","foto"],["cumple","cumpleaños"],["especie","especie"]];
+const REQ_F = [["universo","universo"],["foto","foto"],["cumple","cumpleaños"],["especie","especie"]];
 const faltas = p => REQ_F.filter(c => vacio(p[c[0]])).map(c => c[0]);
 function setPF(v){ st.pf = v; render(); }
 function fichasPend(){
@@ -1711,8 +1727,8 @@ function nubeAdapter(){
   const lista = o => Object.entries(o||{}).map(([id,v]) => ({...v, id}));
   const n = {
     add: (col,d) => fetch(url(col), {method:"POST", body:JSON.stringify(d)}).then(J),
-    set: (col,id,d) => fetch(url(col,id), {method:"PUT", body:JSON.stringify(d)}).then(J),
-    del: (col,id) => fetch(url(col,id), {method:"DELETE"}).then(J),
+    set: (col,id,d) => id ? fetch(url(col,id), {method:"PUT", body:JSON.stringify(d)}).then(J) : Promise.reject({code:"id", message:"id vacío: no se escribe para no pisar toda la colección"}),
+    del: (col,id) => id ? fetch(url(col,id), {method:"DELETE"}).then(J) : Promise.reject({code:"id", message:"id vacío: no se borra para no eliminar toda la colección"}),
     get: (col,id) => fetch(url(col,id)).then(J),
     lista: col => fetch(url(col)).then(J).then(lista),
     recientes: (col,n) => fetch(url(col) + "?orderBy=" + encodeURIComponent('"$key"') + "&limitToLast=" + n).then(J).then(lista)
