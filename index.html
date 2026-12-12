@@ -554,7 +554,6 @@ const MUNDO = {
     {id:"Seunghyun", grupo:"BIG BANG", nombre:"Seunghyun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*BLOCK B*/
     {id:"Zico", grupo:"BLOCK B", nombre:"Zico", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
-    {id:"Jaehyo", grupo:"BLOCK B", nombre:"Jaehyo", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*ENHYPEN*/
     {id:"Heeseung", grupo:"ENHYPEN", nombre:"Heeseung", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Jake", grupo:"ENHYPEN", nombre:"Jake", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
@@ -602,6 +601,22 @@ const MUNDO = {
     /*Ekator*/
     {id:"Lukas", grupo:"Ekator", nombre:"Lukas", universo:"principal", rol:"Gemelo 1", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Matthew e", grupo:"Ekator", nombre:"Matthew", universo:"principal", rol:"Gemelo 2", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
   ],
   historias: [],
@@ -878,7 +893,7 @@ function civil(p){
     if(a === p.id) out.add(T[t] + ((P(b)||{nombre:b}).nombre));
     else if(b === p.id) out.add(T[t] + ((P(a)||{nombre:a}).nombre));
   });
-  todasRel().forEach(r => { if(r.a !== p.id && r.b !== p.id) return; const t = TIPOS_REL[r.tipo], lab = r.tipo === "pareja" ? "Novio de" : (t && t.civil ? t.t : ""); if(!lab) return; const o = r.a === p.id ? r.b : r.a; out.add(lab + " " + ((P(o)||{nombre:o}).nombre)); });
+  todasRel().forEach(r => { if(r.a !== p.id && r.b !== p.id) return; if(r.soloA && r.a !== p.id) return; const t = TIPOS_REL[r.tipo], lab = r.tipo === "pareja" ? "Novio de" : (t && t.civil ? t.t : ""); if(!lab) return; const o = r.a === p.id ? r.b : r.a; out.add(lab + " " + ((P(o)||{nombre:o}).nombre)); });
   return [...out].join(" · ");
 }
 const FOTO_VACIA = `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#f4fbff"/></linearGradient></defs><rect width="200" height="200" fill="url(#sk)"/><g fill="#fff"><circle cx="62" cy="48" r="14"/><circle cx="82" cy="45" r="18"/><circle cx="102" cy="52" r="12"/><rect x="50" y="52" width="64" height="12" rx="6"/></g><path d="M0 150C40 136 80 140 120 152C150 160 180 150 200 148V200H0Z" fill="#c5df86"/><path d="M0 170C50 150 110 150 200 166V200H0Z" fill="#8aa400"/></svg>`;
@@ -913,7 +928,7 @@ const posEstilo = p => "object-position:" + posOk(p.fotoPos);
 const fotoEstilo = p => "object-fit:" + (p.fotoModo === "contain" ? "contain" : "cover") + ";" + posEstilo(p);
 function ficha(p){
   if(st.editando) return formFicha(p);
-  const fams = famsDe(p.id);
+  const fams = famOrigen(p.id);
   if(p.foto === "@db" && !FOTOS[p.id]) setTimeout(() => cargarFoto(p.id), 0);
   const fila = (lab, val, raw) => `<div class="fila"><span class="lab">${lab}</span><span class="val">${raw ? val : esc(val || "—")}</span></div>`;
   const ne = norm(p.estado), cls = ne.startsWith("viv") ? "vivo" : /^(muert|fallec)/.test(ne) ? "muerto" : "otro";
@@ -2300,6 +2315,17 @@ function descender(raiz){
 }
 const descendientes = id => { const out = new Set(), U = unionesTodas(), cola = [id]; while(cola.length){ const x = cola.shift(); U.forEach(u => { if(u.a === x || u.b === x) u.hijos.forEach(c => { if(!out.has(c)){ out.add(c); cola.push(c); } }); }); } return out; };
 const famUniones = f => f.raiz ? descender(f.raiz) : (f.uniones || []);
+/* Familia de origen: la familia donde la persona sale como hijo/a (o adoptado/a). Si hay varias, gana la que arranca en uno de sus padres; si no, la más pequeña. */
+function famOrigen(id){
+  const x = idc(id), padres = unionesTodas().filter(u => [...(u.hijos||[]), ...(u.adoptados||[])].some(c => idc(c) === x));
+  if(!padres.length) return [];
+  const pid = new Set(padres.flatMap(u => [u.a, u.b]).filter(Boolean).map(idc));
+  const C = MUNDO.familias.filter(g => famUniones(g).some(u => padres.some(q => idc(q.a) === idc(u.a) && (q.b ? idc(q.b) : "") === (u.b ? idc(u.b) : ""))));
+  if(!C.length) return [];
+  const directas = C.filter(g => g.raiz && pid.has(idc(g.raiz)));
+  if(directas.length) return directas.slice(0, 1);
+  return [C.slice().sort((m, n) => famUniones(m).length - famUniones(n).length)[0]];
+}
 const famsDe = id => { const x = idc(id); return MUNDO.familias.filter(g => famUniones(g).some(u => [u.a, u.b, ...(u.hijos||[])].some(y => y && idc(y) === x))); };
 const TT = {matrimonio:{s:"⚭",c:"matrimonio",t:"Casados",l:""}, hijos:{s:"⚯",c:"hijos",t:"Tuvieron hijos sin ser pareja",l:"tuvieron hijos"}, ex:{s:"⚬",c:"ex",t:"Ex pareja",l:"ex pareja"}, divorcio:{s:"⚮",c:"divorcio",t:"Divorciados",l:"divorciados"}, amante:{s:"♡",c:"amante",t:"Amantes",l:"amantes"}, novios:{s:"⚘", c:"novio", t:"Novios", l:"novios"}};
 /* vista: "todo" · "solo" (sin parejas) · "g1" hijos · "g2" nietos · "g3" bisnietos (los filtros por generación no muestran parejas) */
@@ -2550,19 +2576,19 @@ function todasRel(){
     const a = limpia(r.a) ? idc(limpia(r.a)) : "", b = limpia(r.b) ? idc(limpia(r.b)) : "";
     if(!a || !b || a === b || !TIPOS_REL[r.tipo]) return;
     const k = [a, b].sort().join("|") + "|" + r.tipo;
-    if(!mapa.has(k)) mapa.set(k, {a, b, tipo:r.tipo, nota:limpia(r.nota), id:r.id, src:r.src});
+    if(!mapa.has(k)) mapa.set(k, {a, b, tipo:r.tipo, nota:limpia(r.nota), id:r.id, src:r.src, soloA:!!r.soloA});
   });
   return [...mapa.values()];
 }
 function relacionesHTML(p){
   const R = todasRel().filter(r => r.a === p.id || r.b === p.id);
   return Object.entries(TIPOS_REL).map(([k,v]) => [v, R.filter(r => r.tipo === k)]).filter(([,L]) => L.length).map(([v,L]) => `<div class="fila"><span class="lab">${v.s} ${v.pl}</span><span class="val">${L.map(r => { const o = r.a === p.id ? r.b : r.a;
-    return `<span class="relchip">${P(o) ? `<button class="chip" onclick="go('personajes','${jsq(P(o).id)}')">${esc(P(o).nombre)}</button>` : `<span class="tag">${esc(o)}</span>`}${r.nota ? ` <small class="mute">${esc(r.nota)}</small>` : ""}${BD && r.src === "nube" ? ` <a href="#" class="relx" title="Quitar" onclick="quitarRel('${jsq(r.id)}');return false">${st.delAsk === "r:"+r.id ? "¿Seguro?" : "✕"}</a>` : ""}</span>`; }).join(" ")}</span></div>`).join("");
+    return `<span class="relchip">${P(o) ? `<button class="chip" onclick="go('personajes','${jsq(P(o).id)}')">${esc(P(o).nombre)}</button>` : `<span class="tag">${esc(o)}</span>`}${r.nota ? ` <small class="mute">${esc(r.nota)}</small>` : ""}${BD && r.src === "nube" && (r.tipo === "pareja" || (TIPOS_REL[r.tipo] && TIPOS_REL[r.tipo].civil)) ? ` <a href="#" class="relx" title="Elegir si el estado civil sale en ambas fichas o solo en la de ${esc(nombreDe(r.a))}" onclick="alternarSoloRel('${jsq(r.id)}');return false">${r.soloA ? "💍 solo ficha de " + esc(nombreDe(r.a)) : "💍 ambas fichas"}</a>` : ""}${BD && r.src === "nube" ? ` <a href="#" class="relx" title="Quitar" onclick="quitarRel('${jsq(r.id)}');return false">${st.delAsk === "r:"+r.id ? "¿Seguro?" : "✕"}</a>` : ""}</span>`; }).join(" ")}</span></div>`).join("");
 }
 function formRel(p){
   return `<details class="ef" ${st.relAbierta ? "open" : ""} style="margin:10px 0"><summary>＋ Agregar relación</summary>${listaPJ()}
   <div class="filtros" style="margin-top:8px"><select id="rl_t" class="sel" aria-label="Tipo de relación">${Object.entries(TIPOS_REL).map(([k,v]) => `<option value="${k}">${v.t}</option>`).join("")}</select>
-  <input id="rl_p" class="search" list="dl_pj" placeholder="Con quién (elige o escribe su id)" style="flex:1 1 200px"><input id="rl_n" class="search" placeholder="Nota (opcional)" maxlength="80" style="flex:1 1 160px"><button class="chip on" onclick="agregarRel('${jsq(p.id)}')">Agregar</button></div>${tiposRelHTML(p.id)}<span id="rlmsg" class="mute"></span></details>`;
+  <input id="rl_p" class="search" list="dl_pj" placeholder="Con quién (elige o escribe su id)" style="flex:1 1 200px"><input id="rl_n" class="search" placeholder="Nota (opcional)" maxlength="80" style="flex:1 1 160px"><button class="chip on" onclick="agregarRel('${jsq(p.id)}')">Agregar</button></div><label class="mute" style="display:block;margin-top:6px"><input type="checkbox" id="rl_amb" checked> Mostrar el estado civil en ambas fichas (si lo desmarcas, solo sale en la ficha de ${esc(p.nombre)}; solo aplica a «Pareja actual» o tipos que cuentan como estado civil)</label>${tiposRelHTML(p.id)}<span id="rlmsg" class="mute"></span></details>`;
 }
 async function agregarRel(id){
   const msg = t => { const el = $("#rlmsg"); if(el) el.textContent = t; };
@@ -2570,7 +2596,7 @@ async function agregarRel(id){
   if(!o) return msg("No encontré a esa persona. Elígela de la lista o escribe su id.");
   if(o.id === id) return msg("Una persona no puede tener una relación consigo misma.");
   if(todasRel().some(r => r.tipo === t && [r.a, r.b].sort().join("|") === [id, o.id].sort().join("|"))) return msg("Esa relación ya existe.");
-  const d = {a:id, b:o.id, tipo:t}; if(nota) d.nota = nota;
+  const d = {a:id, b:o.id, tipo:t}; if(nota) d.nota = nota; if($("#rl_amb") && !$("#rl_amb").checked) d.soloA = true;
   try{
     const res = await BD.add("relaciones", d), rid = res && (res.name || res.id);
     if(!rid) throw new Error("sin id");
@@ -2578,6 +2604,12 @@ async function agregarRel(id){
     await logCambio("relacion", `Agregó una ${TIPOS_REL[t].t.toLowerCase()} entre ${nombreDe(id)} y ${o.nombre}`, {tab:"personajes", sel:id});
     st.relAbierta = true; if(BD.alCambiar) await BD.alCambiar(); render();
   }catch(e){ msg("No se pudo guardar. Revisa tu conexión."); }
+}
+async function alternarSoloRel(rid){
+  st.relAbierta = true;
+  const x = REL_DB.find(y => y.id === rid); if(!x || !BD) return;
+  const d = {a:x.a, b:x.b, tipo:x.tipo}; if(x.nota) d.nota = x.nota; if(!x.soloA) d.soloA = true;
+  try{ await BD.set("relaciones", rid, d); x.soloA = !!d.soloA; if(BD.alCambiar) await BD.alCambiar(); render(); }catch(e){ const el = $("#rlmsg"); if(el) el.textContent = "No se pudo guardar. Revisa tu conexión."; }
 }
 async function quitarRel(rid){
   st.relAbierta = true;
