@@ -227,6 +227,8 @@ main,header,nav{position:relative;z-index:2}
 @media (prefers-reduced-motion:reduce){.mano,.llama,.brillo,.polilla,.polilla g,#polvo i,.abre{animation:none!important}.tomo{transition:none!important}#polvo{display:none}}
 .nota .mute{color:#7a5a3a}.nota .chip.on{background:#5a1f28;color:#f0e4c8;border-color:#5a1f28}
 .hdet{margin:4px 0 0 1.4em;font-size:.88rem}.hdet b{font-weight:600}
+.lfoto{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin:8px 0}
+.mud{border-left:2px solid var(--acc);margin:6px 0 10px 8px;padding-left:16px}.mudi{position:relative;display:flex;gap:8px;margin:10px 0}.mudi::before{content:"";position:absolute;left:-23px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--acc)}.mudb{margin-left:8px}.mudb .chip{padding:0 8px}
 .bq{display:flex;gap:6px;margin:10px 0 4px}.bq input{flex:1;min-width:0;font:inherit;padding:5px 12px;border:1px solid #8a6a35;border-radius:999px;background:#f7ecd0;color:#46301a}.bq .chip{padding:4px 12px}
 .hoy{text-align:left;margin-top:8px;padding-top:6px;border-top:1px dashed #8a6a35;font-size:.92rem}.hoy b{display:block;margin-top:6px}.hoy p{margin:.2em 0}.hoy small{color:#7a5a3a;font-style:italic;margin-right:5px}
 mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;border-radius:3px;padding:0 2px}
@@ -552,7 +554,7 @@ const MUNDO = {
     {id:"Seunghyun", grupo:"BIG BANG", nombre:"Seunghyun", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*BLOCK B*/
     {id:"Zico", grupo:"BLOCK B", nombre:"Zico", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
-    {id:"Jaehyo", grupo:"", nombre:"Jaehyo", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
+    {id:"Jaehyo", grupo:"BLOCK B", nombre:"Jaehyo", universo:"principal", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     /*ENHYPEN*/
     {id:"Heeseung", grupo:"ENHYPEN", nombre:"Heeseung", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Jake", grupo:"ENHYPEN", nombre:"Jake", universo:"", rol:"", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", foto:"", instagram:"", especie:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
@@ -600,22 +602,6 @@ const MUNDO = {
     /*Ekator*/
     {id:"Lukas", grupo:"Ekator", nombre:"Lukas", universo:"principal", rol:"Gemelo 1", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
     {id:"Matthew e", grupo:"Ekator", nombre:"Matthew", universo:"principal", rol:"Gemelo 2", trabajo:"", edad:"", estado:"", signo:"", estatura:"", cumple:"", especie:"", foto:"", instagram:"", resumen:"Ficha pendiente de completar.", apariencia:"", personalidad:"", historia:""},
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   ],
   historias: [],
@@ -746,7 +732,7 @@ const U = id => [].concat(id).map(U1).join(" ");
 const UT = id => { const L = [].concat(id).filter(i => i && U1(i)); return L.length ? L.map(i => `<span class="tag">${esc(U1(i))}</span>`).join("") : '<span class="tag sinuni">Sin universo</span>'; };
 const sinUni = p => ![].concat(p.universo || []).some(i => i && MUNDO.universos.some(u => u.id === i));
 const P = id => MUNDO.personajes.find(p => p.id === id) || MUNDO.personajes.find(p => String(p.id).trim().toLowerCase() === String(id||"").trim().toLowerCase());
-const TABS = [["inicio","❦ Librero"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["calendario","Calendario"],["familias","Árbol genealógico"],["vinilos","Vinilos"],["historial","Historial"],["buscar","Buscar"],["fichas","Fichas pendientes"]];
+const TABS = [["inicio","❦ Librero"],["universos","Universos"],["mapa","Mapa"],["personajes","Personajes"],["historias","Historias"],["lugares","Lugares"],["calendario","Calendario"],["familias","Árbol genealógico"],["vinilos","Vinilos"],["historial","Historial"],["buscar","Buscar"],["fichas","Fichas pendientes"]];
 let st = {tab:"inicio", sel:null, filtro:"todos", fam:(MUNDO.familias[0]||{}).id, anio:null, mes:0, q:"", grupo:"todos", esp:"todas", orden:"az", ptab:"perfil", cy:new Date().getFullYear(), cm:new Date().getMonth(), cd:null, delAsk:null, editando:false, vista:"todo", qfam:"", edArb:false, relAbierta:false, dpag:0, hf:"todos", hn:50};
 
 /* ---- Navegación: el botón ← (y el "atrás" del navegador o del celular) regresa a la pantalla anterior ---- */
@@ -757,6 +743,7 @@ function aplicarSnap(s){
   if(v.tab === "personajes" && v.sel && !P(v.sel)) v.sel = null;
   if(v.tab === "historias" && v.sel && !MUNDO.historias.some(h => h.id === v.sel)) v.sel = null;
   if(v.tab === "universos" && v.sel && !MUNDO.universos.some(u => u.id === v.sel)) v.sel = null;
+  if(v.tab === "lugares" && v.sel && !(MUNDO.lugares||[]).some(l => l.id === v.sel)) v.sel = null;
   if(v.tab === "vinilos" && v.sel && !VINS().some(x => x.id === v.sel)) v.sel = null;
   Object.assign(st, v, {editando:false, delAsk:null, dedit:null});
   ANIMAR = true; render(); window.scrollTo(0, s.y || 0);
@@ -786,7 +773,7 @@ function render(){
   $("#title").textContent = MUNDO.titulo; $("#sub").textContent = MUNDO.subtitulo;
   $("#nav").innerHTML = TABS.map(t => `<button class="${t[0]===st.tab?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
   document.body.classList.toggle("en-inicio", st.tab === "inicio");
-  const v = {inicio, universos, mapa, personajes, historias, calendario, familias, vinilos, historial, buscar:busquedaGen, fichas:fichasPend}[st.tab];
+  const v = {inicio, universos, mapa, personajes, historias, lugares, calendario, familias, vinilos, historial, buscar:busquedaGen, fichas:fichasPend}[st.tab];
   $("#view").innerHTML = v();
   if((ANIMAR || (ultimaTab !== null && ultimaTab !== st.tab)) && st.tab !== "inicio" && ultimaTab !== null){ const w = $("#view"); w.classList.remove("abre"); void w.offsetWidth; w.classList.add("abre"); sonPagina(); }
   ANIMAR = false; ultimaTab = st.tab;
@@ -796,7 +783,7 @@ const uOpts = () => [["todos","Todos"]].concat(MUNDO.universos.map(u => [u.id,u.
 const byU = arr => st.filtro === "todos" ? arr : st.filtro === "__sin" ? arr.filter(sinUni) : arr.filter(x => [].concat(x.universo).includes(st.filtro));
 
 const pl = (n,s,p) => n + " " + (n===1 ? s : p);
-const TOMOS = [["universos","Universos","◈","#6b1f2a","#3a0d16",.94,"0px"],["mapa","Mapa","✥","#2f4a36","#1a2d20",.88,"20px"],["personajes","Personajes","❦","#2a3558","#151c36",.97,"6px"],["historias","Historias","✎","#7a4a2a","#47270f",.9,"26px"],["calendario","Calendario","☾","#4b2b5c","#2b1637",.95,"4px"],["familias","Árbol genealógico","⚘","#74601f","#473a0e",.92,"16px"],["historial","Historial","⌛","#3d4a52","#20292f",.86,"30px"]];
+const TOMOS = [["universos","Universos","◈","#6b1f2a","#3a0d16",.94,"0px"],["mapa","Mapa","✥","#2f4a36","#1a2d20",.88,"20px"],["personajes","Personajes","❦","#2a3558","#151c36",.97,"6px"],["historias","Historias","✎","#7a4a2a","#47270f",.9,"26px"],["lugares","Lugares","⌂","#2f5a5a","#18302f",.92,"12px"],["calendario","Calendario","☾","#4b2b5c","#2b1637",.95,"4px"],["familias","Árbol genealógico","⚘","#74601f","#473a0e",.92,"16px"],["historial","Historial","⌛","#3d4a52","#20292f",.86,"30px"]];
 const RELOJ = `<svg class="reloj" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#1b100a" stroke="#c9a45c" stroke-width="4"/><circle cx="60" cy="60" r="47" fill="#ead9b3" stroke="#7a5a2a" stroke-width="2"/><g stroke="#4a2c1e" stroke-width="2.4">${Array.from({length:12}, (_,i) => `<line x1="60" y1="${i%3?17:15}" x2="60" y2="${i%3?21:23}" transform="rotate(${i*30} 60 60)"/>`).join("")}</g>
 <g class="mano" id="rh" style="--t:43200s"><line x1="60" y1="60" x2="60" y2="35" stroke="#2a170e" stroke-width="4" stroke-linecap="round"/></g><g class="mano" id="rm" style="--t:3600s"><line x1="60" y1="60" x2="60" y2="24" stroke="#2a170e" stroke-width="2.6" stroke-linecap="round"/></g><g class="mano seg" id="rs" style="--t:60s"><line x1="60" y1="66" x2="60" y2="20" stroke="#8a1f2e" stroke-width="1.2"/></g><circle cx="60" cy="60" r="3.5" fill="#c9a45c"/></svg>`;
 const POLILLA = `<svg class="polilla" viewBox="0 0 40 30" aria-hidden="true"><g fill="#cdb98a"><ellipse cx="10" cy="12" rx="10" ry="7"/><ellipse cx="30" cy="12" rx="10" ry="7"/><ellipse cx="12" cy="21" rx="6" ry="4"/><ellipse cx="28" cy="21" rx="6" ry="4"/></g><rect x="19" y="6" width="2" height="20" fill="#6b5a3a"/></svg>`;
@@ -939,6 +926,7 @@ function ficha(p){
     const h = String(p.historia || "").trim(), pe = String(p.personalidad || "").trim(), par = parentescoHTML(p), rel = relacionesHTML(p);
     const hist = MUNDO.historias.filter(x => x.personajes.includes(p.id));
     cuerpo = `<div class="texto">${h ? h.split("\n\n").map(t => `<p>${esc(t)}</p>`).join("") : '<p class="mute">Aún no hay historia escrita.</p>'}</div>`
+      + mudanzasHTML(p)
       + (pe ? `<h3>Personalidad</h3><p>${esc(pe)}</p>` : "")
       + (par ? `<h3>Parentesco</h3>${par}` : "")
       + (rel || BD ? `<h3>Relaciones</h3>${rel || '<p class="mute">Aún no hay amistades, rivalidades ni pareja actual registradas.</p>'}${BD ? formRel(p) : ""}` : "")
@@ -949,7 +937,7 @@ function ficha(p){
   } else {
     cuerpo = `<div class="pgrid"><div class="pizq"><div class="foto${p.fotoModo === "contain" ? " fcont" : ""}">${FOTO_VACIA}${p.foto ? `<img id="fimg" ${fotoSrc(p) ? `src="${esc(fotoSrc(p))}"` : ""} style="${fotoSrc(p) ? "" : "display:none;"}${fotoEstilo(p)}" alt="${esc(p.nombre)}" onerror="this.style.display='none'">` : ""}</div>${frase ? `<div class="frase">${esc(frase)}</div>` : ""}</div>
     <div class="pder"><h2 class="pnom"><span>${esc(p.nombre)}</span></h2>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}<div class="ondas"></div>
-    ${fila("Especie", esp, true)}${String(p.estado||"").trim() ? fila("Estado", est, true) : ""}${fila("Edad", p.edad || edadDe(p.cumple))}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${String(p.apariencia||"").trim() ? fila("Apariencia", p.apariencia) : ""}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${redesFilas(p, fila)}${vinsDe(p.id).length ? fila("Vinilos", vinsDe(p.id).map(v => `<a class="lnk" href="#" onclick="go('vinilos','${jsq(v.id)}');return false">◉ ${esc(v.titulo)}</a>`).join(" "), true) : ""}</div></div>`;
+    ${fila("Especie", esp, true)}${String(p.estado||"").trim() ? fila("Estado", est, true) : ""}${fila("Edad", p.edad || edadDe(p.cumple))}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${String(p.apariencia||"").trim() ? fila("Apariencia", p.apariencia) : ""}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${redesFilas(p, fila)}${vinsDe(p.id).length ? fila("Vinilos", vinsDe(p.id).map(v => `<a class="lnk" href="#" onclick="go('vinilos','${jsq(v.id)}');return false">◉ ${esc(v.titulo)}</a>`).join(" "), true) : ""}${lugsDe(p.id).length ? fila("Casas donde ha vivido", lugsDe(p.id).map(l => `<a class="lnk" href="#" onclick="go('lugares','${jsq(l.id)}');return false">${icoLug(l.tipo)} ${esc(l.nombre)}</a>`).join(" "), true) : ""}</div></div>`;
   }
   return `<button class="back" onclick="volver('personajes')">← Volver</button>${BD ? ` <button class="chip" onclick="st.editando=true;render()">✎ Completar datos</button>` : ""}<div class="perfil">
   <div class="ptabs">${tabs.map(t => `<button class="ptab ${t[0]===st.ptab ? "on" : ""}" onclick="setPT('${t[0]}')">${t[1]}</button>`).join("")}</div>
@@ -984,7 +972,7 @@ async function cargarCaps(hid){
 function vistaHist(h){
   const pjs = (h.personajes||[]).filter(id => P(id)).map(id => `<button class="chip" onclick="go('personajes','${jsq(P(id).id)}')">${esc(P(id).nombre)}</button>`).join("");
   let cuerpo;
-  if(!h.nube) cuerpo = `<div class="texto">${parrafos(h.texto)}</div>`;
+  if(!h.nube) cuerpo = `<div class="texto">${parrafosM(h.texto)}</div>`;
   else if(!BD) cuerpo = '<p class="mute">Para leer los capítulos hace falta conectar la nube.</p>';
   else {
     const hid = h.id;
@@ -993,7 +981,7 @@ function vistaHist(h){
     if(C === undefined) cuerpo = '<p class="mute">Abriendo la historia…</p>';
     else {
       const caps = C.slice().sort((x,y) => (x.n||0)-(y.n||0) || (x.t||0)-(y.t||0));
-      cuerpo = (caps.map(c => ed === c.id ? formCap(h,c) : `<div class="capt"><h3>${esc(c.titulo || "Capítulo " + (c.n||""))}</h3><span class="capb"><button class="chip" onclick="editarCap('${jsq(hid)}','${jsq(c.id)}')">✎ Editar</button><button class="del" onclick="borrarCap('${jsq(hid)}','${jsq(c.id)}')">${st.delAsk === "c:"+c.id ? "¿Seguro? Eliminar" : "Eliminar"}</button></span></div><div class="texto">${parrafos(c.texto)}</div>`).join("") || '<p class="mute">Todavía no hay capítulos.</p>')
+      cuerpo = (caps.map(c => ed === c.id ? formCap(h,c) : `<div class="capt"><h3>${esc(c.titulo || "Capítulo " + (c.n||""))}</h3><span class="capb"><button class="chip" onclick="editarCap('${jsq(hid)}','${jsq(c.id)}')">✎ Editar</button><button class="del" onclick="borrarCap('${jsq(hid)}','${jsq(c.id)}')">${st.delAsk === "c:"+c.id ? "¿Seguro? Eliminar" : "Eliminar"}</button></span></div><div class="texto">${parrafosM(c.texto)}</div>`).join("") || '<p class="mute">Todavía no hay capítulos.</p>')
         + (ed === "nuevo" ? formCap(h,null) : `<div class="row" style="margin-top:16px"><button class="chip on" onclick="editarCap('${jsq(hid)}','nuevo')">＋ Agregar capítulo</button></div>`);
     }
   }
@@ -1002,7 +990,8 @@ function vistaHist(h){
 function formCap(h,c){
   const sig = Math.max(0, ...(HCAPS[h.id]||[]).map(x => +x.n || 0)) + 1;
   return `<div class="card" id="capform"><h3>${c ? "Editar capítulo" : "Nuevo capítulo"}</h3><div class="filtros"><input id="cp_t" class="search" placeholder="Título del capítulo" maxlength="120" value="${esc(c ? c.titulo : "")}" style="flex:1 1 260px"><input id="cp_n" class="sel" type="number" min="1" value="${c ? (c.n||1) : sig}" aria-label="Número de capítulo" style="max-width:110px"></div>
-  <label class="ef"><span>Texto (deja una línea en blanco entre párrafos)</span><textarea id="cp_x" rows="14">${esc(c ? c.texto : "")}</textarea></label>
+  <label class="ef"><span>Texto (deja una línea en blanco entre párrafos) <small class="mute">· escribe @ y un nombre para mencionar</small></span><textarea id="cp_x" rows="14" oninput="sugerirMencion('cp_x','csug')" onkeyup="sugerirMencion('cp_x','csug')" onclick="sugerirMencion('cp_x','csug')">${esc(c ? c.texto : "")}</textarea></label>
+  <div id="csug" class="row" style="margin:-4px 0 10px"></div>
   <div class="row"><button class="chip on" onclick="guardarCap('${jsq(h.id)}','${c ? jsq(c.id) : ""}')">Guardar</button><button class="chip" onclick="st.edCap=null;render()">Cancelar</button><span id="cpmsg" class="mute"></span></div></div>`;
 }
 function editarCap(hid, cid){ st.edCap = {h:hid, c:cid}; render(); }
@@ -1187,7 +1176,7 @@ async function cargarFoto(id){
 const vacio = v => v==null || v==="" || v==="Ficha pendiente de completar." || (Array.isArray(v) && !v.length);
 const llave = id => String(id).split("").map(c => /[A-Za-z0-9_-]/.test(c) ? c : "~"+c.charCodeAt(0).toString(16)).join("");
 function edadDe(c){ const x = parseCumple(c); if(!x || !x.y) return ""; const h = new Date(); let e = h.getFullYear()-x.y; if(h.getMonth()+1 < x.m || (h.getMonth()+1===x.m && h.getDate() < x.d)) e--; return e>=0 && e<200 ? String(e) : ""; }
-let VIN_DB = [], BD = null, FICHAS = {}, NUEVOS = [], UNUEVOS = [], UFICHAS = {}, ultimaFirma = "", UNI_DB = [], FAM_DB = [], REL_DB = [], TREL_DB = [], HIS_DB = [], HCAPS = {}, HCAPS_T = {}, HSEL = [];
+let VIN_DB = [], LUG_DB = [], REG_DB = [], BD = null, FICHAS = {}, NUEVOS = [], UNUEVOS = [], UFICHAS = {}, ultimaFirma = "", UNI_DB = [], FAM_DB = [], REL_DB = [], TREL_DB = [], HIS_DB = [], HCAPS = {}, HCAPS_T = {}, HSEL = [];
 function mezcla(p){
   const o = FICHAS[llave(p.id)], r = {...p};
   if(o) [...CAMPOS.map(c => c[0]), "cumple", "especie", "fotoPos", "fotoModo"].forEach(k => { if(vacio(p[k]) && !vacio(o[k])) r[k] = o[k]; });
@@ -1206,6 +1195,9 @@ function aplicarDatos(){
   MUNDO.familias = BASE_FAM.concat(FAM_DB.map(f => ({...f, nube:true})));
   MUNDO.historias = BASE_HIST.map(h => h.resumen || !h.texto ? h : {...h, resumen:resumenDe(h.texto)}).concat(HIS_DB.map(h => ({universo:["principal"], personajes:[], resumen:"", ...h, nube:true})));
   MUNDO.personajes.forEach(p => { if(vacio(p.foto) && FOTO_KEYS.has(llave(p.id))) p.foto = "@db"; });
+  MUNDO.regiones = REG_DB.map(r => ({tipo:"reino", ...r}));
+  MUNDO.lugares = LUG_DB.map(l => ({universo:[], resumen:"", historia:"", tipo:"casa", ...l, nube:true}));
+  MUNDO.lugares.forEach(l => { if(!l.foto && FOTO_KEYS.has(llave("lug:" + l.id))) l.foto = "@db"; const r = MUNDO.regiones.find(x => x.id === l.region); l.regionNombre = r ? r.nombre : ""; });
   aplicarTipos();
 }
 function refrescarVista(){
@@ -1345,7 +1337,7 @@ async function borrarEsp(n, b){
     msg(`Especie «${n}» eliminada (${pl(docs.length, "personaje", "personajes")}).`);
   }catch(e){ console.warn(e); msg("No se pudo eliminar la especie. Revisa tu conexión e inténtalo otra vez."); b.textContent = "✕"; delete b.dataset.ask; }
 }
-function cancelarEd(){ st.editando = false; st.delAsk = null; st.edT = "ficha"; FOTO_ED = null; render(); }
+function cancelarEd(){ st.editando = false; st.delAsk = null; st.edT = "ficha"; FOTO_ED = null; FOTO_LUG = null; render(); }
 async function guardarFicha(id){
   const msg = t => { const el = $("#edmsg"); if(el) el.textContent = t; };
   const cur = id ? P(id) : null, base = cur && !cur.nuevo, d = {};
@@ -1433,9 +1425,9 @@ async function borrarUniv(id){
 /* ---- Historial: apunta cada cambio hecho desde la página, para saber cuándo conviene descargar el respaldo ---- */
 let HIST = [], HIST_OK = false, META = {resp:0, ult:0};
 const ICO_REC = "🔮";   /* emoji de los recuerdos compartidos: cámbialo aquí por el que quieras */
-const ICONO_H = {personaje:"👤", ficha:"✎", universo:"🌍", evento:"📅", diario:"📖", recuerdo:ICO_REC, arbol:"🌳", relacion:"🤝", respaldo:"⬇", vinilo:"💿", historia:"📜"};
-const GRUPOS_H = [["todos","Todo"],["pj","Personajes"],["univ","Universos"],["cal","Calendario"],["diario","Diario"],["rel","Árbol y relaciones"],["hist","Historias"],["vin","Vinilos"],["resp","Respaldos"]];
-const grupoH = e => ({personaje:"pj", ficha:"pj", universo:"univ", evento:"cal", diario:"diario", recuerdo:"diario", arbol:"rel", relacion:"rel", vinilo:"vin", historia:"hist", respaldo:"resp"})[e.tipo] || "pj";
+const ICONO_H = {personaje:"👤", ficha:"✎", universo:"🌍", evento:"📅", diario:"📖", recuerdo:ICO_REC, arbol:"🌳", relacion:"🤝", respaldo:"⬇", vinilo:"💿", historia:"📜", lugar:"📍"};
+const GRUPOS_H = [["todos","Todo"],["pj","Personajes"],["univ","Universos"],["cal","Calendario"],["diario","Diario"],["rel","Árbol y relaciones"],["hist","Historias"],["vin","Vinilos"],["lug","Lugares"],["resp","Respaldos"]];
+const grupoH = e => ({personaje:"pj", ficha:"pj", universo:"univ", evento:"cal", diario:"diario", recuerdo:"diario", arbol:"rel", relacion:"rel", vinilo:"vin", historia:"hist", lugar:"lug", respaldo:"resp"})[e.tipo] || "pj";
 const ETQ = {titulo:"título", texto:"texto", fecha:"fecha", tags:"etiquetas", fotoPos:"encuadre de la foto", fotoModo:"encuadre de la foto", twitter:"Twitter / X", universo:"universo", rol:"rol", trabajo:"trabajo", edad:"edad", estado:"estado", estatura:"estatura", civil:"estado civil", instagram:"Instagram", foto:"foto", frase:"frase", resumen:"resumen", apariencia:"apariencia", personalidad:"personalidad", historia:"historia", cumple:"cumpleaños", especie:"especie", nombre:"nombre", grupo:"grupo", universo:"universo"};
 const nz = (k, v) => ["universo","especie"].includes(k) ? JSON.stringify([].concat(v == null || v === "" ? [] : v)) : String(v == null ? "" : v);
 /* Qué campos de una ficha cambiaron (para el historial) */
@@ -1572,12 +1564,240 @@ function fichasPend(){
     + (ver.length ? "" : pf === "completas" ? '<p class="mute">Aún no hay fichas completas.</p>' : '<p class="mute">¡Todo completo por aquí! ✓</p>');
 }
 
+/* ---- Lugares: casas, castillos, reinos… cada uno con sus épocas y quién vivió ahí ---- */
+const TIPOS_BASE = [["casa","🏠"],["castillo","🏰"]], ICO_LUG_VIEJOS = {reino:"👑", ciudad:"🌆", pueblo:"🏘️", "tienda o café":"☕", escuela:"🏫", templo:"⛩️", naturaleza:"🌲"};   /* solo Casa y Castillo vienen de fábrica; los demás tipos se agregan al crear un lugar */
+const cap1 = t => { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); };
+const tiposLug = () => { const L = TIPOS_BASE.map(t => t[0]); (MUNDO.lugares || []).forEach(l => { const t = limpia(l.tipo); if(t && !L.some(x => norm(x) === norm(t))) L.push(t); }); return L; };
+const icoLug = t => (TIPOS_BASE.find(x => x[0] === t) || [0, ICO_LUG_VIEJOS[t] || "📍"])[1];
+const esLug = id => String(id).startsWith("lug:");
+const entsMen = () => MUNDO.personajes.concat((MUNDO.lugares || []).map(l => ({id:"lug:" + l.id, nombre:l.nombre, grupo:icoLug(l.tipo) + " " + l.tipo})));
+const irMen = id => esLug(id) ? `go('lugares','${jsq(id.slice(4))}')` : `go('personajes','${jsq(id)}')`;
+const aLista = v => Array.isArray(v) ? v : (v && typeof v === "object" ? Object.values(v) : []);
+const LU = id => (MUNDO.lugares || []).find(l => l.id === id);
+const epsDe = l => aLista(l.epocas);
+const lugsDe = pid => (MUNDO.lugares || []).filter(l => epsDe(l).some(e => aLista(e.pjs).includes(pid)));
+const hijosLug = id => (MUNDO.lugares || []).filter(l => l.en === id);
+const nietosLug = id => { const s = new Set(), f = x => hijosLug(x).forEach(l => { if(!s.has(l.id)){ s.add(l.id); f(l.id); } }); f(id); return s; };
+const habChip = x => P(x) ? `<button class="chip" onclick="go('personajes','${jsq(P(x).id)}')">${esc(P(x).nombre)}</button>` : `<span class="tag">${esc(x)}</span>`;
+const lugChip = l => `<button class="chip" onclick="go('lugares','${jsq(l.id)}')">${icoLug(l.tipo)} ${esc(l.nombre)}</button>`;
+const resHab = t => limpia(t).split(",").map(limpia).filter(Boolean).map(n => { const q = P(n) || MUNDO.personajes.find(x => norm(x.nombre) === norm(n)); return q ? q.id : n; });
+/* ---- Épocas: cada una puede llevar nombre («Época del Seonghwa rey»); las fechas son opcionales ---- */
+const epNorm = e => { const o = {nombre:limpia(e.nombre), desde:limpia(e.desde), hasta:limpia(e.hasta), nota:e.nota || "", pjs:aLista(e.pjs)}; if(!o.nombre && o.desde && !o.hasta && !/\d/.test(o.desde)){ o.nombre = o.desde; o.desde = ""; } return o; };
+const epsLug = l => epsDe(l).map(epNorm);
+const rangoEp = e => e.desde || e.hasta ? (e.desde || "?") + " – " + (e.hasta || "hoy") : "";
+const tituloEp = e => e.nombre || rangoEp(e) || "Época";
+const epKey = (l, e, i) => l.id + "::" + (e.nombre || (e.desde || e.hasta ? e.desde + "-" + e.hasta : "#" + i));
+const lugFoto = l => l.foto === "@db" ? (FOTOS["lug:" + l.id] || "") : (l.foto || "");
+let FOTO_LUG = null, MUD = {};
+/* ---- Regiones: reinos, pueblos, mundos… Se crean una vez y luego se eligen al editar un lugar ---- */
+const TIPOS_REG = [["reino","👑"],["pueblo","🏘️"]];
+const icoReg = t => (TIPOS_REG.find(x => x[0] === t) || [0, "🌍"])[1];
+const RG = id => (MUNDO.regiones || []).find(r => r.id === id);
+const tiposReg = () => { const L = TIPOS_REG.map(t => t[0]); (MUNDO.regiones || []).forEach(r => { const t = limpia(r.tipo); if(t && !L.some(x => norm(x) === norm(t))) L.push(t); }); return L; };
+const regsOrd = () => (MUNDO.regiones || []).slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
+function formReg(r){
+  const tr = tiposReg();
+  return `<div class="card" style="margin:8px 0"><div class="filtros"><input id="rg_n" class="search" maxlength="60" placeholder="Nombre (ej. Inframundo)" value="${esc(r ? r.nombre : "")}"><select id="rg_t" class="sel">${tr.map(t => `<option value="${esc(t)}" ${r && norm(t) === norm(r.tipo) ? "selected" : ""}>${icoReg(t)} ${esc(cap1(t))}</option>`).join("")}</select><input id="rg_t2" class="search" maxlength="40" placeholder="¿Otro tipo? (ej. Mundo)"></div><div class="row" style="margin-top:6px"><button class="chip on" onclick="guardarReg('${r ? jsq(r.id) : "nueva"}')">Guardar</button><button class="chip" onclick="st.edReg=null;render()">Cancelar</button><span id="rgmsg" class="mute"></span></div></div>`;
+}
+function regionesHTML(){
+  if(!BD) return "";
+  const R = regsOrd(), n = id => (MUNDO.lugares || []).filter(l => l.region === id).length;
+  return `<details class="card" style="margin:10px 0" ${st.regOpen || st.edReg ? "open" : ""} ontoggle="st.regOpen=this.open"><summary><b>Regiones</b> <small class="mute">(${R.length}) · reinos, pueblos, mundos…</small></summary>`
+    + (R.map(r => st.edReg === r.id ? formReg(r) : `<div class="hrow"><div>${icoReg(r.tipo)} <b>${esc(r.nombre)}</b> <small class="mute">${esc(cap1(r.tipo))} · ${pl(n(r.id), "lugar", "lugares")}</small></div><span><button class="chip" onclick="st.edReg='${jsq(r.id)}';render()" aria-label="Editar región">✎</button><button class="del" onclick="borrarReg('${jsq(r.id)}')">${st.delAsk === "r:" + r.id ? "¿Seguro?" : "🗑"}</button></span></div>`).join("") || '<p class="mute">Todavía no hay regiones. Agrega una aquí o desde la ficha de un lugar.</p>')
+    + (st.edReg === "nueva" ? formReg(null) : `<div class="row" style="margin-top:8px"><button class="chip" onclick="st.edReg='nueva';render()">＋ Nueva región</button></div>`) + `</details>`;
+}
+async function guardarReg(id){
+  const msg = t => { const el = $("#rgmsg"); if(el) el.textContent = t; };
+  const nombre = limpia($("#rg_n").value); if(!nombre) return msg("Escribe el nombre.");
+  if((MUNDO.regiones || []).some(r => r.id !== id && norm(r.nombre) === norm(nombre))) return msg("Ya existe una región con ese nombre.");
+  let tipo = limpia($("#rg_t2").value).toLowerCase() || $("#rg_t").value; tipo = tiposReg().find(x => norm(x) === norm(tipo)) || tipo;
+  const d = {nombre, tipo, t:Date.now()};
+  try{
+    let rid = id; if(id !== "nueva") await BD.set("regiones", id, d); else { const r = await BD.add("regiones", d); rid = r && (r.name || r.id); }
+    if(rid){ REG_DB = REG_DB.filter(x => x.id !== rid).concat([{...d, id:rid}]); aplicarDatos(); }
+    await logCambio("lugar", `${id === "nueva" ? "Creó" : "Editó"} la región «${nombre}»`);
+    if(BD.alCambiar) await BD.alCambiar(); st.edReg = null; render();
+  }catch(e){ console.warn(e); msg("No se pudo guardar. Revisa tu conexión."); }
+}
+async function borrarReg(id){
+  if(st.delAsk !== "r:" + id){ st.delAsk = "r:" + id; render(); return; }
+  st.delAsk = null; const r = RG(id);
+  try{
+    for(const x of LUG_DB.filter(y => y.region === id)){ const {id:xid, ...d} = x; delete d.region; await BD.set("lugares", xid, d); }   /* los lugares quedan sin región */
+    await BD.del("regiones", id);
+    LUG_DB = LUG_DB.map(x => { if(x.region !== id) return x; const y = {...x}; delete y.region; return y; }); REG_DB = REG_DB.filter(x => x.id !== id); if(st.lreg === id) st.lreg = ""; aplicarDatos();
+    await logCambio("lugar", `Eliminó la región «${r ? r.nombre : ""}»`); if(BD.alCambiar) await BD.alCambiar();
+  }catch(e){ console.warn(e); }
+  render();
+}
+function listaLug(){
+  const q = norm(st.lq || ""), tp = st.ltipo || "todos", pj = st.lhab || "", ep = st.lepo || "", rg = st.lreg || "", T = MUNDO.lugares || [];
+  const L = byU(T).filter(l => (tp === "todos" || norm(l.tipo) === norm(tp)) && (!rg || l.region === rg) && (!pj || epsDe(l).some(e => aLista(e.pjs).includes(pj))) && (!ep || epsLug(l).some(e => norm(e.nombre) === norm(ep)))
+    && (!q || norm([l.nombre, l.resumen, l.ubicacion, l.regionNombre, epsLug(l).map(e => e.nombre).join(" ")].join(" ")).includes(q))).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
+  return `<div class="grid">${L.map(l => `<div class="card click" onclick="go('lugares','${jsq(l.id)}')"><h3>${icoLug(l.tipo)} ${esc(l.nombre)}</h3><small class="mute">${esc(cap1(l.tipo || ""))}${l.regionNombre ? " · " + icoReg((RG(l.region) || {}).tipo) + " " + esc(l.regionNombre) : (l.ubicacion ? " · " + esc(l.ubicacion) : "") + (LU(l.en) ? " · dentro de " + esc(LU(l.en).nombre) : "")}</small><div>${UT(l.universo)}</div><p class="mute">${esc(l.resumen)}</p></div>`).join("")}</div>`
+    + (L.length ? "" : `<p class="mute">${T.length ? "No hay lugares con esos filtros." : "Todavía no hay lugares." + (BD ? " ¡Agrega el primero!" : "")}</p>`);
+}
+function lugares(){
+  if(st.editando) return formLug(st.sel ? LU(st.sel) : null);
+  const l = st.sel ? LU(st.sel) : null; if(l) return vistaLug(l);
+  const T = MUNDO.lugares || [], opt = (v, t, c) => `<option value="${esc(v)}" ${v === c ? "selected" : ""}>${esc(t)}</option>`;
+  const habs = [...new Set(T.flatMap(x => epsDe(x).flatMap(e => aLista(e.pjs))))].filter(id => P(id)).sort((a, b) => String(P(a).nombre).localeCompare(String(P(b).nombre), "es"));
+  const epos = [...new Map(T.flatMap(x => epsLug(x).map(e => e.nombre)).filter(Boolean).map(n => [norm(n), n])).values()].sort((a, b) => a.localeCompare(b, "es"));
+  const sel = (k, ph, o) => `<select class="sel" onchange="st.${k}=this.value;$('#llist').innerHTML=listaLug()" aria-label="${ph}">${o}</select>`;
+  return (BD ? '<div class="row"><button class="chip on" onclick="nuevoLug()">＋ Nuevo lugar</button></div>' : "") + regionesHTML() + chips(uOpts(), st.filtro, "setF")
+    + `<div class="filtros"><input class="search" type="search" placeholder="Buscar lugar…" value="${esc(st.lq || "")}" oninput="st.lq=this.value;$('#llist').innerHTML=listaLug()" aria-label="Buscar lugar">`
+    + sel("ltipo", "Tipo de lugar", opt("todos", "Todos los tipos", st.ltipo || "todos") + tiposLug().map(t => opt(t, icoLug(t) + " " + cap1(t), st.ltipo)).join(""))
+    + sel("lreg", "Región", opt("", "Cualquier región", st.lreg || "") + regsOrd().map(r => opt(r.id, icoReg(r.tipo) + " " + r.nombre, st.lreg)).join(""))
+    + sel("lhab", "Habitante", opt("", "Cualquier habitante", st.lhab || "") + habs.map(id => opt(id, P(id).nombre, st.lhab)).join(""))
+    + sel("lepo", "Época", opt("", "Cualquier época", st.lepo || "") + epos.map(n => opt(n, n, st.lepo)).join(""))
+    + `</div><div id="llist">${listaLug()}</div>`;
+}
+const parrafosM = t => String(t || "").split("\n\n").map(x => `<p>${conMenciones(x)}</p>`).join("");
+function snipMen(t, lid){
+  t = String(t || ""); const m = leerMenciones(t).find(x => x.id === lid); if(!m) return "";
+  const a = Math.max(0, m.ini - 50), b = Math.min(t.length, m.fin + 90);
+  return (a ? "…" : "") + esc(t.slice(a, m.ini)) + "<mark>" + esc(t.slice(m.ini, m.fin)) + "</mark>" + esc(t.slice(m.fin, b)) + (b < t.length ? "…" : "");
+}
+function mencionesLugHTML(l){   /* dónde se menciona @este lugar: diarios, recuerdos y capítulos (se lee de la nube al pedirlo) */
+  if(!MUNDO.nube) return "";
+  const btn = txt => `<div class="row"><button class="chip" onclick="cargarBusq();render()">${txt}</button></div>`;
+  if(BUSQ_CARGA) return '<h3>Dónde se menciona</h3><p class="mute">Buscando…</p>';
+  if(!BUSQ) return `<h3>Dónde se menciona</h3>${btn("🔎 Buscar menciones en diarios, recuerdos e historias")}`;
+  const lid = "lug:" + l.id, cita = t => leerMenciones(t).some(m => m.id === lid), out = [];
+  const HB = Object.fromEntries(MUNDO.historias.map(h => ["cap_" + llave(h.id), h])), PB = Object.fromEntries(MUNDO.personajes.map(p => ["diario_" + llave(p.id), p]));
+  Object.entries(BUSQ).forEach(([col, docs]) => {
+    if(!docs || typeof docs !== "object") return;
+    const h = HB[col], p = PB[col];
+    if(h) Object.values(docs).forEach(c => { if(c && cita(c.texto)) out.push({t:"✎ " + h.titulo + " · " + (c.titulo || "Capítulo " + (c.n || "")), s:snipMen(c.texto, lid), ir:`go('historias','${jsq(h.id)}')`}); });
+    if(p) Object.values(docs).forEach(e => { if(e && !e.ref && cita(e.texto)) out.push({t:"📖 Diario de " + p.nombre + (e.titulo ? " · " + e.titulo : ""), s:snipMen(e.texto, lid), ir:`verPJ('${jsq(p.id)}')`}); });
+  });
+  Object.values(BUSQ.recuerdos || {}).forEach(r => { if(r && cita(r.texto)){ const pj = [].concat(r.pjs || []).find(id => P(id)); out.push({t:"🔮 " + (r.titulo || "Recuerdo"), s:snipMen(r.texto, lid), ir:pj ? `verPJ('${jsq(P(pj).id)}')` : ""}); } });
+  return `<h3>Dónde se menciona</h3>${out.map(x => `<div class="card ${x.ir ? "click" : ""}" ${x.ir ? `onclick="${x.ir}"` : ""}><b>${esc(x.t)}</b><p class="mute" style="margin:6px 0 0">${x.s}</p></div>`).join("") || '<p class="mute">Todavía nadie lo menciona con @' + esc(l.nombre) + ".</p>"}${btn("↻ Actualizar")}`;
+}
+function vistaLug(l){
+  const eps = epsLug(l), E = eps.length && eps.every(e => !isNaN(parseInt(e.desde))) ? eps.slice().sort((a, b) => parseInt(a.desde) - parseInt(b.desde)) : eps, dentro = LU(l.en), hijos = hijosLug(l.id), src = lugFoto(l);
+  if(l.foto === "@db" && !FOTOS["lug:" + l.id]) setTimeout(() => cargarFotoLug(l.id), 0);
+  return `<button class="back" onclick="volver('lugares')">← Volver</button>${BD ? ' <button class="chip" onclick="editarLug()">✎ Editar</button>' : ""}<div class="card"><h2>${icoLug(l.tipo)} ${esc(l.nombre)}</h2>
+  ${l.foto ? `<img id="limg" class="lfoto" alt="" ${src ? `src="${esc(src)}"` : 'style="display:none"'}>` : ""}
+  <div class="row"><span class="tag">${esc(cap1(l.tipo || "lugar"))}</span>${UT(l.universo)}${l.regionNombre ? `<button class="chip" onclick="st.lreg='${jsq(l.region)}';st.sel=null;render()" title="Ver los lugares de esta región">${icoReg((RG(l.region) || {}).tipo)} ${esc(l.regionNombre)}</button>` : `${l.ubicacion ? `<span class="mute">📍 ${esc(l.ubicacion)}</span>` : ""}${dentro ? `<span class="mute">dentro de</span> ${lugChip(dentro)}` : ""}`}</div>
+  ${l.resumen ? `<p>${esc(l.resumen)}</p>` : ""}
+  ${E.length ? `<h3>Épocas</h3>${E.map(e => `<div class="evi"><div><b>${esc(tituloEp(e))}</b>${e.nombre && rangoEp(e) ? ` <small class="mute">(${esc(rangoEp(e))})</small>` : ""}${e.nota ? ` <small class="mute">· ${esc(e.nota)}</small>` : ""}</div><div class="row">${e.pjs.map(habChip).join("") || '<small class="mute">Sin habitantes anotados</small>'}</div></div>`).join("")}` : ""}
+  ${hijos.length ? `<h3>Dentro de este lugar</h3><div class="row">${hijos.map(lugChip).join("")}</div>` : ""}
+  ${limpia(l.historia) ? `<h3>Historia</h3><div class="texto">${parrafosM(l.historia)}</div>` : ""}
+  ${mencionesLugHTML(l)}</div>`;
+}
+let LEPS = [];
+function sincEps(){ const f = c => [...document.querySelectorAll(c)].map(x => x.value), t = f(".le_t"), d = f(".le_d"), h = f(".le_h"), p = f(".le_p"), n = f(".le_n"); if(d.length) LEPS = d.map((_, i) => ({nombre:t[i], desde:d[i], hasta:h[i], pjs:p[i], nota:n[i]})); }
+const filasEps = () => LEPS.map((e, i) => `<div class="card" style="margin:8px 0"><input class="search le_t" placeholder="Nombre de la época (ej. Época del Seonghwa rey)" maxlength="80" value="${esc(e.nombre)}" style="width:100%"><div class="filtros" style="margin-top:6px"><input class="search le_d" placeholder="Desde (opcional)" maxlength="40" value="${esc(e.desde)}"><input class="search le_h" placeholder="Hasta (opcional)" maxlength="40" value="${esc(e.hasta)}"></div><input class="search le_p" list="dl_pj" placeholder="Habitantes: nombres separados por coma" value="${esc(e.pjs)}" style="width:100%;margin-top:6px"><input class="search le_n" placeholder="Nota (opcional)" maxlength="200" value="${esc(e.nota)}" style="width:100%;margin-top:6px"><div class="row" style="margin-top:6px"><button class="chip" type="button" onclick="moverEp(${i},-1)" aria-label="Subir época">↑</button><button class="chip" type="button" onclick="moverEp(${i},1)" aria-label="Bajar época">↓</button><button class="del" type="button" onclick="quitarEp(${i})">Quitar época</button></div></div>`).join("");
+function agregarEp(){ sincEps(); LEPS.push({nombre:"", desde:"", hasta:"", pjs:"", nota:""}); $("#le_rows").innerHTML = filasEps(); }
+function quitarEp(i){ sincEps(); LEPS.splice(i, 1); $("#le_rows").innerHTML = filasEps(); }
+function moverEp(i, k){ sincEps(); const j = i + k; if(j < 0 || j >= LEPS.length) return; [LEPS[i], LEPS[j]] = [LEPS[j], LEPS[i]]; $("#le_rows").innerHTML = filasEps(); }
+function nuevoLug(){ LEPS = []; FOTO_LUG = null; st.sel = null; st.editando = true; render(); }
+function editarLug(){ const l = LU(st.sel); FOTO_LUG = null; LEPS = l ? epsLug(l).map(e => ({nombre:e.nombre, desde:e.desde, hasta:e.hasta, nota:e.nota, pjs:e.pjs.map(x => P(x) ? P(x).nombre : x).join(", ")})) : []; st.editando = true; render(); }
+async function elegirFotoLug(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  try{ const d = await comprimirImg(f); FOTO_LUG = {data:d, quitar:false}; const im = $("#lg_prev"); im.src = d; im.style.display = ""; }catch(e){ const el = $("#edmsg"); if(el) el.textContent = "No pude leer esa imagen. Prueba con un JPG o PNG."; }
+  inp.value = "";
+}
+function quitarFotoLug(){ FOTO_LUG = {data:null, quitar:true}; const im = $("#lg_prev"); if(im){ im.removeAttribute("src"); im.style.display = "none"; } }
+async function cargarFotoLug(id){
+  if(!BD || !BD.get || FOTOS["lug:" + id]) return;
+  try{ const o = await BD.get("fotos", llave("lug:" + id)); if(o && o.d){ FOTOS["lug:" + id] = o.d; const im = $("#limg"); if(im && st.tab === "lugares" && st.sel === id){ im.src = o.d; im.style.display = ""; } } }catch(e){}
+}
+function formLug(l){
+  const c = l || {nombre:"", tipo:"casa", universo:[], en:"", ubicacion:"", resumen:"", historia:""}, unis = [].concat(c.universo || []), fuera = l ? nietosLug(l.id).add(l.id) : new Set();
+  const fe = FOTO_LUG, prev = fe ? (fe.quitar ? "" : fe.data) : (l ? lugFoto(l) : "");
+  const padre = l && LU(l.en), legado = l && !l.region ? (padre ? {nombre:padre.nombre, tipo:padre.tipo, antes:"dentro de " + padre.nombre} : (l.ubicacion ? {nombre:l.ubicacion, tipo:"", antes:"ubicación «" + l.ubicacion + "»"} : null)) : null;
+  const trs = tiposReg().concat(legado && legado.tipo && !tiposReg().some(x => norm(x) === norm(legado.tipo)) ? [legado.tipo] : []);
+  return `<button class="back" onclick="cancelarEd()">← Cancelar</button>${listaPJ()}<div class="card"><h3>${l ? "Editar lugar" : "Nuevo lugar"}</h3>
+  <label class="ef"><span>Nombre</span><input id="lg_n" value="${esc(c.nombre)}" maxlength="100"></label>
+  <label class="ef"><span>Tipo</span><select id="lg_t" class="sel">${tiposLug().map(t => `<option value="${esc(t)}" ${norm(t) === norm(c.tipo) ? "selected" : ""}>${icoLug(t)} ${esc(cap1(t))}</option>`).join("")}</select></label>
+  <label class="ef"><span>¿Otro tipo? Escríbelo aquí (ej. Cabaña, Departamento, Reino)</span><input id="lg_t2" maxlength="40" placeholder="Déjalo vacío para usar el de arriba"></label>
+  <div class="ef"><span>Región <small class="mute">· opcional: el reino, pueblo o mundo donde está</small></span>
+    <select id="lg_g" class="sel"><option value="">— Ninguna —</option>${regsOrd().map(r => `<option value="${esc(r.id)}" ${r.id === c.region ? "selected" : ""}>${icoReg(r.tipo)} ${esc(r.nombre)} (${esc(cap1(r.tipo))})</option>`).join("")}</select>
+    <small class="mute" style="display:block;margin:8px 0 4px">¿No está en la lista? Escribe una nueva y se agrega al guardar:</small>
+    <div class="filtros"><input id="lg_g2" class="search" maxlength="60" placeholder="Nombre (ej. Inframundo)" value="${esc(legado ? legado.nombre : "")}"><select id="lg_g2t" class="sel">${trs.map(t => `<option value="${esc(t)}" ${legado && norm(t) === norm(legado.tipo) ? "selected" : ""}>${icoReg(t)} ${esc(cap1(t))}</option>`).join("")}</select><input id="lg_g2t2" class="search" maxlength="40" placeholder="¿Otro tipo? (ej. Mundo)"></div>
+    ${legado ? `<small class="mute">Antes decía: ${esc(legado.antes)}. Se guardará como región (bórralo del cuadro si no lo quieres).</small>` : ""}</div>
+  <div class="ef"><span>Universo(s)</span><div>${MUNDO.universos.map(u => `<label class="chk"><input type="checkbox" name="lg_u" value="${esc(u.id)}" ${unis.includes(u.id) ? "checked" : ""}> ${esc(u.nombre)}</label>`).join("")}</div></div>
+  <div class="ef"><span>Foto o ilustración</span><img id="lg_prev" class="lfoto" alt="" ${prev ? `src="${esc(prev)}"` : 'style="display:none"'}><div class="row"><label class="chip">📷 Subir imagen<input type="file" accept="image/*" hidden onchange="elegirFotoLug(this)"></label><button class="chip" type="button" onclick="quitarFotoLug()">Quitar imagen</button></div></div>
+  <label class="ef"><span>Resumen (una o dos líneas)</span><input id="lg_r" value="${esc(c.resumen || "")}" maxlength="240"></label>
+  <label class="ef"><span>Historia del lugar <small class="mute">· escribe @ y un nombre para mencionar a alguien</small></span><textarea id="lg_h" rows="6" oninput="sugerirMencion('lg_h','lsug')" onkeyup="sugerirMencion('lg_h','lsug')" onclick="sugerirMencion('lg_h','lsug')">${esc(c.historia || "")}</textarea></label>
+  <div id="lsug" class="row" style="margin:-4px 0 10px"></div>
+  <div class="ef"><span>Épocas: nombre, quién vivió ahí y (si quieres) fechas</span><div id="le_rows">${filasEps()}</div><div class="row"><button class="chip" type="button" onclick="agregarEp()">＋ Agregar época</button></div></div>
+  <div class="row"><button class="chip on" onclick="guardarLug('${l ? jsq(l.id) : ""}')">Guardar</button><button class="chip" onclick="cancelarEd()">Cancelar</button>${l ? `<button class="del" onclick="borrarLug('${jsq(l.id)}')">${st.delAsk === l.id ? "¿Seguro? Eliminar lugar" : "Eliminar lugar"}</button>` : ""}<span id="edmsg" class="mute"></span></div></div>`;
+}
+async function guardarLug(id){
+  const msg = t => { const el = $("#edmsg"); if(el) el.textContent = t; };
+  const nombre = limpia($("#lg_n").value); if(!nombre) return msg("Escribe el nombre.");
+  sincEps();
+  let tipo = limpia($("#lg_t2").value).toLowerCase() || $("#lg_t").value; tipo = tiposLug().find(x => norm(x) === norm(tipo)) || tipo;
+  const l0 = id ? LU(id) : null, fl = FOTO_LUG;
+  const d = {nombre, tipo, universo:[...document.querySelectorAll('input[name="lg_u"]:checked')].map(x => x.value), resumen:limpia($("#lg_r").value), historia:$("#lg_h").value.trim(),
+    epocas:LEPS.map(e => ({nombre:limpia(e.nombre), desde:limpia(e.desde), hasta:limpia(e.hasta), nota:limpia(e.nota), pjs:resHab(e.pjs)})).filter(e => e.nombre || e.desde || e.hasta || e.nota || e.pjs.length), t:Date.now()};
+  if(fl && fl.data) d.foto = "@db"; else if(l0 && l0.foto && !(fl && fl.quitar)) d.foto = l0.foto;
+  try{
+    let region = $("#lg_g").value; const rn = limpia($("#lg_g2").value);
+    if(rn){
+      const ya = (MUNDO.regiones || []).find(r => norm(r.nombre) === norm(rn));
+      if(ya) region = ya.id;
+      else {
+        let rt = limpia($("#lg_g2t2").value).toLowerCase() || $("#lg_g2t").value; rt = tiposReg().find(x => norm(x) === norm(rt)) || rt;
+        const r = await BD.add("regiones", {nombre:rn, tipo:rt, t:Date.now()}); region = r && (r.name || r.id);
+        if(region){ REG_DB = REG_DB.concat([{nombre:rn, tipo:rt, id:region}]); aplicarDatos(); await logCambio("lugar", `Creó la región «${rn}»`); }
+      }
+    }
+    if(region) d.region = region;
+    let lid = id; if(id) await BD.set("lugares", id, d); else { const r = await BD.add("lugares", d); lid = r && (r.name || r.id); }
+    if(lid && fl && fl.data){ await BD.set("fotos", llave("lug:" + lid), {d:fl.data}); FOTOS["lug:" + lid] = fl.data; FOTO_KEYS.add(llave("lug:" + lid)); }
+    if(lid && fl && fl.quitar){ await BD.del("fotos", llave("lug:" + lid)); delete FOTOS["lug:" + lid]; FOTO_KEYS.delete(llave("lug:" + lid)); }
+    if(lid){ LUG_DB = LUG_DB.filter(x => x.id !== lid).concat([{...d, id:lid}]); aplicarDatos(); }
+    await logCambio("lugar", `${id ? "Editó" : "Creó"} el lugar «${nombre}»`, lid ? {tab:"lugares", sel:lid} : undefined);
+    if(BD.alCambiar) await BD.alCambiar();
+    FOTO_LUG = null; st.editando = false; if(!id && lid) st.sel = lid; render();
+  }catch(e){ console.warn(e); msg("No se pudo guardar. Revisa tu conexión."); }
+}
+async function borrarLug(id){
+  if(st.delAsk !== id){ st.delAsk = id; render(); return; }
+  st.delAsk = null; const l = LU(id), arriba = (l && l.en) || "";
+  try{
+    for(const x of LUG_DB.filter(y => y.en === id)){ const {id:xid, ...r} = x; r.en = arriba; await BD.set("lugares", xid, r); }   /* lo que estaba dentro sube un nivel */
+    await BD.del("lugares", id); LUG_DB = LUG_DB.filter(x => x.id !== id).map(x => x.en === id ? {...x, en:arriba} : x); aplicarDatos();
+    if(l && l.foto === "@db"){ try{ await BD.del("fotos", llave("lug:" + id)); }catch(e){} }
+    await logCambio("lugar", `Eliminó el lugar «${l ? l.nombre : ""}»`);
+    if(BD.alCambiar) await BD.alCambiar();
+  }catch(e){ console.warn(e); }
+  FOTO_LUG = null; st.editando = false; st.sel = null; render();
+}
+
+/* ---- Mudanzas: las casas donde ha vivido un personaje, en orden (con fechas se ordena solo; si no, se acomoda con ↑ ↓) ---- */
+async function cargarMud(pid){
+  if(!BD || !BD.get || MUD[pid] !== undefined) return; MUD[pid] = null;
+  try{ const o = await BD.get("mudanzas", llave(pid)); MUD[pid] = o ? aLista(o.orden) : []; if(st.sel === pid && st.ptab === "historia") render(); }catch(e){ MUD[pid] = []; }
+}
+function mudItems(p){
+  const it = [];
+  (MUNDO.lugares || []).slice().sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(l => epsLug(l).forEach((e, i) => { if(e.pjs.includes(p.id)) it.push({l, e, k:epKey(l, e, i), f:parseInt(e.desde)}); }));
+  if(it.length && it.every(x => !isNaN(x.f))) it.sort((a, b) => a.f - b.f);
+  const ord = MUD[p.id] || [], pos = k => { const j = ord.indexOf(k); return j < 0 ? 1e6 : j; };
+  return ord.length ? it.map((x, n) => ({x, n})).sort((a, b) => pos(a.x.k) - pos(b.x.k) || a.n - b.n).map(y => y.x) : it;
+}
+function mudanzasHTML(p){
+  const it = mudItems(p); if(!it.length) return "";
+  if(BD && MUD[p.id] === undefined) setTimeout(() => cargarMud(p.id), 0);
+  return `<h3>Mudanzas</h3><div class="mud">${it.map((x, i) => `<div class="mudi"><span>${icoLug(x.l.tipo)}</span><div><b><a class="lnk" href="#" onclick="go('lugares','${jsq(x.l.id)}');return false">${esc(x.l.nombre)}</a></b> <small class="mute">${esc([tituloEp(x.e), x.e.nombre ? rangoEp(x.e) : ""].filter(Boolean).join(" · "))}</small>${BD && it.length > 1 ? `<span class="mudb"><button class="chip" onclick="moverMud('${jsq(p.id)}',${i},-1)" aria-label="Subir">↑</button><button class="chip" onclick="moverMud('${jsq(p.id)}',${i},1)" aria-label="Bajar">↓</button></span>` : ""}</div></div>`).join("")}</div>`;
+}
+async function moverMud(pid, i, k){
+  const p = P(pid); if(!p) return; const it = mudItems(p), j = i + k; if(j < 0 || j >= it.length) return;
+  const ks = it.map(x => x.k); [ks[i], ks[j]] = [ks[j], ks[i]]; MUD[pid] = ks; render();
+  try{ await BD.set("mudanzas", llave(pid), {orden:ks}); }catch(e){ console.warn(e); }
+}
+
 /* ---- Buscador general: personajes, universos, historias, capítulos, diarios, recuerdos y eventos ---- */
 let BUSQ = null, BUSQ_T = 0, BUSQ_CARGA = false;
 async function cargarBusq(){
   if(BUSQ_CARGA || !MUNDO.nube || !MUNDO.nubeRuta) return; BUSQ_CARGA = true;
   try{ const base = String(MUNDO.nube).trim().replace(/\/+$/, ""), r = await fetch(`${base}/${encodeURIComponent(String(MUNDO.nubeRuta).trim())}.json`); BUSQ = r.ok ? (await r.json()) || {} : {}; }catch(e){ BUSQ = {}; }
-  BUSQ_T = Date.now(); BUSQ_CARGA = false; if(st.tab === "buscar") render();
+  BUSQ_T = Date.now(); BUSQ_CARGA = false; if(st.tab === "buscar" || st.tab === "lugares") render();
 }
 const buscadorHTML = v => `<form class="bq" onsubmit="return pedirBusq(this)"><input name="q" value="${esc(v || "")}" placeholder="Buscar en todo…" aria-label="Buscar en todo el archivo" maxlength="80"><button class="chip" type="submit">Buscar</button></form>`;
 function pedirBusq(f){ st.qg = f.q.value.trim(); if(st.tab === "buscar") render(); else go("buscar"); return false; }
@@ -1597,6 +1817,7 @@ function busquedaGen(){
   const campo = (o, ks) => { for(const k of ks){ const v = [].concat(o[k] || []).join(", "); if(norm(v).includes(q)) return v; } return ""; };
   add("Personajes", MUNDO.personajes.map(p => { const v = campo(p, ["nombre","grupo","rol","trabajo","especie","frase","resumen","apariencia","personalidad","historia"]); return v && {...it(p.nombre, p.grupo, v === p.nombre ? "" : v, `go('personajes','${jsq(p.id)}')`), r:rangoNom(p.nombre, q)}; }).filter(Boolean).sort((a, b) => a.r - b.r));
   add("Universos", MUNDO.universos.map(u => { const v = campo(u, ["nombre","resumen","info"]); return v && it(u.nombre, "", v === u.nombre ? "" : v, `go('universos','${jsq(u.id)}')`); }).filter(Boolean));
+  add("Lugares", (MUNDO.lugares||[]).map(l => { const v = campo(l, ["nombre","tipo","resumen","historia"]); return v && it(icoLug(l.tipo) + " " + l.nombre, l.tipo, v === l.nombre ? "" : v, `go('lugares','${jsq(l.id)}')`); }).filter(Boolean));
   add("Historias", MUNDO.historias.map(h => { const v = campo(h, ["titulo","resumen"]); return v && it(h.titulo, "", v === h.titulo ? "" : v, `go('historias','${jsq(h.id)}')`); }).filter(Boolean));
   const B = BUSQ || {}, caps = [], dia = [], rec = [];
   const HB = Object.fromEntries(MUNDO.historias.map(h => ["cap_" + llave(h.id), h])), PB = Object.fromEntries(MUNDO.personajes.map(p => ["diario_" + llave(p.id), p]));
@@ -1611,6 +1832,7 @@ function busquedaGen(){
     const pjs = [].concat(r.pjs || []).filter(id => P(id)), pj = pjs[0];
     rec.push(it(ICO_REC + " " + (r.titulo || "Recuerdo"), pjs.map(id => P(id).nombre).join(", "), r.texto, pj ? `verPJ('${jsq(P(pj).id)}')` : ""));
   });
+  add("Lugares", (MUNDO.lugares || []).map(l => { const v = campo(l, ["nombre","tipo","regionNombre","ubicacion","resumen","historia"]); return v && it(icoLug(l.tipo) + " " + l.nombre, cap1(l.tipo), v === l.nombre ? "" : v, `go('lugares','${jsq(l.id)}')`); }).filter(Boolean));
   add("Capítulos", caps); add("Diarios", dia); add("Recuerdos compartidos", rec);
   add("Eventos del calendario", todosEv().filter(e => campo(e, ["titulo","nota","descripcion","texto"])).map(e => it((TIPOS_EV[e.tipo] || ["✦"])[0] + " " + e.titulo, `${e.dia} de ${(MESES[e.mes - 1] || "").toLowerCase()}${e.anio ? " de " + e.anio : ""}`, e.nota || e.descripcion || e.texto || "", `irEv(${+e.anio || 0},${+e.mes},${+e.dia})`)));
   const cargando = MUNDO.nube && (BUSQ_CARGA || !BUSQ);
@@ -1700,13 +1922,13 @@ function leerTags(){
 /* ---- Menciones: @Nombre (o @id) se vuelve enlace a la ficha y la entrada aparece también en su diario ---- */
 const normL = t => Array.from(String(t||"")).map(c => { const n = norm(c); return n.length === c.length ? n : c.toLowerCase(); }).join("");
 const esLetra = c => /[\p{L}\p{N}_]/u.test(c || "");
-let MEN_IDX = null, MEN_REF = null;
+let MEN_IDX = null, MEN_REF = null, MEN_REF2 = null;
 function menIndice(){   /* claves normalizadas -> id. Gana el id; el nombre solo sirve si es único. Las más largas primero. */
-  if(MEN_IDX && MEN_REF === MUNDO.personajes) return MEN_IDX;
+  if(MEN_IDX && MEN_REF === MUNDO.personajes && MEN_REF2 === MUNDO.lugares) return MEN_IDX;
   const porNombre = {}, L = [];
-  MUNDO.personajes.forEach(p => { L.push([normL(p.id), p.id]); (porNombre[normL(p.nombre)] = porNombre[normL(p.nombre)] || []).push(p.id); });
+  entsMen().forEach(p => { if(!esLug(p.id)) L.push([normL(p.id), p.id]); (porNombre[normL(p.nombre)] = porNombre[normL(p.nombre)] || []).push(p.id); });
   Object.entries(porNombre).forEach(([k, ids]) => { if(ids.length === 1) L.push([k, ids[0]]); });
-  const vistos = new Set(); MEN_IDX = L.filter(([k]) => k && !vistos.has(k) && vistos.add(k)).sort((a, b) => b[0].length - a[0].length); MEN_REF = MUNDO.personajes;
+  const vistos = new Set(); MEN_IDX = L.filter(([k]) => k && !vistos.has(k) && vistos.add(k)).sort((a, b) => b[0].length - a[0].length); MEN_REF = MUNDO.personajes; MEN_REF2 = MUNDO.lugares;
   return MEN_IDX;
 }
 const tokenDe = p => { const k = normL(p.nombre), r = menIndice().find(x => x[0] === k); return r && r[1] === p.id ? p.nombre : p.id; };
@@ -1720,26 +1942,26 @@ function leerMenciones(texto){
   }
   return out;
 }
-const mencionesIds = texto => [...new Set(leerMenciones(texto).map(m => m.id))];
+const mencionesIds = texto => [...new Set(leerMenciones(texto).map(m => m.id).filter(id => !esLug(id)))];   /* los lugares se enlazan, pero no reciben aviso en un diario */
 function conMenciones(texto){
   const t = String(texto||""); let out = "", pos = 0;
-  leerMenciones(t).forEach(m => { out += esc(t.slice(pos, m.ini)) + `<a class="men" href="#" onclick="go('personajes','${jsq(m.id)}');return false">${esc(t.slice(m.ini, m.fin))}</a>`; pos = m.fin; });
+  leerMenciones(t).forEach(m => { out += esc(t.slice(pos, m.ini)) + `<a class="men" href="#" onclick="${irMen(m.id)};return false">${esc(t.slice(m.ini, m.fin))}</a>`; pos = m.fin; });
   return out + esc(t.slice(pos));
 }
-function sugerirMencion(){
-  const ta = $("#dx"), box = $("#dsug"); if(!ta || !box) return;
+function sugerirMencion(t0 = "dx", b0 = "dsug"){
+  const ta = $("#" + t0), box = $("#" + b0); if(!ta || !box) return;
   const m = ta.value.slice(0, ta.selectionStart).match(/(?:^|[^\p{L}\p{N}_])@([^\n@]{0,30})$/u);
   if(!m){ box.innerHTML = ""; return; }
   const q = normL(m[1]).trim();
   if(!q){ box.innerHTML = '<small class="mute">Sigue escribiendo el nombre…</small>'; return; }
-  const L = MUNDO.personajes.filter(x => normL(x.nombre).includes(q) || normL(x.id).includes(q))
+  const L = entsMen().filter(x => normL(x.nombre).includes(q) || (!esLug(x.id) && normL(x.id).includes(q)))
     .sort((a, b) => (normL(a.nombre).startsWith(q) ? 0 : 1) - (normL(b.nombre).startsWith(q) ? 0 : 1) || String(a.nombre).localeCompare(String(b.nombre), "es")).slice(0, 8);
-  box.innerHTML = L.map(x => `<button type="button" class="chip" onmousedown="event.preventDefault()" onclick="insertarMencion('${jsq(x.id)}',${m[1].length + 1})">@${esc(tokenDe(x))}${x.grupo ? ` <small class="mute">${esc(x.grupo)}</small>` : ""}</button>`).join("") || '<small class="mute">Nadie con ese nombre.</small>';
+  box.innerHTML = L.map(x => `<button type="button" class="chip" onmousedown="event.preventDefault()" onclick="insertarMencion('${jsq(x.id)}',${m[1].length + 1},'${t0}','${b0}')">@${esc(tokenDe(x))}${x.grupo ? ` <small class="mute">${esc(x.grupo)}</small>` : ""}</button>`).join("") || '<small class="mute">Nadie con ese nombre.</small>';
 }
-function insertarMencion(id, largo){
-  const ta = $("#dx"), x = P(id); if(!ta || !x) return;
+function insertarMencion(id, largo, t0 = "dx", b0 = "dsug"){
+  const ta = $("#" + t0), x = entsMen().find(e => e.id === id); if(!ta || !x) return;
   const pos = ta.selectionStart, ini = pos - largo, ins = "@" + tokenDe(x) + " ";
-  ta.value = ta.value.slice(0, ini) + ins + ta.value.slice(pos); ta.focus(); ta.setSelectionRange(ini + ins.length, ini + ins.length); sugerirMencion();
+  ta.value = ta.value.slice(0, ini) + ins + ta.value.slice(pos); ta.focus(); ta.setSelectionRange(ini + ins.length, ini + ins.length); sugerirMencion(t0, b0);
 }
 function paginasDiario(p){
   const out = [{tipo:"portada"}];
@@ -1970,9 +2192,9 @@ function nubeAdapter(){
   };
   n.alCambiar = async () => {
     try{
-      const [e,f,nu,un,uf,ua,fa,rl,vi,tr,hs,m] = await Promise.all([...["eventos","fichas","nuevos","universos","ufichas","arbol_uniones","arbol_familias","relaciones","vinilos","tiposrel","historias"].map(c => fetch(url(c)).then(J)), fetch(url("meta","estado")).then(J)]);
-      const firma = JSON.stringify([e,f,nu,un,uf,ua,fa,rl,vi,tr,hs,m]); if(firma === ultimaFirma) return; ultimaFirma = firma;
-      EVDB = lista(e).map(x => ({...x, src:"db"})); FICHAS = f || {}; NUEVOS = lista(nu); UNUEVOS = lista(un); UFICHAS = uf || {}; UNI_DB = lista(ua); FAM_DB = lista(fa); REL_DB = lista(rl); VIN_DB = lista(vi); TREL_DB = lista(tr); HIS_DB = lista(hs);
+      const [e,f,nu,un,uf,ua,fa,rl,vi,tr,hs,lu,rg,m] = await Promise.all([...["eventos","fichas","nuevos","universos","ufichas","arbol_uniones","arbol_familias","relaciones","vinilos","tiposrel","historias","lugares","regiones"].map(c => fetch(url(c)).then(J)), fetch(url("meta","estado")).then(J)]);
+      const firma = JSON.stringify([e,f,nu,un,uf,ua,fa,rl,vi,tr,hs,lu,rg,m]); if(firma === ultimaFirma) return; ultimaFirma = firma;
+      EVDB = lista(e).map(x => ({...x, src:"db"})); FICHAS = f || {}; NUEVOS = lista(nu); UNUEVOS = lista(un); UFICHAS = uf || {}; UNI_DB = lista(ua); FAM_DB = lista(fa); REL_DB = lista(rl); VIN_DB = lista(vi); TREL_DB = lista(tr); HIS_DB = lista(hs); LUG_DB = lista(lu); REG_DB = lista(rg);
       const ant = META.ult; META = {resp:0, ult:0, ...(m || {})}; if(HIST_OK && META.ult !== ant) cargarHist();
       cambio();
     }catch(err){ console.warn(err); }
@@ -2000,6 +2222,8 @@ async function initDB(){
       sub("relaciones", L => { REL_DB = L; });
       sub("tiposrel", L => { TREL_DB = L; });
       sub("historias", L => { HIS_DB = L; });
+      sub("lugares", L => { LUG_DB = L; });
+      sub("regiones", L => { REG_DB = L; });
       sub("vinilos", L => { VIN_DB = L; });
       sub("historial", L => { HIST = L.sort((a,b) => (a.t||0)-(b.t||0)).slice(-300); HIST_OK = true; });
       sub("meta", L => { const x = L.find(y => y.id === "estado") || {}; META = {resp:x.resp||0, ult:x.ult||0}; });
