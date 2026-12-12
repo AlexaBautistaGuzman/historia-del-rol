@@ -105,6 +105,10 @@ a:hover{color:var(--gold);border-bottom-style:solid}
 .pizq{padding:10px;border-radius:16px;background:color-mix(in srgb,var(--gold) 14%,var(--card))}
 .foto{position:relative;aspect-ratio:1/1;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:var(--sea)}
 .foto svg,.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hcol{max-height:15em;overflow:hidden;position:relative}.hcol:not(.open):after{content:"";position:absolute;left:0;right:0;bottom:0;height:4em;background:linear-gradient(transparent,var(--card))}.hcol.open{max-height:none}.hmas{margin:4px 0 12px}
+.hsec{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:2px 12px;background:color-mix(in srgb,var(--gold) 6%,transparent)}.hsec summary{cursor:pointer;font-family:Cinzel,Georgia,serif;color:var(--acc);padding:8px 0}.hsec[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+.hsec .texto p:first-of-type::first-letter,.hpers .texto p:first-of-type::first-letter{font:inherit;float:none;padding:0;color:inherit;text-shadow:none}
+.hsec{scroll-margin-top:12px}.hidx{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:8px 0 12px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px}.hidx b{font-family:Cinzel,Georgia,serif;color:var(--acc)}.hidx a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
 .frase{margin-top:12px;padding:10px 12px;border:2px dashed var(--ink);border-radius:16px;text-align:center;background:var(--bg);font-size:.95rem}
 .pnom{margin:0;font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.25}
 .pnom span{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--gold) 40%,transparent) 55%);padding:0 6px;margin-left:-6px}
@@ -884,6 +888,39 @@ function parentescoHTML(p){
   return rows.map(([k,v]) => `<div class="fila"><span class="lab">${k}</span><span class="val">${v.map(x => P(x) ? `<button class="chip" onclick="go('personajes','${P(x).id}')">${esc(P(x).nombre)}</button>` : `<span class="tag">${esc(x)}</span>`).join(" ")}</span></div>`).join("");
 }
 function setPT(v){ st.ptab = v; render(); }
+/* Texto largo contraíble y, si lleva líneas «## Título», dividido en secciones desplegables (con índice si son muchas).
+   o.men: las @menciones se vuelven enlaces · o.vacio: lo que se muestra si no hay texto */
+const HIST_LIM = 900, HIST_IDX = 4;
+function historiaHTML(txt, o){
+  o = o || {};
+  const t = String(txt || "").replace(/\r/g, "").trim();
+  if(!t) return o.vacio === undefined ? '<p class="mute">Aún no hay historia escrita.</p>' : o.vacio;
+  const parr = s => String(s).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${o.men ? conMenciones(x) : esc(x)}</p>`).join("");
+  const sec = [{t:"", x:[]}];
+  t.split("\n").forEach(l => { const m = l.match(/^\s*##\s+(.+?)\s*$/); if(m) sec.push({t:m[1], x:[]}); else sec[sec.length - 1].x.push(l); });
+  const S = sec.map(s => ({t:s.t, x:s.x.join("\n").trim()})).filter(s => s.t || s.x);
+  if(S.length === 1 && !S[0].t){
+    const largo = S[0].x.length > HIST_LIM;
+    return `<div class="hwrap"><div class="texto${largo ? " hcol" : ""}">${parr(S[0].x)}</div>${largo ? '<button type="button" class="chip hmas" onclick="hToggle(this)">Leer más ▾</button>' : ""}</div>`;
+  }
+  const intro = S[0] && !S[0].t ? S.shift() : null, nHead = S.length;
+  const bar = nHead > 1 ? '<div class="row"><button type="button" class="chip" onclick="hTodo(true,this)">Expandir todo</button><button type="button" class="chip" onclick="hTodo(false,this)">Contraer todo</button></div>' : "";
+  const idx = nHead >= HIST_IDX ? `<nav class="hidx" aria-label="Índice"><b>Índice</b>${S.map((s, i) => `<a href="#" onclick="hIr(this,${i});return false">${esc(s.t)}</a>`).join("")}</nav>` : "";
+  return `<div class="hwrap">` + (intro ? `<div class="texto">${parr(intro.x)}</div>` : "") + idx + bar + S.map((s, i) => `<details class="hsec" ${i === 0 && !intro ? "open" : ""}><summary>${esc(s.t)}</summary><div class="texto">${s.x ? parr(s.x) : '<p class="mute">Sin texto todavía.</p>'}</div></details>`).join("") + `</div>`;
+}
+function hToggle(b){ const d = b.previousElementSibling, ab = d.classList.toggle("open"); b.textContent = ab ? "Mostrar menos ▴" : "Leer más ▾"; }
+function hTodo(v, b){ (b && b.closest(".hwrap") || document).querySelectorAll(".hsec").forEach(d => { d.open = v; }); }
+function hIr(a, i){
+  const d = a.closest(".hwrap").querySelectorAll(".hsec")[i]; if(!d) return;
+  d.open = true; d.scrollIntoView({behavior:(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth", block:"start"});
+}
+/* Botón «＋ Sección ##»: pone «## » al inicio de una línea (si hay texto seleccionado, lo usa como título) */
+function insertarSec(id){
+  const ta = document.getElementById(id); if(!ta || ta.disabled) return;
+  const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value, sel = v.slice(a, b), ini = a === 0 || v[a - 1] === "\n" ? "" : "\n", c = a + ini.length + 3 + sel.length;
+  ta.value = v.slice(0, a) + ini + "## " + sel + v.slice(b); ta.focus(); ta.setSelectionRange(c, c); ta.dispatchEvent(new Event("input", {bubbles:true}));
+}
+const btnSec = id => `<div class="row" style="margin:0 0 10px"><button type="button" class="chip" onclick="insertarSec('${id}')" title="Pone «## » al inicio de una línea para crear una sección">＋ Sección ##</button><small class="mute">Una línea que empiece con «## » y un título crea una sección desplegable.</small></div>`;
 function civil(p){
   if(p.civil) return p.civil;
   const T = {matrimonio:"Matrimonio con ", divorcio:"Divorcio de ", ex:"Ex pareja de ", amante:"Amante de ", novios: "Novio de "}, out = new Set();
@@ -934,15 +971,15 @@ function ficha(p){
   const ne = norm(p.estado), cls = ne.startsWith("viv") ? "vivo" : /^(muert|fallec)/.test(ne) ? "muerto" : "otro";
   const est = p.estado ? `<span class="est ${cls}">${esc(p.estado)}</span>` : "—";
   const esp = espDe(p).map(e => `<span class="tag">${esc(e)}</span>`).join("") || "—";
-  const frase = p.frase || (resP(p) !== RES_VACIO ? resP(p) : "");
+  const frase = String(p.apariencia || "").trim();   /* el recuadro bajo la foto solo sale si hay Apariencia */
   const tabs = [["perfil","✦ Perfil"],["historia","❦ Historia"],["extra","❖ Extra"]];
   let cuerpo;
   if(st.ptab === "historia"){
     const h = String(p.historia || "").trim(), pe = String(p.personalidad || "").trim(), par = parentescoHTML(p), rel = relacionesHTML(p);
     const hist = MUNDO.historias.filter(x => x.personajes.includes(p.id));
-    cuerpo = `<div class="texto">${h ? h.split("\n\n").map(t => `<p>${esc(t)}</p>`).join("") : '<p class="mute">Aún no hay historia escrita.</p>'}</div>`
+    cuerpo = historiaHTML(h)
       + mudanzasHTML(p)
-      + (pe ? `<h3>Personalidad</h3><p>${esc(pe)}</p>` : "")
+      + (pe ? `<h3>Personalidad</h3><div class="hpers">${historiaHTML(pe)}</div>` : "")
       + (par ? `<h3>Parentesco</h3>${par}` : "")
       + (rel || BD ? `<h3>Relaciones</h3>${rel || '<p class="mute">Aún no hay amistades, rivalidades ni pareja actual registradas.</p>'}${BD ? formRel(p) : ""}` : "")
       + (fams.length ? `<h3>Familia</h3><div class="row">${fams.map(f => `<a class="lnk" href="#" onclick="st.fam='${f.id}';st.qfam='';go('familias');return false">❦ ${esc(famNombre(f))}</a>`).join(" ")}</div>` : "")
@@ -952,7 +989,7 @@ function ficha(p){
   } else {
     cuerpo = `<div class="pgrid"><div class="pizq"><div class="foto${p.fotoModo === "contain" ? " fcont" : ""}">${FOTO_VACIA}${p.foto ? `<img id="fimg" ${fotoSrc(p) ? `src="${esc(fotoSrc(p))}"` : ""} style="${fotoSrc(p) ? "" : "display:none;"}${fotoEstilo(p)}" alt="${esc(p.nombre)}" onerror="this.style.display='none'">` : ""}</div>${frase ? `<div class="frase">${esc(frase)}</div>` : ""}</div>
     <div class="pder"><h2 class="pnom"><span>${esc(p.nombre)}</span></h2>${p.rol ? `<div class="rol">${esc(p.rol)}</div>` : ""}<div class="ondas"></div>
-    ${fila("Especie", esp, true)}${String(p.estado||"").trim() ? fila("Estado", est, true) : ""}${fila("Edad", p.edad || edadDe(p.cumple))}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${String(p.apariencia||"").trim() ? fila("Apariencia", p.apariencia) : ""}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${redesFilas(p, fila)}${vinsDe(p.id).length ? fila("Vinilos", vinsDe(p.id).map(v => `<a class="lnk" href="#" onclick="go('vinilos','${jsq(v.id)}');return false">◉ ${esc(v.titulo)}</a>`).join(" "), true) : ""}${lugsDe(p.id).length ? fila("Casas donde ha vivido", lugsDe(p.id).map(l => `<a class="lnk" href="#" onclick="go('lugares','${jsq(l.id)}');return false">${icoLug(l.tipo)} ${esc(l.nombre)}</a>`).join(" "), true) : ""}</div></div>`;
+    ${fila("Especie", esp, true)}${String(p.estado||"").trim() ? fila("Estado", est, true) : ""}${fila("Edad", p.edad || edadDe(p.cumple))}${fila("Cumpleaños", cumpleTxt(p))}${fila("Signo zodiacal", p.signo || signoDe(p.cumple))}${fila("Estatura", p.estatura)}${fila("Estado civil", civil(p))}${fila("Trabajo", p.trabajo)}${fila("Universo", UT(p.universo) || "—", true)}${redesFilas(p, fila)}${vinsDe(p.id).length ? fila("Vinilos", vinsDe(p.id).map(v => `<a class="lnk" href="#" onclick="go('vinilos','${jsq(v.id)}');return false">◉ ${esc(v.titulo)}</a>`).join(" "), true) : ""}${lugsDe(p.id).length ? fila("Casas donde ha vivido", lugsDe(p.id).map(l => `<a class="lnk" href="#" onclick="go('lugares','${jsq(l.id)}');return false">${icoLug(l.tipo)} ${esc(l.nombre)}</a>`).join(" "), true) : ""}</div></div>`;
   }
   return `<button class="back" onclick="volver('personajes')">← Volver</button>${BD ? ` <button class="chip" onclick="st.editando=true;render()">✎ Completar datos</button>` : ""}<div class="perfil">
   <div class="ptabs">${tabs.map(t => `<button class="ptab ${t[0]===st.ptab ? "on" : ""}" onclick="setPT('${t[0]}')">${t[1]}</button>`).join("")}</div>
@@ -987,7 +1024,7 @@ async function cargarCaps(hid){
 function vistaHist(h){
   const pjs = (h.personajes||[]).filter(id => P(id)).map(id => `<button class="chip" onclick="go('personajes','${jsq(P(id).id)}')">${esc(P(id).nombre)}</button>`).join("");
   let cuerpo;
-  if(!h.nube) cuerpo = `<div class="texto">${parrafosM(h.texto)}</div>`;
+  if(!h.nube) cuerpo = historiaHTML(h.texto, {men:true, vacio:""});
   else if(!BD) cuerpo = '<p class="mute">Para leer los capítulos hace falta conectar la nube.</p>';
   else {
     const hid = h.id;
@@ -996,7 +1033,7 @@ function vistaHist(h){
     if(C === undefined) cuerpo = '<p class="mute">Abriendo la historia…</p>';
     else {
       const caps = C.slice().sort((x,y) => (x.n||0)-(y.n||0) || (x.t||0)-(y.t||0));
-      cuerpo = (caps.map(c => ed === c.id ? formCap(h,c) : `<div class="capt"><h3>${esc(c.titulo || "Capítulo " + (c.n||""))}</h3><span class="capb"><button class="chip" onclick="editarCap('${jsq(hid)}','${jsq(c.id)}')">✎ Editar</button><button class="del" onclick="borrarCap('${jsq(hid)}','${jsq(c.id)}')">${st.delAsk === "c:"+c.id ? "¿Seguro? Eliminar" : "Eliminar"}</button></span></div><div class="texto">${parrafosM(c.texto)}</div>`).join("") || '<p class="mute">Todavía no hay capítulos.</p>')
+      cuerpo = (caps.map(c => ed === c.id ? formCap(h,c) : `<div class="capt"><h3>${esc(c.titulo || "Capítulo " + (c.n||""))}</h3><span class="capb"><button class="chip" onclick="editarCap('${jsq(hid)}','${jsq(c.id)}')">✎ Editar</button><button class="del" onclick="borrarCap('${jsq(hid)}','${jsq(c.id)}')">${st.delAsk === "c:"+c.id ? "¿Seguro? Eliminar" : "Eliminar"}</button></span></div>${historiaHTML(c.texto, {men:true, vacio:""})}`).join("") || '<p class="mute">Todavía no hay capítulos.</p>')
         + (ed === "nuevo" ? formCap(h,null) : `<div class="row" style="margin-top:16px"><button class="chip on" onclick="editarCap('${jsq(hid)}','nuevo')">＋ Agregar capítulo</button></div>`);
     }
   }
@@ -1006,7 +1043,7 @@ function formCap(h,c){
   const sig = Math.max(0, ...(HCAPS[h.id]||[]).map(x => +x.n || 0)) + 1;
   return `<div class="card" id="capform"><h3>${c ? "Editar capítulo" : "Nuevo capítulo"}</h3><div class="filtros"><input id="cp_t" class="search" placeholder="Título del capítulo" maxlength="120" value="${esc(c ? c.titulo : "")}" style="flex:1 1 260px"><input id="cp_n" class="sel" type="number" min="1" value="${c ? (c.n||1) : sig}" aria-label="Número de capítulo" style="max-width:110px"></div>
   <label class="ef"><span>Texto (deja una línea en blanco entre párrafos) <small class="mute">· escribe @ y un nombre para mencionar</small></span><textarea id="cp_x" rows="14" oninput="sugerirMencion('cp_x','csug')" onkeyup="sugerirMencion('cp_x','csug')" onclick="sugerirMencion('cp_x','csug')">${esc(c ? c.texto : "")}</textarea></label>
-  <div id="csug" class="row" style="margin:-4px 0 10px"></div>
+  <div id="csug" class="row" style="margin:-4px 0 10px"></div>${btnSec("cp_x")}
   <div class="row"><button class="chip on" onclick="guardarCap('${jsq(h.id)}','${c ? jsq(c.id) : ""}')">Guardar</button><button class="chip" onclick="st.edCap=null;render()">Cancelar</button><span id="cpmsg" class="mute"></span></div></div>`;
 }
 function editarCap(hid, cid){ st.edCap = {h:hid, c:cid}; render(); }
@@ -1142,7 +1179,7 @@ function calAnio(v){ const y = Math.round(+v); if(y>=1 && y<=9999){ st.cy = y; s
 function calHoy(){ const h = new Date(); st.cy = h.getFullYear(); st.cm = h.getMonth(); st.cd = h.getDate(); render(); }
 function irA(y,m,d){ st.cy = y; st.cm = m-1; st.cd = d; render(); window.scrollTo(0,0); }
 
-const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["apariencia","Apariencia (algo corto, ej. Tiene el cabello rojo)"],["civil","Estado civil (si lo dejas vacío, se toma de las uniones del árbol)"],["frase","Frase"],["foto","…o pega el enlace de una imagen"],["instagram","Instagram (@usuario o link)"],["twitter","Twitter / X (@usuario o link)"],["resumen","Resumen (si lo dejas vacío, se arma solo con la personalidad o la historia)",1],["personalidad","Personalidad",1],["historia","Historia",1]];
+const CAMPOS = [["rol","Rol"],["trabajo","Trabajo"],["edad","Edad"],["estado","Estado (Vivo / Muerto)"],["estatura","Estatura"],["apariencia","Apariencia (algo corto, ej. Tiene el cabello rojo)"],["civil","Estado civil (si lo dejas vacío, se toma de las uniones del árbol)"],["frase","Frase"],["foto","…o pega el enlace de una imagen"],["instagram","Instagram (@usuario o link)"],["twitter","Twitter / X (@usuario o link)"],["resumen","Resumen (si lo dejas vacío, se arma solo con la personalidad o la historia)",1],["personalidad","Personalidad",1],["historia","Historia (para separarla por épocas o capítulos, escribe una línea con «## Título» antes de cada parte)",1]];
 const CAMPOS_HIST = ["resumen","personalidad","historia"];   /* van en la sección «Historia» del formulario; el resto en «Ficha» */
 const PLANTILLA = {grupo:"",universo:"principal",rol:"",trabajo:"",edad:"",estado:"",signo:"",estatura:"",cumple:"",especie:"",foto:"",fotoPos:"",fotoModo:"",instagram:"",twitter:"",resumen:"",apariencia:"",personalidad:"",historia:""};
 /* ---- Foto: se puede subir una imagen. Se reduce sola y se guarda aparte ("fotos"), así las fichas siguen ligeras. ---- */
@@ -1280,7 +1317,7 @@ function formFicha(p){
         <div class="row" style="margin:0 0 8px"><button type="button" id="fm_cover" class="chip ${modo === "cover" ? "on" : ""}" onclick="fotoModo('cover')">Rellenar</button><button type="button" id="fm_contain" class="chip ${modo === "contain" ? "on" : ""}" onclick="fotoModo('contain')">Completa</button><button type="button" class="chip" onclick="fotoCentrar()">Centrar</button></div>
         <small class="mute">Arrastra la imagen para encuadrarla. «Rellenar» llena el cuadro; «Completa» muestra toda la imagen sin recortar. La imagen se reduce sola antes de guardarse.</small></div></div>
     <input type="hidden" id="ed_fotoPos" value="${esc(pos)}"><input type="hidden" id="ed_fotoModo" value="${modo}"></div>`;
-  const campo = ([k,l,area]) => `<label class="ef"><span>${l}${nota(k)}</span>${area ? `<textarea id="ed_${k}" rows="${k === "historia" ? 9 : 4}" ${dis(k)}>${esc(val(k))}</textarea>` : `<input id="ed_${k}" value="${esc(val(k))}" ${dis(k)}>`}</label>`;
+  const campo = ([k,l,area]) => `<label class="ef"><span>${l}${nota(k)}</span>${area ? `<textarea id="ed_${k}" rows="${k === "historia" ? 9 : 4}" ${dis(k)}>${esc(val(k))}</textarea>` : `<input id="ed_${k}" value="${esc(val(k))}" ${dis(k)}>`}</label>${area && (k === "historia" || k === "personalidad") && !dis(k) ? btnSec("ed_" + k) : ""}`;
   const cx = parseCumple(cur.cumple) || {}, dc = dis("cumple"), esps = [].concat(cur.especie||[]), unis = [].concat(cur.universo||[]);
   const uniExtra = base && sinUni(base) ? `<div class="ef"><span>Universo(s) <small class="mute">· este personaje aún no tiene universo</small></span><div>${MUNDO.universos.map(u => `<label class="chk"><input type="checkbox" name="ed_uni" value="${esc(u.id)}" ${unis.includes(u.id) ? "checked" : ""}> ${esc(u.nombre)}</label>`).join("")}</div></div>` : "";
   const cabeza = base ? "" : `<label class="ef"><span>Nombre</span><input id="ed_nombre" value="${esc(cur.nombre||"")}"></label>
